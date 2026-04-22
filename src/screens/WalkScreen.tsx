@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { useNavigate } from "react-router";
 import { Play, Pause, MapPin } from "lucide-react";
+import { styles } from "../styles/screens/WalkScreen.styles";
+import { colors } from "../styles/colors";
 
 export function WalkScreen() {
   const navigate = useNavigate();
@@ -69,7 +71,7 @@ export function WalkScreen() {
 
       {/* Map Placeholder */}
       <View style={styles.mapContainer}>
-        <MapPin size={48} color="#FF6B6B" />
+        <MapPin size={48} color={colors.primary} />
         <Text style={styles.mapText}>지도 영역</Text>
         <Text style={styles.mapSubText}>실제로는 지도 API를 연동합니다</Text>
       </View>
@@ -81,7 +83,7 @@ export function WalkScreen() {
             style={styles.startButton}
             onPress={() => setIsWalking(true)}
           >
-            <Play size={32} color="#ffffff" fill="#ffffff" />
+            <Play size={32} color={colors.white} fill={colors.white} />
             <Text style={styles.startButtonText}>산책 시작</Text>
           </TouchableOpacity>
         ) : (
@@ -91,9 +93,9 @@ export function WalkScreen() {
               onPress={handleTogglePause}
             >
               {isPaused ? (
-                <Play size={24} color="#FF6B6B" fill="#FF6B6B" />
+                <Play size={24} color={colors.primary} fill="#FF6B6B" />
               ) : (
-                <Pause size={24} color="#FF6B6B" />
+                <Pause size={24} color={colors.primary} />
               )}
               <Text style={styles.pauseButtonText}>
                 {isPaused ? "다시 시작" : "일시정지"}
@@ -118,127 +120,3 @@ export function WalkScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-  },
-  header: {
-    padding: 16,
-    backgroundColor: "#ffffff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E5E5",
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#333",
-  },
-  mapContainer: {
-    flex: 1,
-    backgroundColor: "#E8F5E9",
-    justifyContent: "center",
-    alignItems: "center",
-    margin: 16,
-    borderRadius: 16,
-  },
-  mapText: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#666",
-    marginTop: 16,
-  },
-  mapSubText: {
-    fontSize: 14,
-    color: "#999",
-    marginTop: 8,
-  },
-  statsContainer: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 16,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    padding: 16,
-    borderRadius: 12,
-    alignItems: "center",
-  },
-  statLabel: {
-    fontSize: 12,
-    color: "#999",
-    marginTop: 8,
-  },
-  statValue: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#333",
-  },
-  controlsContainer: {
-    padding: 16,
-    paddingBottom: 24,
-  },
-  startButton: {
-    backgroundColor: "#FF6B6B",
-    borderRadius: 24,
-    paddingVertical: 20,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 12,
-  },
-  startButtonText: {
-    color: "#ffffff",
-    fontSize: 18,
-    fontWeight: "700",
-  },
-  activeControls: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  pauseButton: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    borderRadius: 24,
-    paddingVertical: 16,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-    borderWidth: 2,
-    borderColor: "#FF6B6B",
-  },
-  pauseButtonText: {
-    color: "#FF6B6B",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  stopButton: {
-    flex: 1,
-    backgroundColor: "#FF6B6B",
-    borderRadius: 24,
-    paddingVertical: 16,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  stopButtonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  historyButton: {
-    backgroundColor: "#FF6B6B",
-    borderRadius: 24,
-    paddingVertical: 16,
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 16,
-  },
-  historyButtonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-});

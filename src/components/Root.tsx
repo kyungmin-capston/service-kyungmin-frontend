@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from "react-router";
-import { BottomNavigation } from "./components/BottomNavigation";
+import { BottomNavigation } from "./BottomNavigation";
 import { View, StyleSheet } from "react-native";
 
 export function Root() {

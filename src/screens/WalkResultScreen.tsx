@@ -1,6 +1,8 @@
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, Clock, MapPin, TrendingUp, Award } from "lucide-react";
+import { styles } from "../styles/screens/WalkResultScreen.styles";
+import { colors } from "../styles/colors";
 
 export function WalkResultScreen() {
   const location = useLocation();
@@ -27,17 +29,17 @@ export function WalkResultScreen() {
           style={styles.backButton}
           onPress={() => navigate("/walk")}
         >
-          <ArrowLeft size={24} color="#333" />
+          <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>산책 결과</Text>
-        <View style={{ width: 40 }} />
+        <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView style={styles.content}>
         {/* Completion Badge */}
         <View style={styles.completionSection}>
           <View style={styles.badge}>
-            <Award size={64} color="#FF6B6B" strokeWidth={1.5} />
+            <Award size={64} color={colors.primary} strokeWidth={1.5} />
           </View>
           <Text style={styles.completionTitle}>산책 완료!</Text>
           <Text style={styles.completionSubtitle}>
@@ -49,7 +51,7 @@ export function WalkResultScreen() {
         <View style={styles.statsGrid}>
           <View style={styles.statCard}>
             <View style={styles.statIcon}>
-              <Clock size={24} color="#FF6B6B" />
+              <Clock size={24} color={colors.primary} />
             </View>
             <Text style={styles.statLabel}>시간</Text>
             <Text style={styles.statValue}>{formatTime(duration)}</Text>
@@ -57,7 +59,7 @@ export function WalkResultScreen() {
 
           <View style={styles.statCard}>
             <View style={styles.statIcon}>
-              <MapPin size={24} color="#4CAF50" />
+              <MapPin size={24} color={colors.success} />
             </View>
             <Text style={styles.statLabel}>거리</Text>
             <Text style={styles.statValue}>{`${distance} km`}</Text>
@@ -65,7 +67,7 @@ export function WalkResultScreen() {
 
           <View style={styles.statCard}>
             <View style={styles.statIcon}>
-              <TrendingUp size={24} color="#2196F3" />
+              <TrendingUp size={24} color={colors.info} />
             </View>
             <Text style={styles.statLabel}>평균 속도</Text>
             <Text style={styles.statValue}>{`${avgSpeed} km/h`}</Text>
@@ -73,7 +75,7 @@ export function WalkResultScreen() {
 
           <View style={styles.statCard}>
             <View style={styles.statIcon}>
-              <Award size={24} color="#FF9800" />
+              <Award size={24} color={colors.warning} />
             </View>
             <Text style={styles.statLabel}>소모 칼로리</Text>
             <Text style={styles.statValue}>{`${calories} kcal`}</Text>
@@ -117,150 +119,3 @@ export function WalkResultScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    backgroundColor: "#ffffff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E5E5",
-  },
-  backButton: {
-    padding: 8,
-    marginLeft: -8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#333",
-  },
-  content: {
-    flex: 1,
-  },
-  completionSection: {
-    backgroundColor: "#ffffff",
-    alignItems: "center",
-    paddingVertical: 40,
-    marginBottom: 16,
-  },
-  badge: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
-    backgroundColor: "#FFF4F4",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 20,
-  },
-  completionTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-    color: "#333",
-    marginBottom: 8,
-  },
-  completionSubtitle: {
-    fontSize: 14,
-    color: "#999",
-  },
-  statsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-    padding: 16,
-  },
-  statCard: {
-    width: "48%",
-    backgroundColor: "#ffffff",
-    padding: 20,
-    borderRadius: 16,
-    alignItems: "center",
-  },
-  statIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "#F8F9FA",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: "#999",
-    marginBottom: 6,
-  },
-  statValue: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#333",
-  },
-  summaryCard: {
-    backgroundColor: "#ffffff",
-    margin: 16,
-    marginTop: 0,
-    padding: 20,
-    borderRadius: 16,
-  },
-  summaryTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 16,
-  },
-  summaryRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
-  },
-  summaryLabel: {
-    fontSize: 14,
-    color: "#666",
-  },
-  summaryValue: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-  },
-  actionsContainer: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 16,
-    backgroundColor: "#ffffff",
-    borderTopWidth: 1,
-    borderTopColor: "#E5E5E5",
-  },
-  historyButton: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    borderWidth: 2,
-    borderColor: "#FF6B6B",
-    borderRadius: 24,
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-  historyButtonText: {
-    color: "#FF6B6B",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-  doneButton: {
-    flex: 1,
-    backgroundColor: "#FF6B6B",
-    borderRadius: 24,
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-  doneButtonText: {
-    color: "#ffffff",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-});

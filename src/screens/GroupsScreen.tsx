@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput, Image, Modal } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Modal } from "react-native";
 import { useNavigate } from "react-router";
 import { Plus, Minus, ChevronDown } from "lucide-react";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
+import { styles } from "../styles/screens/GroupsScreen.styles";
+import { colors } from "../styles/colors";
 
 interface Group {
   id: number;
@@ -132,7 +134,7 @@ export function GroupsScreen() {
                     handleRemoveFromMyGroups(group.id);
                   }}
                 >
-                  <Minus size={16} color="#333" />
+                  <Minus size={16} color={colors.textPrimary} />
                 </TouchableOpacity>
                 <Text style={styles.myGroupName} numberOfLines={2} ellipsizeMode="tail">
                   {group.name}
@@ -153,14 +155,14 @@ export function GroupsScreen() {
               onPress={() => setShowCityModal(true)}
             >
               <Text style={styles.dropdownText}>{city}</Text>
-              <ChevronDown size={16} color="#666" />
+              <ChevronDown size={16} color={colors.textSecondary} />
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.dropdown}
               onPress={() => setShowDistrictModal(true)}
             >
               <Text style={styles.dropdownText}>{district}</Text>
-              <ChevronDown size={16} color="#666" />
+              <ChevronDown size={16} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
@@ -191,7 +193,7 @@ export function GroupsScreen() {
                     handleAddToMyGroups(group.id);
                   }}
                 >
-                  <Plus size={20} color="#333" />
+                  <Plus size={20} color={colors.textPrimary} />
                 </TouchableOpacity>
               </TouchableOpacity>
             ))}
@@ -280,171 +282,3 @@ export function GroupsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFEF0",
-  },
-  header: {
-    backgroundColor: "#2B2B2B",
-    paddingTop: 44,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    alignItems: "center",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  scrollContainer: {
-    flex: 1,
-  },
-  section: {
-    padding: 16,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 12,
-  },
-  myGroupsGrid: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 16,
-  },
-  myGroupCard: {
-    alignItems: "center",
-    gap: 6,
-    width: 80,
-  },
-  myGroupImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 12,
-    backgroundColor: "#E5E5E5",
-  },
-  addGroupButton: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    padding: 4,
-    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-  },
-  removeGroupButton: {
-    position: "absolute",
-    top: 4,
-    right: 4,
-    backgroundColor: "#FFD700",
-    borderRadius: 12,
-    padding: 4,
-    boxShadow: "0 2px 4px rgba(0,0,0,0.1)",
-  },
-  myGroupName: {
-    fontSize: 12,
-    color: "#333",
-    textAlign: "center",
-    width: 80,
-    lineHeight: 16,
-  },
-  locationRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 16,
-  },
-  dropdown: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
-  },
-  dropdownText: {
-    fontSize: 14,
-    color: "#333",
-  },
-  groupsList: {
-    gap: 12,
-  },
-  groupCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFF9E6",
-    borderRadius: 12,
-    padding: 12,
-    gap: 12,
-  },
-  groupImage: {
-    width: 50,
-    height: 50,
-    borderRadius: 8,
-    backgroundColor: "#E5E5E5",
-  },
-  groupInfo: {
-    flex: 1,
-  },
-  groupTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 4,
-  },
-  groupDescription: {
-    fontSize: 12,
-    color: "#666",
-  },
-  joinButton: {
-    backgroundColor: "#ffffff",
-    borderRadius: 20,
-    padding: 6,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  modalContent: {
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    padding: 20,
-    width: "80%",
-    maxHeight: "70%",
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#333",
-    marginBottom: 16,
-    textAlign: "center",
-  },
-  modalList: {
-    maxHeight: 300,
-  },
-  modalItem: {
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderRadius: 8,
-    marginBottom: 8,
-    backgroundColor: "#F8F9FA",
-  },
-  modalItemSelected: {
-    backgroundColor: "#FFD700",
-  },
-  modalItemText: {
-    fontSize: 16,
-    color: "#333",
-    textAlign: "center",
-  },
-  modalItemTextSelected: {
-    fontWeight: "600",
-  },
-});

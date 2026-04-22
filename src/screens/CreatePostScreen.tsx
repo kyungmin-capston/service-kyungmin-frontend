@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput, Image } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
 import { ChevronRight } from "lucide-react";
+import { styles } from "../styles/screens/CreatePostScreen.styles";
+import { colors } from "../styles/colors";
 
 export function CreatePostScreen() {
   const navigate = useNavigate();
@@ -37,7 +39,7 @@ export function CreatePostScreen() {
           <Text style={styles.categoryLabel}>카테고리</Text>
           <View style={styles.categoryValue}>
             <Text style={styles.categoryText}>{category}</Text>
-            <ChevronRight size={20} color="#999" />
+            <ChevronRight size={20} color={colors.textTertiary} />
           </View>
         </TouchableOpacity>
 
@@ -47,7 +49,7 @@ export function CreatePostScreen() {
           <TextInput
             style={styles.titleInput}
             placeholder="게시글 제목"
-            placeholderTextColor="#CCC"
+            placeholderTextColor={colors.placeholder}
             value={title}
             onChangeText={setTitle}
           />
@@ -59,7 +61,7 @@ export function CreatePostScreen() {
           <TextInput
             style={styles.contentInput}
             placeholder="게시글 내용"
-            placeholderTextColor="#CCC"
+            placeholderTextColor={colors.placeholder}
             value={content}
             onChangeText={setContent}
             multiline
@@ -78,7 +80,7 @@ export function CreatePostScreen() {
             <TextInput
               style={styles.imageUrlInput}
               placeholder="https://m.blog.naver.com/pureljm108/1e020z02951"
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.textTertiary}
               value={imageUrl}
               onChangeText={setImageUrl}
             />
@@ -99,142 +101,3 @@ export function CreatePostScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFEF0",
-  },
-  header: {
-    backgroundColor: "#2B2B2B",
-    paddingTop: 44,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-  },
-  headerAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#E5E5E5",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  scrollContainer: {
-    flex: 1,
-  },
-  categoryRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor: "#ffffff",
-    marginTop: 16,
-    marginHorizontal: 16,
-    borderRadius: 12,
-  },
-  categoryLabel: {
-    fontSize: 14,
-    color: "#666",
-  },
-  categoryValue: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  categoryText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-  },
-  inputSection: {
-    marginTop: 16,
-    marginHorizontal: 16,
-  },
-  inputLabel: {
-    fontSize: 14,
-    color: "#999",
-    marginBottom: 8,
-  },
-  titleInput: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 14,
-    color: "#333",
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
-  },
-  contentInput: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 14,
-    color: "#333",
-    height: 150,
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
-  },
-  imageSection: {
-    gap: 12,
-  },
-  attachedImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 12,
-    backgroundColor: "#E5E5E5",
-  },
-  imageUrlInput: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 12,
-    color: "#333",
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
-  },
-  actionsContainer: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 16,
-    backgroundColor: "#ffffff",
-    borderTopWidth: 1,
-    borderTopColor: "#E5E5E5",
-  },
-  cancelButton: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    borderWidth: 2,
-    borderColor: "#E5E5E5",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  cancelButtonText: {
-    color: "#666",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  submitButton: {
-    flex: 1,
-    backgroundColor: "#FFD700",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  submitButtonText: {
-    color: "#333",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-});

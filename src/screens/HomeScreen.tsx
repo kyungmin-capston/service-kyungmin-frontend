@@ -1,8 +1,10 @@
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import { Search, MapPin, Heart, ChevronLeft, ChevronRight, Users, Plus } from "lucide-react";
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 import { useState } from "react";
+import { styles } from "../styles/screens/HomeScreen.styles";
+import { colors } from "../styles/colors";
 
 export function HomeScreen() {
   const navigate = useNavigate();
@@ -142,7 +144,7 @@ export function HomeScreen() {
           <Text style={styles.headerLabel}>Location</Text>
           <View style={styles.locationRow}>
             <Text style={styles.locationText}>강북구, 서울동부시 ~</Text>
-            <MapPin size={16} color="#ffffff" />
+            <MapPin size={16} color={colors.white} />
           </View>
         </View>
       </View>
@@ -150,11 +152,11 @@ export function HomeScreen() {
       <ScrollView style={styles.scrollContainer}>
         {/* Search Bar */}
         <View style={styles.searchContainer}>
-          <Search size={20} color="#999" />
+          <Search size={20} color={colors.textTertiary} />
           <TextInput
             style={styles.searchInput}
             placeholder="모임 · 모집"
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.textTertiary}
           />
         </View>
 
@@ -164,7 +166,7 @@ export function HomeScreen() {
             style={[styles.navArrow, { left: 8 }]}
             onPress={handlePrevPet}
           >
-            <ChevronLeft size={24} color="#333" />
+            <ChevronLeft size={24} color={colors.textPrimary} />
           </TouchableOpacity>
           
           <ImageWithFallback
@@ -188,7 +190,7 @@ export function HomeScreen() {
             style={[styles.navArrow, { right: 8 }]}
             onPress={handleNextPet}
           >
-            <ChevronRight size={24} color="#333" />
+            <ChevronRight size={24} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -240,11 +242,11 @@ export function HomeScreen() {
                     </View>
                   ) : null}
                   <View style={styles.likeBadge}>
-                    <Heart size={12} color="#ffffff" fill="#ffffff" />
+                    <Heart size={12} color={colors.white} fill={colors.white} />
                     <Text style={styles.likeText}>{board.likes}</Text>
                   </View>
                   <View style={styles.membersBadge}>
-                    <Users size={12} color="#ffffff" fill="#ffffff" />
+                    <Users size={12} color={colors.white} fill={colors.white} />
                     <Text style={styles.membersText}>{board.members}</Text>
                   </View>
                 </View>
@@ -274,7 +276,7 @@ export function HomeScreen() {
                   <Text style={styles.postAuthor}>{post.author}</Text>
                   <View style={styles.postStats}>
                     <View style={styles.postStat}>
-                      <Heart size={14} color="#FF6B6B" />
+                      <Heart size={14} color={colors.primary} />
                       <Text style={styles.postStatText}>{post.likes}</Text>
                     </View>
                     <Text style={styles.postStatText}>{`댓글 ${post.comments}`}</Text>
@@ -303,7 +305,7 @@ export function HomeScreen() {
                   <View style={styles.answerMeta}>
                     <Text style={styles.answerAuthor}>{item.author}</Text>
                     <View style={styles.answerLikes}>
-                      <Heart size={14} color="#FF6B6B" fill="#FF6B6B" />
+                      <Heart size={14} color={colors.primary} fill={colors.primary} />
                       <Text style={styles.answerLikesText}>{item.likes}</Text>
                     </View>
                   </View>
@@ -319,322 +321,9 @@ export function HomeScreen() {
         style={styles.floatingButton}
         onPress={() => navigate("/groups/create")}
       >
-        <Plus size={24} color="#333" />
+        <Plus size={24} color={colors.textPrimary} />
       </TouchableOpacity>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFEF0",
-  },
-  header: {
-    backgroundColor: "#2B2B2B",
-    paddingTop: 44,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  headerContent: {
-    gap: 4,
-  },
-  headerLabel: {
-    fontSize: 12,
-    color: "#999",
-  },
-  locationRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  locationText: {
-    fontSize: 14,
-    color: "#ffffff",
-    fontWeight: "500",
-  },
-  scrollContainer: {
-    flex: 1,
-  },
-  searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#F5F5F5",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    margin: 16,
-    gap: 8,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    color: "#333",
-  },
-  dogCard: {
-    backgroundColor: "#C9B8A0",
-    borderRadius: 20,
-    marginHorizontal: 16,
-    marginBottom: 16,
-    padding: 16,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  dogImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#E5E5E5",
-  },
-  dogInfo: {
-    flex: 1,
-    marginLeft: 16,
-    gap: 4,
-  },
-  dogName: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-  },
-  dogDetails: {
-    fontSize: 14,
-    color: "#666",
-  },
-  walkButton: {
-    backgroundColor: "#FFF9E6",
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  walkButtonText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-  },
-  navArrow: {
-    position: "absolute",
-    top: "50%",
-    backgroundColor: "rgba(255, 255, 255, 0.8)",
-    borderRadius: 20,
-    padding: 8,
-    transform: [{ translateY: -20 }],
-    zIndex: 10,
-  },
-  tabsContainer: {
-    flexDirection: "row",
-    paddingHorizontal: 16,
-    gap: 8,
-    marginBottom: 16,
-  },
-  tab: {
-    backgroundColor: "#F5F5F5",
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  tabActive: {
-    backgroundColor: "#FF9500",
-  },
-  tabText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#666",
-  },
-  tabTextActive: {
-    color: "#ffffff",
-  },
-  boardsGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    paddingHorizontal: 8,
-    paddingBottom: 16,
-  },
-  boardCard: {
-    width: "50%",
-    padding: 8,
-  },
-  boardImageContainer: {
-    position: "relative",
-    borderRadius: 12,
-    overflow: "hidden",
-    marginBottom: 8,
-  },
-  boardImage: {
-    width: "100%",
-    height: 180,
-    backgroundColor: "#E5E5E5",
-  },
-  hotBadge: {
-    position: "absolute",
-    top: 8,
-    left: 8,
-    backgroundColor: "#FF9500",
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  hotBadgeText: {
-    fontSize: 10,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  likeBadge: {
-    position: "absolute",
-    bottom: 8,
-    right: 8,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  likeText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  membersBadge: {
-    position: "absolute",
-    bottom: 8,
-    left: 8,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  membersText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  boardTitle: {
-    fontSize: 12,
-    color: "#333",
-    lineHeight: 16,
-  },
-  boardLocation: {
-    fontSize: 10,
-    color: "#666",
-    lineHeight: 14,
-  },
-  postsContainer: {
-    paddingHorizontal: 16,
-    gap: 12,
-    paddingBottom: 16,
-  },
-  postCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    padding: 12,
-    flexDirection: "row",
-    gap: 12,
-  },
-  postImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 8,
-    backgroundColor: "#E5E5E5",
-  },
-  postInfo: {
-    flex: 1,
-    justifyContent: "space-between",
-  },
-  postTitle: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-    lineHeight: 20,
-  },
-  postAuthor: {
-    fontSize: 12,
-    color: "#999",
-  },
-  postStats: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  postStat: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  postStatText: {
-    fontSize: 12,
-    color: "#666",
-  },
-  answersContainer: {
-    paddingHorizontal: 16,
-    gap: 12,
-    paddingBottom: 16,
-  },
-  answerCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
-    padding: 12,
-    flexDirection: "row",
-    gap: 12,
-  },
-  answerImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 8,
-    backgroundColor: "#E5E5E5",
-  },
-  answerInfo: {
-    flex: 1,
-    gap: 4,
-  },
-  answerQuestion: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#333",
-  },
-  answerText: {
-    fontSize: 12,
-    color: "#666",
-    lineHeight: 18,
-  },
-  answerMeta: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 4,
-  },
-  answerAuthor: {
-    fontSize: 11,
-    color: "#999",
-  },
-  answerLikes: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  answerLikesText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#FF6B6B",
-  },
-  floatingButton: {
-    position: "absolute",
-    bottom: 24,
-    right: 24,
-    backgroundColor: "#FFD700",
-    borderRadius: 30,
-    width: 60,
-    height: 60,
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
-  },
-});

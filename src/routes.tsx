@@ -1,5 +1,5 @@
 import { createBrowserRouter } from "react-router";
-import { Root } from "./Root";
+import { Root } from "./components/Root";
 import { HomeScreen } from "./screens/HomeScreen";
 import { WalkScreen } from "./screens/WalkScreen";
 import { AIScreen } from "./screens/AIScreen";

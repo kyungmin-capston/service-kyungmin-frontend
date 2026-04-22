@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Plus, Filter } from "lucide-react";
+import { styles } from "../styles/screens/BoardScreen.styles";
+import { colors } from "../styles/colors";
 
 export function BoardScreen() {
   const navigate = useNavigate();
@@ -32,7 +34,7 @@ export function BoardScreen() {
           style={styles.backButton}
           onPress={() => navigate("/")}
         >
-          <ArrowLeft size={24} color="#ffffff" />
+          <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
           <Image
@@ -80,7 +82,7 @@ export function BoardScreen() {
             onPress={() => navigate(`/board/${boardId}/create`)}
           >
             <Text style={styles.writeButtonText}>게시글 작성</Text>
-            <Plus size={20} color="#333" />
+            <Plus size={20} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -93,7 +95,7 @@ export function BoardScreen() {
             style={styles.filterButton}
             onPress={() => setSortBy(sortBy === "최신순" ? "인기순" : "최신순")}
           >
-            <Filter size={16} color="#666" />
+            <Filter size={16} color={colors.textSecondary} />
             <Text style={styles.filterText}>{sortBy}</Text>
           </TouchableOpacity>
         </View>
@@ -147,220 +149,3 @@ export function BoardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFEF0",
-  },
-  header: {
-    backgroundColor: "#2B2B2B",
-    paddingTop: 44,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  backButton: {
-    padding: 8,
-    marginRight: 8,
-  },
-  headerContent: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  headerAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#E5E5E5",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  scrollContainer: {
-    flex: 1,
-  },
-  titleSection: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 12,
-    gap: 12,
-  },
-  iconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: "#FFE5B4",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  iconText: {
-    fontSize: 24,
-  },
-  boardTitle: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-    lineHeight: 22,
-  },
-  fireEmoji: {
-    fontSize: 16,
-  },
-  tagsContainer: {
-    flexDirection: "row",
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    gap: 8,
-  },
-  tag: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: "#F0F0F0",
-    borderRadius: 12,
-  },
-  tagText: {
-    fontSize: 12,
-    color: "#666",
-  },
-  actionsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: "#ffffff",
-  },
-  categoryContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  categoryLabel: {
-    fontSize: 14,
-    color: "#666",
-  },
-  categoryValue: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-  },
-  arrow: {
-    fontSize: 14,
-    color: "#999",
-  },
-  writeButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#F8F9FA",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  writeButtonText: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: "#333",
-  },
-  searchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    gap: 8,
-  },
-  searchButton: {
-    flex: 1,
-    backgroundColor: "#F0F0F0",
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-  },
-  searchButtonText: {
-    fontSize: 14,
-    color: "#999",
-  },
-  filterButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "#F0F0F0",
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-  },
-  filterText: {
-    fontSize: 14,
-    color: "#666",
-  },
-  tableContainer: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-  },
-  tableHeader: {
-    flexDirection: "row",
-    backgroundColor: "#F8F9FA",
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-  },
-  tableHeaderText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#666",
-  },
-  tableRow: {
-    flexDirection: "row",
-    backgroundColor: "#ffffff",
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F0F0F0",
-  },
-  tableCell: {
-    fontSize: 13,
-    color: "#333",
-  },
-  col1: {
-    flex: 2,
-  },
-  col2: {
-    flex: 1,
-    textAlign: "center",
-  },
-  col3: {
-    width: 50,
-    textAlign: "center",
-  },
-  pagination: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: 24,
-    gap: 8,
-  },
-  pageButton: {
-    width: 32,
-    height: 32,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: 6,
-    backgroundColor: "#333",
-  },
-  pageButtonText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  pageText: {
-    fontSize: 14,
-    color: "#666",
-  },
-});

@@ -1,7 +1,9 @@
 import { useState, useMemo } from "react";
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useNavigate } from "react-router";
 import { ArrowLeft, MessageCircle } from "lucide-react";
+import { styles } from "../styles/screens/WalkHistoryScreen.styles";
+import { colors } from "../styles/colors";
 
 export function WalkHistoryScreen() {
   const navigate = useNavigate();
@@ -55,7 +57,7 @@ export function WalkHistoryScreen() {
           style={styles.backButton}
           onPress={() => navigate("/walk")}
         >
-          <ArrowLeft size={24} color="#ffffff" />
+          <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
           <Image
@@ -137,7 +139,7 @@ export function WalkHistoryScreen() {
         {/* AI Analysis */}
         <View style={styles.aiSection}>
           <View style={styles.aiHeader}>
-            <MessageCircle size={24} color="#333" />
+            <MessageCircle size={24} color={colors.textPrimary} />
             <Text style={styles.aiTitle}>AI 분석 결과</Text>
           </View>
           <View style={styles.aiContent}>
@@ -149,157 +151,3 @@ export function WalkHistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFEF0",
-  },
-  header: {
-    backgroundColor: "#2B2B2B",
-    paddingTop: 44,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  backButton: {
-    padding: 8,
-    marginRight: 8,
-  },
-  headerContent: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  headerAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#E5E5E5",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  scrollContainer: {
-    flex: 1,
-  },
-  calendarSection: {
-    padding: 16,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 16,
-  },
-  weekScrollContainer: {
-    backgroundColor: "#F0F0F0",
-    borderRadius: 12,
-    padding: 8,
-    gap: 8,
-    paddingHorizontal: 12,
-  },
-  dayBox: {
-    backgroundColor: "#E5E5E5",
-    borderRadius: 16,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    justifyContent: "flex-end",
-    minWidth: 50,
-    minHeight: 90,
-  },
-  dayBoxActive: {
-    backgroundColor: "#8B7355",
-  },
-  barContainer: {
-    height: 50,
-    justifyContent: "flex-end",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  walkBar: {
-    width: 4,
-    backgroundColor: "#333",
-    borderRadius: 2,
-  },
-  walkBarActive: {
-    backgroundColor: "#ffffff",
-  },
-  dateInfo: {
-    alignItems: "center",
-    gap: 2,
-  },
-  dayText: {
-    fontSize: 10,
-    color: "#666",
-  },
-  dayTextActive: {
-    color: "#ffffff",
-  },
-  dateText: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-  },
-  dateTextActive: {
-    color: "#ffffff",
-  },
-  summarySection: {
-    padding: 16,
-    paddingTop: 0,
-  },
-  statsCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    padding: 24,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  statItem: {
-    flex: 1,
-    alignItems: "center",
-    gap: 8,
-  },
-  statValue: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#333",
-  },
-  statLabel: {
-    fontSize: 14,
-    color: "#999",
-  },
-  divider: {
-    width: 1,
-    height: 60,
-    backgroundColor: "#E5E5E5",
-  },
-  aiSection: {
-    padding: 16,
-    paddingTop: 8,
-  },
-  aiHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    marginBottom: 12,
-  },
-  aiTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-  },
-  aiContent: {
-    backgroundColor: "#FFF9E6",
-    borderRadius: 12,
-    padding: 16,
-  },
-  aiText: {
-    fontSize: 14,
-    lineHeight: 22,
-    color: "#333",
-  },
-});

@@ -1,0 +1,143 @@
+import { StyleSheet } from "react-native";
+import { colors } from "../colors";
+import { spacing, borderRadius } from "../spacing";
+
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.backgroundCream,
+  },
+  header: {
+    backgroundColor: colors.dark,
+    paddingTop: spacing.xxxl,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.lg,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    borderBottomLeftRadius: borderRadius.xxxl,
+    borderBottomRightRadius: borderRadius.xxxl,
+  },
+  headerAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: borderRadius.xxl,
+    backgroundColor: colors.gray200,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: colors.white,
+  },
+  scrollContainer: {
+    flex: 1,
+  },
+  categoryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.lg,
+    backgroundColor: colors.white,
+    marginTop: spacing.lg,
+    marginHorizontal: spacing.lg,
+    borderRadius: borderRadius.lg,
+  },
+  categoryLabel: {
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
+  categoryValue: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  categoryText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  inputSection: {
+    marginTop: spacing.lg,
+    marginHorizontal: spacing.lg,
+  },
+  inputLabel: {
+    fontSize: 14,
+    color: colors.textTertiary,
+    marginBottom: spacing.sm,
+  },
+  titleInput: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 14,
+    fontSize: 14,
+    color: colors.textPrimary,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+  },
+  contentInput: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 14,
+    fontSize: 14,
+    color: colors.textPrimary,
+    height: 150,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+  },
+  imageSection: {
+    gap: spacing.md,
+  },
+  attachedImage: {
+    width: 80,
+    height: 80,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.gray200,
+  },
+  imageUrlInput: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 14,
+    fontSize: 12,
+    color: colors.textPrimary,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+  },
+  actionsContainer: {
+    flexDirection: "row",
+    gap: spacing.md,
+    padding: spacing.lg,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.gray200,
+  },
+  cancelButton: {
+    flex: 1,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.gray200,
+    borderRadius: borderRadius.lg,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
+  cancelButtonText: {
+    color: colors.textSecondary,
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  submitButton: {
+    flex: 1,
+    backgroundColor: colors.accentYellow,
+    borderRadius: borderRadius.lg,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
+  submitButtonText: {
+    color: colors.textPrimary,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+});

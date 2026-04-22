@@ -1,0 +1,154 @@
+import { StyleSheet } from "react-native";
+import { colors } from "../colors";
+import { spacing, borderRadius } from "../spacing";
+
+export const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: spacing.lg,
+    backgroundColor: colors.white,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.gray200,
+  },
+  backButton: {
+    padding: spacing.sm,
+    marginLeft: -8,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  headerSpacer: {
+    width: 40,
+  },
+  content: {
+    flex: 1,
+  },
+  completionSection: {
+    backgroundColor: colors.white,
+    alignItems: "center",
+    paddingVertical: 40,
+    marginBottom: spacing.lg,
+  },
+  badge: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    backgroundColor: colors.primaryLight,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  completionTitle: {
+    fontSize: 24,
+    fontWeight: "700",
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  completionSubtitle: {
+    fontSize: 14,
+    color: colors.textTertiary,
+  },
+  statsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.md,
+    padding: spacing.lg,
+  },
+  statCard: {
+    width: "48%",
+    backgroundColor: colors.white,
+    padding: 20,
+    borderRadius: borderRadius.xl,
+    alignItems: "center",
+  },
+  statIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: borderRadius.xxxl,
+    backgroundColor: colors.background,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: spacing.md,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: colors.textTertiary,
+    marginBottom: borderRadius.sm,
+  },
+  statValue: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: colors.textPrimary,
+  },
+  summaryCard: {
+    backgroundColor: colors.white,
+    margin: spacing.lg,
+    marginTop: 0,
+    padding: 20,
+    borderRadius: borderRadius.xl,
+  },
+  summaryTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.textPrimary,
+    marginBottom: spacing.lg,
+  },
+  summaryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.gray100,
+  },
+  summaryLabel: {
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
+  summaryValue: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  actionsContainer: {
+    flexDirection: "row",
+    gap: spacing.md,
+    padding: spacing.lg,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.gray200,
+  },
+  historyButton: {
+    flex: 1,
+    backgroundColor: colors.white,
+    borderWidth: 2,
+    borderColor: colors.primary,
+    borderRadius: borderRadius.xxxl,
+    paddingVertical: spacing.lg,
+    alignItems: "center",
+  },
+  historyButtonText: {
+    color: colors.primary,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  doneButton: {
+    flex: 1,
+    backgroundColor: colors.primary,
+    borderRadius: borderRadius.xxxl,
+    paddingVertical: spacing.lg,
+    alignItems: "center",
+  },
+  doneButtonText: {
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+});

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   ScrollView,
-  StyleSheet,
   TouchableOpacity,
   Image,
   TextInput,
@@ -11,6 +10,8 @@ import {
 import { useParams, useNavigate } from "react-router";
 import { ArrowLeft, Heart, MessageCircle, Send, ThumbsUp, ThumbsDown } from "lucide-react";
 import { posts, comments as initialComments } from "../data/mockData";
+import { styles } from "../styles/screens/PostDetailScreen.styles";
+import { colors } from "../styles/colors";
 
 export function PostDetailScreen() {
   const { id } = useParams();
@@ -110,10 +111,10 @@ export function PostDetailScreen() {
           style={styles.backButton}
           onPress={() => navigate("/")}
         >
-          <ArrowLeft size={24} color="#333" />
+          <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>게시글</Text>
-        <View style={{ width: 40 }} />
+        <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView style={styles.content}>
@@ -158,8 +159,8 @@ export function PostDetailScreen() {
             >
               <ThumbsUp
                 size={20}
-                color={userVote === "like" ? "#333" : "#666"}
-                fill={userVote === "like" ? "#333" : "transparent"}
+                color={userVote === "like" ? colors.textPrimary : colors.textSecondary}
+                fill={userVote === "like" ? colors.textPrimary : "transparent"}
               />
               <Text
                 style={[
@@ -180,8 +181,8 @@ export function PostDetailScreen() {
             >
               <ThumbsDown
                 size={20}
-                color={userVote === "dislike" ? "#333" : "#666"}
-                fill={userVote === "dislike" ? "#333" : "transparent"}
+                color={userVote === "dislike" ? colors.textPrimary : colors.textSecondary}
+                fill={userVote === "dislike" ? colors.textPrimary : "transparent"}
               />
               <Text
                 style={[
@@ -277,7 +278,7 @@ export function PostDetailScreen() {
             style={styles.sendButton}
             onPress={handleAddComment}
           >
-            <Send size={20} color={newComment.trim() ? "#FF6B6B" : "#999"} />
+            <Send size={20} color={newComment.trim() ? colors.primary : colors.textTertiary} />
           </TouchableOpacity>
         </View>
       </View>
@@ -285,231 +286,3 @@ export function PostDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: 16,
-    backgroundColor: "#ffffff",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E5E5",
-  },
-  backButton: {
-    padding: 8,
-    marginLeft: -8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#333",
-  },
-  content: {
-    flex: 1,
-  },
-  postCard: {
-    backgroundColor: "#ffffff",
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E5E5",
-  },
-  postHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#E5E5E5",
-  },
-  postHeaderText: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  authorName: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-  },
-  postTime: {
-    fontSize: 12,
-    color: "#999",
-    marginTop: 2,
-  },
-  categoryBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: "#FFF4F4",
-  },
-  categoryBadgeText: {
-    fontSize: 12,
-    color: "#FF6B6B",
-    fontWeight: "500",
-  },
-  postMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-    marginBottom: 12,
-  },
-  postDate: {
-    fontSize: 12,
-    color: "#999",
-  },
-  postViews: {
-    fontSize: 12,
-    color: "#999",
-  },
-  postContent: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: "#333",
-    marginBottom: 12,
-  },
-  postImage: {
-    width: "100%",
-    height: 200,
-    backgroundColor: "#E5E5E5",
-    borderRadius: 12,
-    marginBottom: 12,
-  },
-  voteContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 16,
-    marginTop: 8,
-  },
-  voteButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  likeButton: {
-    backgroundColor: "#FFF9E6",
-  },
-  likeButtonActive: {
-    backgroundColor: "#FFD700",
-  },
-  dislikeButton: {
-    backgroundColor: "#FFE6F0",
-  },
-  dislikeButtonActive: {
-    backgroundColor: "#FFB3D9",
-  },
-  voteText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-  },
-  voteTextActive: {
-    color: "#333",
-  },
-  commentsSection: {
-    backgroundColor: "#ffffff",
-    marginTop: 8,
-    padding: 16,
-  },
-  commentsTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#333",
-    marginBottom: 16,
-  },
-  commentCard: {
-    flexDirection: "row",
-    marginBottom: 16,
-  },
-  replyCard: {
-    flexDirection: "row",
-    marginBottom: 16,
-    marginLeft: 40,
-  },
-  commentAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "#E5E5E5",
-  },
-  commentContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  commentHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 4,
-    gap: 8,
-  },
-  commentAuthor: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#333",
-  },
-  commentTime: {
-    fontSize: 12,
-    color: "#999",
-  },
-  commentText: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: "#333",
-    marginBottom: 6,
-  },
-  replyButton: {
-    fontSize: 12,
-    color: "#FF6B6B",
-    fontWeight: "500",
-  },
-  inputContainer: {
-    backgroundColor: "#ffffff",
-    borderTopWidth: 1,
-    borderTopColor: "#E5E5E5",
-    padding: 12,
-  },
-  replyIndicator: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: "#FFF4F4",
-    borderRadius: 8,
-    marginBottom: 8,
-  },
-  replyIndicatorText: {
-    fontSize: 12,
-    color: "#FF6B6B",
-  },
-  replyCancel: {
-    fontSize: 12,
-    color: "#666",
-  },
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  input: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    fontSize: 14,
-    maxHeight: 100,
-  },
-  sendButton: {
-    padding: 8,
-  },
-});

@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput, Image } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
 import { useNavigate } from "react-router";
 import { ChevronDown } from "lucide-react";
+import { styles } from "../styles/screens/CreateGroupScreen.styles";
+import { colors } from "../styles/colors";
 
 export function CreateGroupScreen() {
   const navigate = useNavigate();
@@ -37,11 +39,11 @@ export function CreateGroupScreen() {
         <View style={styles.locationRow}>
           <TouchableOpacity style={styles.dropdown}>
             <Text style={styles.dropdownText}>{city}</Text>
-            <ChevronDown size={16} color="#666" />
+            <ChevronDown size={16} color={colors.textSecondary} />
           </TouchableOpacity>
           <TouchableOpacity style={styles.dropdown}>
             <Text style={styles.dropdownText}>{district}</Text>
-            <ChevronDown size={16} color="#666" />
+            <ChevronDown size={16} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
 
@@ -54,7 +56,7 @@ export function CreateGroupScreen() {
           <TextInput
             style={styles.imageUrlInput}
             placeholder="https://m.blog.naver.com/pureljm108/1e020z02951"
-            placeholderTextColor="#999"
+            placeholderTextColor={colors.textTertiary}
           />
         </View>
 
@@ -64,7 +66,7 @@ export function CreateGroupScreen() {
           <TextInput
             style={styles.inputBox}
             placeholder="강한공모"
-            placeholderTextColor="#CCC"
+            placeholderTextColor={colors.placeholder}
             value={groupName}
             onChangeText={setGroupName}
           />
@@ -76,7 +78,7 @@ export function CreateGroupScreen() {
           <TextInput
             style={styles.inputBox}
             placeholder="강남구에서 만나서 산책합시다! 진짜.. 강남시.."
-            placeholderTextColor="#CCC"
+            placeholderTextColor={colors.placeholder}
             value={description1}
             onChangeText={setDescription1}
           />
@@ -88,7 +90,7 @@ export function CreateGroupScreen() {
           <TextInput
             style={styles.textArea}
             placeholder="(선택사항)"
-            placeholderTextColor="#CCC"
+            placeholderTextColor={colors.placeholder}
             value={description2}
             onChangeText={setDescription2}
             multiline
@@ -102,7 +104,7 @@ export function CreateGroupScreen() {
           <TextInput
             style={styles.inputBox}
             placeholder="(선택사항)"
-            placeholderTextColor="#CCC"
+            placeholderTextColor={colors.placeholder}
             value={members}
             onChangeText={setMembers}
             keyboardType="numeric"
@@ -123,141 +125,3 @@ export function CreateGroupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#FFFEF0",
-  },
-  header: {
-    backgroundColor: "#2B2B2B",
-    paddingTop: 44,
-    paddingBottom: 12,
-    paddingHorizontal: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-  },
-  headerAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#E5E5E5",
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#ffffff",
-  },
-  scrollContainer: {
-    flex: 1,
-    padding: 16,
-  },
-  locationRow: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 20,
-  },
-  dropdown: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
-  },
-  dropdownText: {
-    fontSize: 14,
-    color: "#333",
-  },
-  imageSection: {
-    alignItems: "center",
-    marginBottom: 20,
-    gap: 12,
-  },
-  profileImage: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: "#E5E5E5",
-  },
-  imageUrlInput: {
-    width: "100%",
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 12,
-    color: "#333",
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
-  },
-  inputSection: {
-    marginBottom: 20,
-  },
-  inputLabel: {
-    fontSize: 14,
-    color: "#999",
-    marginBottom: 8,
-  },
-  inputBox: {
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: "#333",
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
-  },
-  textArea: {
-    backgroundColor: "#ffffff",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: "#333",
-    height: 100,
-    borderWidth: 1,
-    borderColor: "#E5E5E5",
-  },
-  actionsContainer: {
-    flexDirection: "row",
-    gap: 12,
-    padding: 16,
-    backgroundColor: "#ffffff",
-    borderTopWidth: 1,
-    borderTopColor: "#E5E5E5",
-  },
-  cancelButton: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    borderWidth: 2,
-    borderColor: "#E5E5E5",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  cancelButtonText: {
-    color: "#666",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  submitButton: {
-    flex: 1,
-    backgroundColor: "#FFD700",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  submitButtonText: {
-    color: "#333",
-    fontSize: 16,
-    fontWeight: "700",
-  },
-});
