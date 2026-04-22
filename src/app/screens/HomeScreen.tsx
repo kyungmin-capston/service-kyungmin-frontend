@@ -1,5 +1,5 @@
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput } from "react-native";
-import { Search, MapPin, Heart, ChevronLeft, ChevronRight, Users, Menu } from "lucide-react";
+import { Search, MapPin, Heart, ChevronLeft, ChevronRight, Users, Plus } from "lucide-react";
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 import { useState } from "react";
@@ -145,9 +145,6 @@ export function HomeScreen() {
             <MapPin size={16} color="#ffffff" />
           </View>
         </View>
-        <TouchableOpacity onPress={() => navigate("/groups")}>
-          <Menu size={24} color="#ffffff" />
-        </TouchableOpacity>
       </View>
 
       <ScrollView style={styles.scrollContainer}>
@@ -316,6 +313,14 @@ export function HomeScreen() {
           </View>
         ) : null}
       </ScrollView>
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={styles.floatingButton}
+        onPress={() => navigate("/groups/create")}
+      >
+        <Plus size={24} color="#333" />
+      </TouchableOpacity>
     </View>
   );
 }
@@ -619,5 +624,17 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
     color: "#FF6B6B",
+  },
+  floatingButton: {
+    position: "absolute",
+    bottom: 24,
+    right: 24,
+    backgroundColor: "#FFD700",
+    borderRadius: 30,
+    width: 60,
+    height: 60,
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
   },
 });

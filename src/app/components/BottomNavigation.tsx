@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { useNavigate, useLocation } from "react-router";
-import { Home, Map, Sparkles, Settings } from "lucide-react";
+import { Home, Users, Map, Sparkles, Settings } from "lucide-react";
 
 export function BottomNavigation() {
   const navigate = useNavigate();
@@ -8,6 +8,7 @@ export function BottomNavigation() {
 
   const tabs = [
     { path: "/", icon: Home, label: "홈" },
+    { path: "/groups", icon: Users, label: "모임" },
     { path: "/walk", icon: Map, label: "산책" },
     { path: "/ai", icon: Sparkles, label: "AI" },
     { path: "/settings", icon: Settings, label: "설정" },

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity, TextInput, Image, Modal } from "react-native";
 import { useNavigate } from "react-router";
-import { Plus, Minus, ChevronDown, ArrowLeft } from "lucide-react";
+import { Plus, Minus, ChevronDown } from "lucide-react";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 
 interface Group {
@@ -109,11 +109,7 @@ export function GroupsScreen() {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigate("/")}>
-          <ArrowLeft size={24} color="#ffffff" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>모임 설정</Text>
-        <View style={{ width: 24 }} />
+        <Text style={styles.headerTitle}>모임</Text>
       </View>
 
       <ScrollView style={styles.scrollContainer}>
@@ -202,14 +198,6 @@ export function GroupsScreen() {
           </View>
         </View>
       </ScrollView>
-
-      {/* Floating Add Button */}
-      <TouchableOpacity
-        style={styles.floatingButton}
-        onPress={() => navigate("/groups/create")}
-      >
-        <Plus size={24} color="#333" />
-      </TouchableOpacity>
 
       {/* City Selection Modal */}
       <Modal
@@ -302,8 +290,6 @@ const styles = StyleSheet.create({
     paddingTop: 44,
     paddingBottom: 12,
     paddingHorizontal: 16,
-    flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
   },
   headerTitle: {
@@ -419,18 +405,6 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     borderRadius: 20,
     padding: 6,
-  },
-  floatingButton: {
-    position: "absolute",
-    bottom: 24,
-    right: 24,
-    backgroundColor: "#FFD700",
-    borderRadius: 30,
-    width: 60,
-    height: 60,
-    alignItems: "center",
-    justifyContent: "center",
-    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
   },
   modalOverlay: {
     flex: 1,
