@@ -10,5 +10,8 @@
     "overrides": {
       "vite": "6.3.5"
     }
+  },
+  "dependencies": {
+    "react-native": "^0.85.3"
   }
 }
