@@ -98,4 +98,72 @@ export const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: spacing.xxl,
   },
+  withdrawMessage: {
+    fontSize: 13,
+    textAlign: "center",
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.md,
+  },
+  withdrawError: {
+    color: colors.error,
+  },
+  withdrawPending: {
+    color: colors.textSecondary,
+  },
+  confirmModalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: spacing.lg,
+  },
+  confirmModalCard: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
+    width: "100%",
+    maxWidth: 340,
+  },
+  confirmModalTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
+    textAlign: "center",
+  },
+  confirmModalBody: {
+    fontSize: 15,
+    color: colors.textSecondary,
+    textAlign: "center",
+    lineHeight: 22,
+    marginBottom: spacing.xl,
+  },
+  confirmModalActions: {
+    flexDirection: "row",
+    gap: spacing.md,
+    justifyContent: "stretch",
+  },
+  confirmModalBtn: {
+    flex: 1,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.lg,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  confirmModalBtnCancel: {
+    backgroundColor: colors.gray100,
+  },
+  confirmModalBtnCancelText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  confirmModalBtnDanger: {
+    backgroundColor: colors.error,
+  },
+  confirmModalBtnDangerText: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.white,
+  },
 });
