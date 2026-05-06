@@ -33,7 +33,7 @@ export const router = createBrowserRouter([
     path: "/",
     Component: Root,
     children: [
-      { index: true, loader: requireAuthForHome, Component: HomeScreen },
+      { path: "home", loader: requireAuthForHome, Component: HomeScreen },
       { path: "login", loader: redirectIfLoggedIn, Component: LoginScreen },
       { path: "walk", Component: WalkScreen },
       { path: "ai", Component: AIScreen },
