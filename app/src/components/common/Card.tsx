@@ -30,7 +30,7 @@ export function Card({
   return (
     <TouchableOpacity style={[styles.card, style]} onPress={onPress}>
       <View style={styles.imageContainer}>
-        <ImageWithFallback source={{ uri: image }} style={styles.image} />
+        <ImageWithFallback src={image} alt={title} style={styles.image} />
 
         {badge && (
           <View style={styles.badge}>

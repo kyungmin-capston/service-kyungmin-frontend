@@ -123,7 +123,8 @@ export function GroupsScreen() {
               <View key={group.id} style={styles.myGroupCard}>
                 <TouchableOpacity onPress={() => navigate(`/board/${group.id}`)}>
                   <ImageWithFallback
-                    source={{ uri: group.image }}
+                    src={group.image}
+                    alt={group.name}
                     style={styles.myGroupImage}
                   />
                 </TouchableOpacity>
@@ -175,7 +176,8 @@ export function GroupsScreen() {
                 onPress={() => navigate(`/board/${group.id}`)}
               >
                 <ImageWithFallback
-                  source={{ uri: group.image }}
+                  src={group.image}
+                  alt={group.title}
                   style={styles.groupImage}
                 />
                 <View style={styles.groupInfo}>

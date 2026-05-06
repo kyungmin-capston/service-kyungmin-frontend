@@ -187,7 +187,8 @@ export function HomeScreen() {
 
           <View style={styles.dogCard}>
             <ImageWithFallback
-              source={{ uri: currentPet.image }}
+              src={currentPet.image}
+              alt={`${currentPet.name} 사진`}
               style={styles.dogImage}
             />
             <View style={styles.dogInfo}>
@@ -251,7 +252,8 @@ export function HomeScreen() {
               >
                 <View style={styles.boardImageContainer}>
                   <ImageWithFallback
-                    source={{ uri: board.image }}
+                    src={board.image}
+                    alt={board.title}
                     style={styles.boardImage}
                   />
                   {board.isHot ? (
@@ -284,7 +286,8 @@ export function HomeScreen() {
                 onPress={() => handleNavigateToPost(post.id)}
               >
                 <ImageWithFallback
-                  source={{ uri: post.image }}
+                  src={post.image}
+                  alt={post.title}
                   style={styles.postImage}
                 />
                 <View style={styles.postInfo}>
@@ -310,7 +313,8 @@ export function HomeScreen() {
             {popularAnswers.map((item) => (
               <TouchableOpacity key={item.id} style={styles.answerCard}>
                 <ImageWithFallback
-                  source={{ uri: item.image }}
+                  src={item.image}
+                  alt={item.question}
                   style={styles.answerImage}
                 />
                 <View style={styles.answerInfo}>
