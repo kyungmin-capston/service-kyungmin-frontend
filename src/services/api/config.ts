@@ -3,7 +3,7 @@ import.meta.env.VITE_API_BASE_URL
 // API 설정
 export const API_CONFIG = {
   // 실제 API URL로 변경하세요
-  BASE_URL: process.env.VITE_API_BASE_URL || "https://api.example.com",
+  BASE_URL: import.meta.env.VITE_API_BASE_URL || "https://api.example.com",
 
   // API 버전
   API_VERSION: "v1",
