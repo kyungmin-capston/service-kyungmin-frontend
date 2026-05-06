@@ -16,7 +16,7 @@ import {
   upsertPostReaction,
 } from "@/services";
 import type { PostDTO } from "@/types/post";
-import constants from "@/constants";
+import { getCurrentUserId } from "@/utils/authStorage";
 import { nestComments, type CommentThread } from "@/utils/comments";
 import { styles } from "@/styles/screens/PostDetailScreen.styles";
 import { colors } from "@/styles";
@@ -82,7 +82,7 @@ export function PostDetailScreen() {
     try {
       await upsertPostReaction(post.id, {
         type,
-        userId: constants.DEV.USER_ID,
+        userId: getCurrentUserId(),
       });
     } catch (e) {
       console.error("reaction failed", e);
@@ -95,7 +95,7 @@ export function PostDetailScreen() {
 
     try {
       await createComment(Number(id), {
-        userId: constants.DEV.USER_ID,
+        userId: getCurrentUserId(),
         parentCommentId: replyTo ?? undefined,
         comment: newComment,
       });

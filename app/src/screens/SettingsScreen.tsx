@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { View, Text, TouchableOpacity, Switch } from "react-native";
+import { useNavigate } from "react-router";
 import {
   User,
   Bell,
@@ -7,13 +8,22 @@ import {
   HelpCircle,
   Info,
   LogOut,
+  LogIn,
   ChevronRight,
 } from "lucide-react";
 import { styles } from "@/styles/screens/SettingsScreen.styles";
 import { colors } from "@/styles";
+import {
+  getStoredUser,
+  clearStoredUser,
+} from "@/utils/authStorage";
 
 export function SettingsScreen() {
+  const navigate = useNavigate();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [, bump] = useState(0);
+  const refresh = useCallback(() => bump((n) => n + 1), []);
+  const stored = getStoredUser();
 
   const SettingItem = ({
     icon: Icon,
@@ -22,7 +32,7 @@ export function SettingsScreen() {
     showArrow = true,
     rightComponent,
   }: {
-    icon: any;
+    icon: typeof User;
     title: string;
     onPress?: () => void;
     showArrow?: boolean;
@@ -39,26 +49,32 @@ export function SettingsScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>설정</Text>
       </View>
 
-      {/* Profile Section */}
       <View style={styles.profileSection}>
         <View style={styles.profileAvatar}>
           <User size={32} color={colors.primary} />
         </View>
         <View style={styles.profileInfo}>
-          <Text style={styles.profileName}>반려동물 집사</Text>
-          <Text style={styles.profileEmail}>user@example.com</Text>
+          <Text style={styles.profileName}>
+            {stored?.userNickname || "로그인 전"}
+          </Text>
+          <Text style={styles.profileEmail}>
+            {stored?.userEmail || "설정에서 로그인할 수 있어요"}
+          </Text>
         </View>
-        <TouchableOpacity style={styles.editButton}>
-          <Text style={styles.editButtonText}>편집</Text>
+        <TouchableOpacity
+          style={styles.editButton}
+          onPress={() => navigate("/login")}
+        >
+          <Text style={styles.editButtonText}>
+            {stored ? "다시 로그인" : "로그인"}
+          </Text>
         </TouchableOpacity>
       </View>
 
-      {/* Settings List */}
       <View style={styles.settingsGroup}>
         <Text style={styles.groupTitle}>일반</Text>
         <View style={styles.settingsList}>
@@ -90,7 +106,24 @@ export function SettingsScreen() {
 
       <View style={styles.settingsGroup}>
         <View style={styles.settingsList}>
-          <SettingItem icon={LogOut} title="로그아웃" showArrow={false} />
+          {stored ? (
+            <SettingItem
+              icon={LogOut}
+              title="로그아웃"
+              showArrow={false}
+              onPress={() => {
+                clearStoredUser();
+                refresh();
+              }}
+            />
+          ) : (
+            <SettingItem
+              icon={LogIn}
+              title="로그인"
+              showArrow={false}
+              onPress={() => navigate("/login")}
+            />
+          )}
         </View>
       </View>
 
@@ -98,4 +131,3 @@ export function SettingsScreen() {
     </View>
   );
 }
-

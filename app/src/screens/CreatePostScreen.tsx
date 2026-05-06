@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "reac
 import { useNavigate, useParams } from "react-router";
 import { ChevronRight } from "lucide-react";
 import { createPost } from "@/services";
-import constants from "@/constants";
+import { getCurrentUserId } from "@/utils/authStorage";
 import { styles } from "@/styles/screens/CreatePostScreen.styles";
 import { colors } from "@/styles";
 
@@ -27,7 +27,7 @@ export function CreatePostScreen() {
       await createPost({
         categoryId,
         communityId,
-        userId: constants.DEV.USER_ID,
+        userId: getCurrentUserId(),
         title,
         content,
         image: imageUrl || undefined,

@@ -1,6 +1,7 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, redirect } from "react-router";
 import { Root } from "@/components/Root";
 import { HomeScreen } from "@/screens/HomeScreen";
+import { getStoredUser } from "@/utils/authStorage";
 import { WalkScreen } from "@/screens/WalkScreen";
 import { AIScreen } from "@/screens/AIScreen";
 import { SettingsScreen } from "@/screens/SettingsScreen";
@@ -11,13 +12,29 @@ import { BoardScreen } from "@/screens/BoardScreen";
 import { CreatePostScreen } from "@/screens/CreatePostScreen";
 import { GroupsScreen } from "@/screens/GroupsScreen";
 import { CreateGroupScreen } from "@/screens/CreateGroupScreen";
+import { LoginScreen } from "@/screens/LoginScreen";
+
+function requireAuthForHome() {
+  if (!getStoredUser()) {
+    return redirect("/login");
+  }
+  return null;
+}
+
+function redirectIfLoggedIn() {
+  if (getStoredUser()) {
+    return redirect("/");
+  }
+  return null;
+}
 
 export const router = createBrowserRouter([
   {
     path: "/",
     Component: Root,
     children: [
-      { index: true, Component: HomeScreen },
+      { index: true, loader: requireAuthForHome, Component: HomeScreen },
+      { path: "login", loader: redirectIfLoggedIn, Component: LoginScreen },
       { path: "walk", Component: WalkScreen },
       { path: "ai", Component: AIScreen },
       { path: "settings", Component: SettingsScreen },

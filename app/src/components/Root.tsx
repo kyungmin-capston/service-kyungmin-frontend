@@ -5,7 +5,7 @@ import { styles } from "@/styles/components/Root.styles";
 
 export function Root() {
   const location = useLocation();
-  const hideNavRoutes = ["/walk-result"];
+  const hideNavRoutes = ["/walk-result", "/login"];
   const shouldHideNav = hideNavRoutes.includes(location.pathname);
 
   return (
