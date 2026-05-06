@@ -66,7 +66,7 @@ export function LoginScreen() {
         계정으로 로그인하면 게시글·댓글 작성 시 내 유저 ID가 적용됩니다.
       </Text>
 
-      <Text style={styles.label}>아이디 (userName)</Text>
+      <Text style={styles.label}>아이디</Text>
       <TextInput
         style={styles.input}
         value={userName}
@@ -106,7 +106,6 @@ export function LoginScreen() {
         onPress={() => navigate("/home")}
         disabled={submitting}
       >
-        <Text style={styles.secondaryText}>닫기</Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );
