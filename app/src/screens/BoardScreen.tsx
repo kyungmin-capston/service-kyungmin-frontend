@@ -40,7 +40,7 @@ export function BoardScreen() {
   };
 
   const handleNavigateBack = () => {
-    navigate("/");
+    navigate("/home");
   };
 
   const handleNavigateToCreatePost = () => {

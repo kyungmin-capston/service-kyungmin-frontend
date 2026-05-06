@@ -48,7 +48,7 @@ export function LoginScreen() {
       setSubmitting(true);
       const res = await login({ userName: name, userPassword });
       setStoredUser(res.data);
-      navigate("/", { replace: true });
+      navigate("/home", { replace: true });
     } catch (e) {
       setError(getErrorMessage(e));
     } finally {
@@ -103,7 +103,7 @@ export function LoginScreen() {
 
       <TouchableOpacity
         style={styles.secondary}
-        onPress={() => navigate(-1)}
+        onPress={() => navigate("/home")}
         disabled={submitting}
       >
         <Text style={styles.secondaryText}>닫기</Text>
