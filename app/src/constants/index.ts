@@ -13,11 +13,6 @@ const constants = {
   URLS: {
     AGW: rawBase,
   },
-  /** 로그인/유저 API 전까지 로컬 개발용 (Post·Comment·Reaction 요청 본문) */
-  DEV: {
-    USER_ID: Number(import.meta.env.VITE_DEV_USER_ID ?? 1),
-    PET_ID: Number(import.meta.env.VITE_DEV_PET_ID ?? 1),
-  },
 } as const;
 
 export default constants;
