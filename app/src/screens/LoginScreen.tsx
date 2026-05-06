@@ -61,10 +61,7 @@ export function LoginScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Text style={styles.title}>로그인</Text>
-      <Text style={styles.subtitle}>
-        계정으로 로그인하면 게시글·댓글 작성 시 내 유저 ID가 적용됩니다.
-      </Text>
+      <Text style={styles.title}>반려동물 커뮤니티</Text>
 
       <Text style={styles.label}>아이디</Text>
       <TextInput
