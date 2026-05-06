@@ -1,0 +1,88 @@
+/** ISO-8601 (Spring LocalDateTime 직렬화) */
+export type ISODateTimeString = string;
+
+/** PostController → PostDTO */
+export interface PostDTO {
+  id: number;
+  categoryId: number;
+  communityId: number;
+  userId: number;
+  title: string;
+  content: string;
+  image: string | null;
+  viewCount: number;
+  createdAt: ISODateTimeString;
+  updatedAt: ISODateTimeString;
+  deletedAt: ISODateTimeString | null;
+}
+
+/** PostController → PostSearchResultDTO */
+export interface PostSearchResultDTO {
+  items: PostDTO[];
+  totalCount: number;
+}
+
+/** PostController → PostCreateDTO */
+export interface PostCreateDTO {
+  categoryId: number;
+  communityId: number;
+  userId: number;
+  title: string;
+  content: string;
+  image?: string | null;
+}
+
+/** PostController → PostUpdateDTO */
+export interface PostUpdateDTO {
+  categoryId: number;
+  communityId: number;
+  title: string;
+  content: string;
+  image?: string | null;
+}
+
+export type PostReactionType = "LIKE" | "DISLIKE";
+
+/** PostController → PostReactionUpsertDTO */
+export interface PostReactionUpsertDTO {
+  type: PostReactionType;
+  userId: number;
+}
+
+/** PostController → PostReactionDTO */
+export interface PostReactionDTO {
+  id: number;
+  type: PostReactionType;
+  postId: number;
+  userId: number;
+  createdAt: ISODateTimeString;
+}
+
+/** PostController → CommentDTO */
+export interface CommentDTO {
+  id: number;
+  postId: number;
+  userId: number;
+  parentCommentId: number | null;
+  comment: string;
+  createdAt: ISODateTimeString;
+  updatedAt: ISODateTimeString;
+  deletedAt: ISODateTimeString | null;
+}
+
+/** PostController → CommentCreateDTO */
+export interface CommentCreateDTO {
+  userId: number;
+  parentCommentId?: number | null;
+  comment: string;
+}
+
+/** 게시글 목록 조회 쿼리 — PostController GET /api/posts (limit·offset 기본값은 서버) */
+export interface PostSearchParams {
+  communityId?: number;
+  categoryId?: number;
+  userId?: number;
+  searchValue?: string;
+  limit?: number;
+  offset?: number;
+}

@@ -20,19 +20,21 @@ pnpm install
 
 ### 2. 환경 변수 설정 (필수)
 
-**Google Maps API 키 설정** (산책 GPS 추적 기능):
+Vite 앱 기준 경로는 `app/` 입니다. 저장소 루트에서:
 
 ```bash
-# .env.example을 복사하여 .env 파일 생성
-cp .env.example .env
-
-# .env 파일을 열고 API 키 입력
-VITE_GOOGLE_MAPS_API_KEY=your_actual_api_key_here
-VITE_API_BASE_URL=https://api.example.com  # 백엔드 API 서버 URL
+cp app/.env.example app/.env
 ```
 
+`app/.env` 를 열어 API URL을 맞춥니다 (기본은 로컬 Spring Boot):
+
+```bash
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+Google Maps 등 다른 키는 동일 파일에 `VITE_` 접두사로 추가하면 됩니다.
+
 > 📖 자세한 설정 방법:
-> - Google Maps: [GOOGLE_MAPS_SETUP.md](./GOOGLE_MAPS_SETUP.md)
 > - 산책 API: [WALK_API_GUIDE.md](./WALK_API_GUIDE.md)
 > - 게시물 API: [API_INTEGRATION.md](./API_INTEGRATION.md)
 
@@ -46,53 +48,59 @@ pnpm dev
 
 ## 📁 프로젝트 구조
 
+`service-backoffice-web`과 같이 실행 코드는 `app/` 아래에 둡니다.
+
 ```
-src/
-├── app/
-│   ├── App.tsx              # 메인 앱 컴포넌트
-│   └── components/
-│       └── ui/              # shadcn/ui 컴포넌트
-├── components/
-│   ├── common/              # 공통 재사용 컴포넌트
-│   │   ├── Header.tsx       # 헤더
-│   │   ├── StatCard.tsx     # 통계 카드
-│   │   ├── Button.tsx       # 버튼
-│   │   ├── Card.tsx         # 카드
-│   │   └── MapView.tsx      # Google Maps
-│   └── figma/
-│       └── ImageWithFallback.tsx
-├── screens/                 # 화면 컴포넌트
-│   ├── HomeScreen.tsx       # 홈
-│   ├── WalkScreen.tsx       # 산책 추적
-│   ├── WalkResultScreen.tsx # 산책 결과
-│   ├── WalkHistoryScreen.tsx # 산책 기록
-│   ├── BoardScreen.tsx      # 게시판
-│   ├── PostDetailScreen.tsx # 게시글 상세
-│   ├── GroupsScreen.tsx     # 모임 목록
-│   ├── CreateGroupScreen.tsx # 모임 생성
-│   ├── CreatePostScreen.tsx # 게시글 작성
-│   ├── SettingsScreen.tsx   # 설정
-│   └── AIScreen.tsx         # AI 기능
-├── services/
-│   └── api/                 # API 서비스 레이어
-│       ├── config.ts        # API 설정
-│       ├── postApi.ts       # 게시물 API
-│       ├── commentApi.ts    # 댓글 API
-│       ├── walkApi.ts       # 산책 기록 API
-│       └── index.ts         # 통합 export
-├── types/                   # TypeScript 타입 정의
-│   ├── post.ts              # 게시물/댓글 타입
-│   └── walk.ts              # 산책 기록 타입
-├── styles/
-│   ├── colors.ts            # 색상 시스템
-│   ├── spacing.ts           # Spacing 시스템
-│   ├── common.ts            # 공통 스타일
-│   ├── components/          # 컴포넌트별 스타일
-│   └── screens/             # 스크린별 스타일
-├── data/
-│   └── mockData.ts          # 목업 데이터
-└── routes.tsx               # 라우팅 설정
+app/
+├── index.html
+├── vite.config.ts
+├── tsconfig.json
+└── src/
+    ├── App.tsx                  # 루트(라우터 프로바이더)
+    ├── components/
+    │   ├── ui/                  # shadcn/ui
+    │   ├── common/              # 공통 재사용 컴포넌트
+    │   │   ├── Header.tsx       # 헤더
+    │   │   ├── StatCard.tsx     # 통계 카드
+    │   │   ├── Button.tsx       # 버튼
+    │   │   ├── Card.tsx         # 카드
+    │   │   └── MapView.tsx      # Google Maps
+    │   └── figma/
+    │       └── ImageWithFallback.tsx
+    ├── screens/                 # 화면 컴포넌트
+    │   ├── HomeScreen.tsx       # 홈
+    │   ├── WalkScreen.tsx       # 산책 추적
+    │   ├── WalkResultScreen.tsx # 산책 결과
+    │   ├── WalkHistoryScreen.tsx # 산책 기록
+    │   ├── BoardScreen.tsx      # 게시판
+    │   ├── PostDetailScreen.tsx # 게시글 상세
+    │   ├── GroupsScreen.tsx     # 모임 목록
+    │   ├── CreateGroupScreen.tsx # 모임 생성
+    │   ├── CreatePostScreen.tsx # 게시글 작성
+    │   ├── SettingsScreen.tsx   # 설정
+    │   └── AIScreen.tsx         # AI 기능
+    ├── constants/
+    │   └── index.ts             # URLS.AGW 등 전역 상수 (백오피스 패턴)
+    ├── services/
+    │   ├── api/
+    │   │   └── client.ts        # axios 인스턴스 (baseURL = constants.URLS.AGW)
+    │   ├── postServices.ts      # 게시물 API
+    │   ├── commentServices.ts   # 댓글 API
+    │   ├── walkServices.ts      # 산책 기록 API
+    │   └── index.ts             # re-export
+    ├── types/                   # TypeScript 타입 정의
+    │   ├── post.ts              # 게시물/댓글 타입
+    │   └── walk.ts              # 산책 기록 타입
+    ├── styles/
+    │   ├── colors.ts            # 색상 시스템
+    │   ├── spacing.ts           # Spacing 시스템
+    │   ├── common.ts            # 공통 스타일
+    │   ├── components/          # 컴포넌트별 스타일
+    │   └── screens/             # 스크린별 스타일
+    └── routes.tsx               # 라우팅 설정
 ```
+
+저장소 루트에는 문서(`*.md`), `guidelines/`, pnpm 워크스페이스 설정만 두고, 앱 의존성·빌드는 `app/package.json`을 기준으로 합니다.
 
 ## 🎨 디자인 시스템
 
@@ -201,14 +209,20 @@ import { Header, StatCard, Button, Card } from "./components/common";
 
 ### 새 화면 추가
 
-1. `src/screens/` 에 컴포넌트 생성
-2. `src/styles/screens/` 에 스타일 파일 생성
-3. `src/routes.tsx` 에 라우트 추가
+1. `app/src/screens/` 에 컴포넌트 생성
+2. `app/src/styles/screens/` 에 스타일 파일 생성
+3. `app/src/routes.tsx` 에 라우트 추가
+
+### API 연동
+
+- 베이스 URL: `app/src/constants/index.ts` 의 `URLS.AGW` (`VITE_API_BASE_URL`)
+- REST 경로: 각 `app/src/services/*Services.ts` 안에 문자열로 직접 지정 (service-backoffice-web 과 동일)
+- 호출: `import client from "./api/client"` 후 `client.get("/posts", { params })` 등
 
 ### 공통 컴포넌트 생성
 
-1. `src/components/common/` 에 컴포넌트 생성
-2. `src/components/common/index.ts` 에 export 추가
+1. `app/src/components/common/` 에 컴포넌트 생성
+2. `app/src/components/common/index.ts` 에 export 추가
 3. 다른 화면에서 import하여 사용
 
 ### 스타일 가이드

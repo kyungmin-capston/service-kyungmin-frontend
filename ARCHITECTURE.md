@@ -61,8 +61,8 @@ export function Dashboard() {
 // ✅ Good - 절대 경로
 import { colors } from "@/styles";
 import { Header, Button } from "@/components/common";
-import { saveWalk } from "@/services/api";
-import { WalkSession } from "@/types";
+import { createUserPetWalk } from "@/services";
+import type { UserPetWalkCreateDTO } from "@/types/walk";
 
 // ❌ Bad - 상대 경로
 import { colors } from "../../styles/colors";
@@ -85,9 +85,9 @@ import { Header, Button, StatCard } from "@/components/common";
 ## 폴더 구조
 
 ```
-src/
-├── app/
-│   └── App.tsx                 # 메인 앱 (라우터 설정)
+app/src/
+├── App.tsx                     # 메인 앱 (라우터 프로바이더)
+├── constants/                  # URLS.AGW
 ├── components/
 │   ├── common/                 # 재사용 가능한 공통 컴포넌트
 │   │   ├── index.ts           # 통합 export
@@ -113,12 +113,12 @@ src/
 │   ├── SettingsScreen.tsx     # 설정
 │   └── AIScreen.tsx           # AI 기능
 ├── services/
-│   └── api/                    # API 서비스 레이어
-│       ├── index.ts           # 통합 export
-│       ├── config.ts          # API 설정 (Base URL, 엔드포인트)
-│       ├── postApi.ts         # 게시물 API
-│       ├── commentApi.ts      # 댓글 API
-│       └── walkApi.ts         # 산책 기록 API
+│   ├── api/
+│   │   └── client.ts          # axios (baseURL = constants.URLS.AGW)
+│   ├── postServices.ts        # 게시물 API
+│   ├── commentServices.ts     # 댓글 API
+│   ├── walkServices.ts        # 산책 기록 API
+│   └── index.ts               # 통합 export
 ├── types/                      # TypeScript 타입 정의
 │   ├── index.ts               # 통합 export
 │   ├── post.ts                # 게시물/댓글 타입
@@ -136,12 +136,10 @@ src/
 │       ├── HomeScreen.styles.ts
 │       ├── WalkScreen.styles.ts
 │       └── ...
-├── data/
-│   └── mockData.ts            # Mock 데이터
 └── routes.tsx                 # 라우팅 설정
 
 tsconfig.json                  # TypeScript 설정 (절대 경로)
-vite.config.ts                # Vite 설정 (alias)
+app/vite.config.ts            # Vite 설정 (alias)
 ```
 
 ## Import 경로 가이드
@@ -159,7 +157,6 @@ vite.config.ts                # Vite 설정 (alias)
       "@/styles/*": ["./src/styles/*"],
       "@/services/*": ["./src/services/*"],
       "@/types/*": ["./src/types/*"],
-      "@/data/*": ["./src/data/*"]
     }
   }
 }
@@ -174,20 +171,14 @@ import { View, Text } from "react-native";
 import { Header, StatCard } from "@/components/common";
 import { colors } from "@/styles";
 import { styles } from "@/styles/screens/WalkScreen.styles";
-import { saveWalk } from "@/services/api";
-import { WalkSession } from "@/types";
+import { createUserPetWalk } from "@/services";
+import type { UserPetWalkCreateDTO } from "@/types/walk";
 
 export function WalkScreen() {
-  const [walks, setWalks] = useState<WalkSession[]>([]);
-  
   useEffect(() => {
-    loadWalks();
+    // 산책 목록 API 연동 시 로드
   }, []);
-  
-  const loadWalks = async () => {
-    // API 호출
-  };
-  
+
   return (
     <View style={styles.container}>
       <Header title="산책" />
@@ -233,28 +224,26 @@ export const styles = StyleSheet.create({
 ## API 서비스 레이어
 
 ### 구조
-각 도메인별로 API 파일을 분리하고, Mock 모드를 지원합니다.
+- 베이스 URL: `constants/index.ts` → `URLS.AGW` (`VITE_API_BASE_URL`)
+- REST 경로: 각 `*Services.ts` 파일 안에 문자열로 직접 기술 (service-backoffice-web 과 동일)
+- HTTP: `services/api/client.ts` (axios)
+- 도메인별 함수: `*Services.ts` — `export const x = () => client.get(...)` (axios Promise 그대로 반환, 백오피스와 동일)
 
 ```typescript
-// src/services/api/walkApi.ts
-const USE_MOCK = true; // 개발 중에는 true, 실제 API 연동 시 false
+// app/src/services/walkServices.ts
+import client from "./api/client";
+import type { UserPetWalkCreateDTO, UserPetWalkDTO } from "@/types/walk";
 
-export async function getWalks(): Promise<WalkSession[]> {
-  if (USE_MOCK) {
-    return mockWalkSessions;
-  }
-  
-  const response = await fetch(`${API_CONFIG.BASE_URL}/walks`);
-  return response.json();
-}
+export const createUserPetWalk = (body: UserPetWalkCreateDTO) =>
+  client.post<UserPetWalkDTO>("/api/user-pet-walks", body);
 ```
 
 ### 사용
 ```typescript
-import { getWalks, saveWalk } from "@/services/api";
+import { createUserPetWalk } from "@/services";
 
-const walks = await getWalks();
-await saveWalk(walkData);
+const res = await createUserPetWalk(payload);
+// res.data
 ```
 
 ## 컴포넌트 설계 체크리스트
@@ -276,7 +265,7 @@ await saveWalk(walkData);
 ### 파일명
 - 컴포넌트: `PascalCase.tsx` (예: `WalkScreen.tsx`)
 - 스타일: `PascalCase.styles.ts` (예: `WalkScreen.styles.ts`)
-- API: `camelCase.ts` (예: `walkApi.ts`)
+- API 서비스: `camelCaseServices.ts` (예: `walkServices.ts`)
 - 타입: `camelCase.ts` (예: `post.ts`, `walk.ts`)
 
 ### 변수/함수명
@@ -286,7 +275,7 @@ await saveWalk(walkData);
 - 이벤트 핸들러: `handle-` 접두사 (예: `handleClick`)
 
 ### 타입명
-- Interface: `PascalCase` (예: `WalkSession`)
+- Interface: `PascalCase` (예: `PostDTO`, `UserPetWalkDTO`)
 - Type: `PascalCase` (예: `CreateWalkData`)
 
 ## 베스트 프랙티스
@@ -353,7 +342,7 @@ useEffect(() => {
 // ✅ Good
 interface WalkScreenProps {
   initialDistance?: number;
-  onComplete: (data: WalkSession) => void;
+  onComplete: (data: UserPetWalkDTO) => void;
 }
 
 export function WalkScreen({ initialDistance = 0, onComplete }: WalkScreenProps) {
@@ -378,10 +367,9 @@ export function WalkScreen(props: any) {
 4. `index.ts`에 export 추가
 
 ### API 추가 시
-1. `types/`에 타입 정의
-2. `services/api/`에 API 함수 작성
-3. Mock 데이터 추가
-4. `services/api/index.ts`에 export 추가
+1. `types/`에 타입 정의 (백엔드 DTO 필드명·타입 맞춤)
+2. `services/`에 `*Services.ts` 작성 (`client.get/post/...` 에 경로 문자열 직접 지정)
+3. `services/index.ts`에 export 추가
 
 ### 스타일 수정 시
 - 컴포넌트 파일이 아닌 `.styles.ts` 파일 수정

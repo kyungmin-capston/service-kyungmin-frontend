@@ -8,7 +8,7 @@
 
 ### Google Maps API (프론트엔드)
 - **목적**: 실시간 GPS 추적 및 지도 표시
-- **사용 위치**: `src/components/common/MapView.tsx`
+- **사용 위치**: `app/src/components/common/MapView.tsx`
 - **기능**:
   - 현재 위치 추적
   - 이동 경로 표시 (Polyline)
@@ -16,7 +16,7 @@
 
 ### 산책 기록 API (백엔드)
 - **목적**: 산책 데이터 저장/조회
-- **사용 위치**: `src/services/api/walkApi.ts`
+- **사용 위치**: `app/src/services/walkServices.ts`
 - **기능**:
   - 산책 기록 저장
   - 산책 기록 조회
@@ -135,7 +135,7 @@ VITE_API_BASE_URL=https://your-backend-api.com
 
 ### 2. Mock 모드 비활성화
 
-`src/services/api/walkApi.ts` 파일 수정:
+`app/src/services/walkServices.ts` 파일 수정:
 
 ```typescript
 const USE_MOCK = false;  // true에서 false로 변경
@@ -143,19 +143,7 @@ const USE_MOCK = false;  // true에서 false로 변경
 
 ### 3. API 엔드포인트 확인
 
-서버 스펙에 맞게 `src/services/api/config.ts` 확인:
-
-```typescript
-export const API_ENDPOINTS = {
-  // 산책 기록
-  WALKS: "/walks",
-  WALK_DETAIL: (id: number) => `/walks/${id}`,
-  WALK_CREATE: "/walks",
-  WALK_DELETE: (id: number) => `/walks/${id}`,
-  WALK_STATS: "/walks/stats",
-  WALK_MONTHLY: (year: number, month: number) => `/walks/monthly/${year}/${month}`,
-};
-```
+서버 스펙에 맞게 `app/src/services/walkServices.ts` 안의 `/walks`, `/walks/stats` 등 경로 문자열을 확인합니다.
 
 ## API 응답 형식
 

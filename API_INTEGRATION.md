@@ -7,15 +7,17 @@
 ## 파일 구조
 
 ```
-src/
+app/src/
+├── constants/
+│   └── index.ts                   # URLS.AGW (VITE_API_BASE_URL)
 ├── types/
 │   └── post.ts                    # 게시물/댓글 타입 정의
 ├── services/
-│   └── api/
-│       ├── config.ts              # API 설정 (Base URL, 엔드포인트)
-│       ├── postApi.ts             # 게시물 API 함수
-│       ├── commentApi.ts          # 댓글 API 함수
-│       └── index.ts               # API 통합 export
+│   ├── api/
+│   │   └── client.ts              # axios (baseURL = constants.URLS.AGW)
+│   ├── postServices.ts            # 게시물 API
+│   ├── commentServices.ts         # 댓글 API
+│   └── index.ts                   # 통합 export
 └── screens/
     ├── BoardScreen.tsx            # 게시물 목록 (getPosts 사용)
     ├── PostDetailScreen.tsx       # 게시물 상세 (getPost, getComments 사용)
@@ -40,34 +42,23 @@ VITE_API_BASE_URL=https://your-api-server.com
 
 다음 파일들의 `USE_MOCK` 상수를 `false`로 변경:
 
-**src/services/api/postApi.ts:**
+**app/src/services/postServices.ts:**
 ```typescript
 const USE_MOCK = false;  // true에서 false로 변경
 ```
 
-**src/services/api/commentApi.ts:**
+**app/src/services/commentServices.ts:**
 ```typescript
 const USE_MOCK = false;  // true에서 false로 변경
 ```
 
 ### 3. API 엔드포인트 확인
 
-`src/services/api/config.ts` 파일에서 API 엔드포인트가 서버 스펙과 일치하는지 확인:
-
-```typescript
-export const API_ENDPOINTS = {
-  POSTS: "/posts",
-  POST_DETAIL: (id: number) => `/posts/${id}`,
-  POST_CREATE: "/posts",
-  // ... 나머지 엔드포인트
-};
-```
-
-서버의 API 스펙에 맞게 수정하세요.
+`app/src/services/postServices.ts`, `commentServices.ts` 등에서 `client.get("/posts", …)` 처럼 쓰인 경로 문자열이 서버 스펙과 일치하는지 확인합니다. 베이스 URL은 `app/src/constants/index.ts` 의 `URLS.AGW` (`VITE_API_BASE_URL`) 입니다.
 
 ## API 함수 목록
 
-### 게시물 API (postApi.ts)
+### 게시물 API (postServices.ts)
 
 | 함수 | 설명 | 파라미터 | 반환값 |
 |------|------|----------|--------|
@@ -79,7 +70,7 @@ export const API_ENDPOINTS = {
 | `likePost()` | 게시물 좋아요 | `id: number` | `void` |
 | `unlikePost()` | 게시물 좋아요 취소 | `id: number` | `void` |
 
-### 댓글 API (commentApi.ts)
+### 댓글 API (commentServices.ts)
 
 | 함수 | 설명 | 파라미터 | 반환값 |
 |------|------|----------|--------|
@@ -92,7 +83,7 @@ export const API_ENDPOINTS = {
 ### 게시물 목록 조회
 
 ```typescript
-import { getPosts } from "../services/api";
+import { getPosts } from "@/services";
 
 const loadPosts = async () => {
   const response = await getPosts({
@@ -107,7 +98,7 @@ const loadPosts = async () => {
 ### 게시물 작성
 
 ```typescript
-import { createPost } from "../services/api";
+import { createPost } from "@/services";
 
 const handleSubmit = async () => {
   await createPost({
@@ -122,7 +113,7 @@ const handleSubmit = async () => {
 ### 댓글 작성
 
 ```typescript
-import { createComment } from "../services/api";
+import { createComment } from "@/services";
 
 const handleAddComment = async () => {
   await createComment({
@@ -227,20 +218,7 @@ try {
 
 ## 인증 (추가 예정)
 
-현재는 인증이 구현되지 않았습니다. API 서버에서 인증이 필요한 경우:
-
-1. `src/services/api/config.ts`의 `HEADERS`에 인증 토큰 추가:
-
-```typescript
-export const API_CONFIG = {
-  HEADERS: {
-    "Content-Type": "application/json",
-    "Authorization": `Bearer ${getAccessToken()}`,
-  },
-};
-```
-
-2. 각 API 함수에서 토큰 만료 시 리프레시 로직 추가
+현재는 인증이 구현되지 않았습니다. API 서버에서 인증이 필요한 경우 `app/src/services/api/client.ts`의 axios 인스턴스에 요청 인터셉터를 두어 `Authorization` 헤더를 붙이면 됩니다 (service-backoffice-web 의 `api/client` 패턴과 동일).
 
 ## 추가 기능 구현
 
@@ -277,7 +255,7 @@ const handleLike = async () => {
 
 ### CORS 에러
 
-로컬 개발 시 CORS 에러가 발생하면 `vite.config.ts`에 프록시 설정 추가:
+로컬 개발 시 CORS 에러가 발생하면 `app/vite.config.ts`에 프록시 설정 추가:
 
 ```typescript
 export default defineConfig({
