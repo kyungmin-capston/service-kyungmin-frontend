@@ -1,6 +1,8 @@
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity } from "react-native";
 import { useNavigate, useLocation } from "react-router";
 import { Home, Users, Map, Sparkles, Settings } from "lucide-react";
+import { styles } from "@/styles/components/BottomNavigation.styles";
+import { colors } from "@/styles";
 
 export function BottomNavigation() {
   const navigate = useNavigate();
@@ -28,7 +30,7 @@ export function BottomNavigation() {
           >
             <Icon
               size={24}
-              color={isActive ? "#FF6B6B" : "#999999"}
+              color={isActive ? colors.primary : colors.textTertiary}
               strokeWidth={2}
             />
             <Text style={[styles.label, isActive && styles.activeLabel]}>
@@ -40,30 +42,3 @@ export function BottomNavigation() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: "row",
-    backgroundColor: "#ffffff",
-    borderTopWidth: 1,
-    borderTopColor: "#E5E5E5",
-    paddingBottom: 8,
-    paddingTop: 8,
-    boxShadow: "0 -2px 4px rgba(0, 0, 0, 0.05)",
-  },
-  tab: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 8,
-  },
-  label: {
-    fontSize: 12,
-    marginTop: 4,
-    color: "#999999",
-  },
-  activeLabel: {
-    color: "#FF6B6B",
-    fontWeight: "600",
-  },
-});

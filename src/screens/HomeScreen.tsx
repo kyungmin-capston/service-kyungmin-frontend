@@ -1,10 +1,10 @@
+import { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import { Search, MapPin, Heart, ChevronLeft, ChevronRight, Users, Plus } from "lucide-react";
 import { useNavigate } from "react-router";
-import { ImageWithFallback } from "../components/figma/ImageWithFallback";
-import { useState } from "react";
-import { styles } from "../styles/screens/HomeScreen.styles";
-import { colors } from "../styles/colors";
+import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
+import { styles } from "@/styles/screens/HomeScreen.styles";
+import { colors } from "@/styles";
 
 export function HomeScreen() {
   const navigate = useNavigate();
@@ -136,6 +136,22 @@ export function HomeScreen() {
     setCurrentPetIndex((prev) => (prev === pets.length - 1 ? 0 : prev + 1));
   };
 
+  const handleNavigateToWalk = () => {
+    navigate("/walk");
+  };
+
+  const handleNavigateToBoard = (boardId: number) => {
+    navigate(`/board/${boardId}`);
+  };
+
+  const handleNavigateToPost = (postId: number) => {
+    navigate(`/post/${postId}`);
+  };
+
+  const handleNavigateToCreateGroup = () => {
+    navigate("/groups/create");
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -160,37 +176,39 @@ export function HomeScreen() {
           />
         </View>
 
-        {/* Dog Profile Card */}
-        <View style={styles.dogCard}>
-          <TouchableOpacity 
-            style={[styles.navArrow, { left: 8 }]}
+        {/* Dog Profile Card with Navigation */}
+        <View style={styles.dogCardWrapper}>
+          <TouchableOpacity
+            style={styles.navArrowLeft}
             onPress={handlePrevPet}
           >
-            <ChevronLeft size={24} color={colors.textPrimary} />
+            <ChevronLeft size={20} color={colors.textPrimary} />
           </TouchableOpacity>
-          
-          <ImageWithFallback
-            source={{ uri: currentPet.image }}
-            style={styles.dogImage}
-          />
-          <View style={styles.dogInfo}>
-            <Text style={styles.dogName}>{`이름 · ${currentPet.name}`}</Text>
-            <Text style={styles.dogDetails}>{`나이 · ${currentPet.age}`}</Text>
-            <Text style={styles.dogDetails}>{`견종 · ${currentPet.breed}`}</Text>
+
+          <View style={styles.dogCard}>
+            <ImageWithFallback
+              source={{ uri: currentPet.image }}
+              style={styles.dogImage}
+            />
+            <View style={styles.dogInfo}>
+              <Text style={styles.dogName}>{`이름 · ${currentPet.name}`}</Text>
+              <Text style={styles.dogDetails}>{`나이 · ${currentPet.age}`}</Text>
+              <Text style={styles.dogDetails}>{`견종 · ${currentPet.breed}`}</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.walkButton}
+              onPress={handleNavigateToWalk}
+            >
+              <Text style={styles.walkButtonText}>산책</Text>
+              <Text style={styles.walkButtonText}>하기</Text>
+            </TouchableOpacity>
           </View>
+
           <TouchableOpacity
-            style={styles.walkButton}
-            onPress={() => navigate("/walk")}
-          >
-            <Text style={styles.walkButtonText}>산책</Text>
-            <Text style={styles.walkButtonText}>하기</Text>
-          </TouchableOpacity>
-          
-          <TouchableOpacity 
-            style={[styles.navArrow, { right: 8 }]}
+            style={styles.navArrowRight}
             onPress={handleNextPet}
           >
-            <ChevronRight size={24} color={colors.textPrimary} />
+            <ChevronRight size={20} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
 
@@ -229,7 +247,7 @@ export function HomeScreen() {
               <TouchableOpacity
                 key={board.id}
                 style={styles.boardCard}
-                onPress={() => navigate(`/board/${board.id}`)}
+                onPress={() => handleNavigateToBoard(board.id)}
               >
                 <View style={styles.boardImageContainer}>
                   <ImageWithFallback
@@ -263,7 +281,7 @@ export function HomeScreen() {
               <TouchableOpacity
                 key={post.id}
                 style={styles.postCard}
-                onPress={() => navigate(`/post/${post.id}`)}
+                onPress={() => handleNavigateToPost(post.id)}
               >
                 <ImageWithFallback
                   source={{ uri: post.image }}
@@ -319,7 +337,7 @@ export function HomeScreen() {
       {/* Floating Action Button */}
       <TouchableOpacity
         style={styles.floatingButton}
-        onPress={() => navigate("/groups/create")}
+        onPress={handleNavigateToCreateGroup}
       >
         <Plus size={24} color={colors.textPrimary} />
       </TouchableOpacity>

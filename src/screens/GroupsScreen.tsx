@@ -2,9 +2,9 @@ import { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Modal } from "react-native";
 import { useNavigate } from "react-router";
 import { Plus, Minus, ChevronDown } from "lucide-react";
-import { ImageWithFallback } from "../components/figma/ImageWithFallback";
-import { styles } from "../styles/screens/GroupsScreen.styles";
-import { colors } from "../styles/colors";
+import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
+import { styles } from "@/styles/screens/GroupsScreen.styles";
+import { colors } from "@/styles";
 
 interface Group {
   id: number;

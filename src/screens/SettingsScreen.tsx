@@ -1,5 +1,5 @@
-import { View, Text, TouchableOpacity, Switch } from "react-native";
 import { useState } from "react";
+import { View, Text, TouchableOpacity, Switch } from "react-native";
 import {
   User,
   Bell,
@@ -9,8 +9,8 @@ import {
   LogOut,
   ChevronRight,
 } from "lucide-react";
-import { styles } from "../styles/screens/SettingsScreen.styles";
-import { colors } from "../styles/colors";
+import { styles } from "@/styles/screens/SettingsScreen.styles";
+import { colors } from "@/styles";
 
 export function SettingsScreen() {
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);

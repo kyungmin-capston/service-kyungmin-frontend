@@ -1,40 +1,58 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useNavigate } from "react-router";
 import { ArrowLeft, MessageCircle } from "lucide-react";
-import { styles } from "../styles/screens/WalkHistoryScreen.styles";
-import { colors } from "../styles/colors";
+import { getMonthlyWalkData } from "@/services/api";
+import { DailyWalkSummary } from "@/types";
+import { styles } from "@/styles/screens/WalkHistoryScreen.styles";
+import { colors } from "@/styles";
 
 export function WalkHistoryScreen() {
   const navigate = useNavigate();
-  const [selectedDate, setSelectedDate] = useState(6);
+  const today = new Date();
+  const [selectedDate, setSelectedDate] = useState(today.getDate());
+  const [currentYear] = useState(today.getFullYear());
+  const [currentMonth] = useState(today.getMonth() + 1);
+  const [walkDays, setWalkDays] = useState<DailyWalkSummary[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  // Generate 30 days of walk data (only once)
-  const walkDays = useMemo(() => {
-    const data = [];
-    const today = new Date();
-    for (let i = 29; i >= 0; i--) {
-      const date = new Date(today);
-      date.setDate(today.getDate() - i);
-      const day = date.getDate();
-      const month = date.getMonth() + 1;
-      const walkDistance = Math.random() > 0.3 ? Math.random() * 3 : 0;
-      data.push({
-        day: i === 0 ? `${month}/${day}` : "",
-        date: day,
-        month: month,
-        walkDistance: walkDistance,
-        isToday: i === 0,
-      });
+  useEffect(() => {
+    loadMonthlyData();
+  }, [currentYear, currentMonth]);
+
+  const loadMonthlyData = async () => {
+    try {
+      setLoading(true);
+      const data = await getMonthlyWalkData(currentYear, currentMonth);
+      setWalkDays(data.days);
+    } catch (error) {
+      console.error("Failed to load monthly walk data:", error);
+    } finally {
+      setLoading(false);
     }
-    return data;
-  }, []);
+  };
 
-  const maxDistance = Math.max(...walkDays.map(d => d.walkDistance));
+  // 30일치 데이터 생성 (빈 날짜 포함)
+  const calendarDays = Array.from({ length: 30 }, (_, i) => {
+    const date = new Date(currentYear, currentMonth - 1, i + 1);
+    const dateStr = date.toISOString().split("T")[0];
+    const walkData = walkDays.find((d) => d.date === dateStr);
 
-  const selectedDayData = walkDays.find(d => d.date === selectedDate);
+    return {
+      day: i === today.getDate() - 1 ? `${currentMonth}/${i + 1}` : "",
+      date: i + 1,
+      month: currentMonth,
+      walkDistance: walkData?.totalDistance || 0,
+      isToday: i === today.getDate() - 1,
+      walkData,
+    };
+  });
+
+  const maxDistance = Math.max(...calendarDays.map((d) => d.walkDistance), 1);
+
+  const selectedDayData = calendarDays.find((d) => d.date === selectedDate);
   const selectedDistance = selectedDayData?.walkDistance || 0;
-  const selectedTime = selectedDistance > 0 ? Math.round(selectedDistance * 15) : 0;
+  const selectedTime = selectedDayData?.walkData?.totalDuration || 0;
 
   const getAIAnalysis = () => {
     if (selectedDistance === 0) {
@@ -77,8 +95,11 @@ export function WalkHistoryScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.weekScrollContainer}
           >
-            {walkDays.map((item, index) => (
-              <TouchableOpacity
+            {loading ? (
+              <Text style={styles.loadingText}>로딩 중...</Text>
+            ) : (
+              calendarDays.map((item, index) => (
+                <TouchableOpacity
                 key={index}
                 style={[
                   styles.dayBox,
@@ -112,7 +133,8 @@ export function WalkHistoryScreen() {
                   </Text>
                 </View>
               </TouchableOpacity>
-            ))}
+              ))
+            )}
           </ScrollView>
         </View>
 
@@ -129,7 +151,7 @@ export function WalkHistoryScreen() {
             <View style={styles.divider} />
             <View style={styles.statItem}>
               <Text style={styles.statValue}>
-                {selectedTime > 0 ? `${selectedTime}분` : "0분"}
+                {selectedTime > 0 ? `${Math.floor(selectedTime / 60)}분` : "0분"}
               </Text>
               <Text style={styles.statLabel}>산책 시간</Text>
             </View>

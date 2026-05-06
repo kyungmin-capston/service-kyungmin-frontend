@@ -2,8 +2,8 @@ import { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
 import { useNavigate } from "react-router";
 import { ChevronDown } from "lucide-react";
-import { styles } from "../styles/screens/CreateGroupScreen.styles";
-import { colors } from "../styles/colors";
+import { styles } from "@/styles/screens/CreateGroupScreen.styles";
+import { colors } from "@/styles";
 
 export function CreateGroupScreen() {
   const navigate = useNavigate();

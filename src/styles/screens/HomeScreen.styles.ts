@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
-import { colors } from "../colors";
-import { spacing, borderRadius } from "../spacing";
+import { colors } from "@/styles";
+import { spacing, borderRadius } from "@/styles";
 
 export const styles = StyleSheet.create({
   container: {
@@ -51,56 +51,65 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textPrimary,
   },
-  dogCard: {
-    backgroundColor: "#C9B8A0",
-    borderRadius: borderRadius.xxl,
-    marginHorizontal: spacing.lg,
-    marginBottom: spacing.lg,
-    padding: spacing.lg,
+  dogCardWrapper: {
     flexDirection: "row",
     alignItems: "center",
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.lg,
+    gap: spacing.sm,
+  },
+  dogCard: {
+    flex: 1,
+    backgroundColor: "#C9B8A0",
+    borderRadius: borderRadius.xl,
+    padding: spacing.md,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
   },
   dogImage: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     backgroundColor: colors.gray200,
   },
   dogInfo: {
     flex: 1,
-    marginLeft: spacing.lg,
-    gap: spacing.xs,
+    gap: 2,
   },
   dogName: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "600",
     color: colors.textPrimary,
   },
   dogDetails: {
-    fontSize: 14,
+    fontSize: 12,
     color: colors.textSecondary,
   },
   walkButton: {
     backgroundColor: colors.accentYellowLight,
     borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     alignItems: "center",
     justifyContent: "center",
   },
   walkButtonText: {
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: "600",
     color: colors.textPrimary,
   },
-  navArrow: {
-    position: "absolute",
-    top: "50%",
-    backgroundColor: "rgba(255, 255, 255, 0.8)",
-    borderRadius: borderRadius.xxl,
-    padding: spacing.sm,
-    transform: [{ translateY: -20 }],
-    zIndex: 10,
+  navArrowLeft: {
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+    borderRadius: borderRadius.xl,
+    padding: spacing.xs,
+    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+  },
+  navArrowRight: {
+    backgroundColor: "rgba(255, 255, 255, 0.9)",
+    borderRadius: borderRadius.xl,
+    padding: spacing.xs,
+    boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
   },
   tabsContainer: {
     flexDirection: "row",

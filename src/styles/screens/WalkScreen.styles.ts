@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
-import { colors } from "../colors";
-import { spacing, borderRadius } from "../spacing";
+import { colors } from "@/styles";
+import { spacing, borderRadius } from "@/styles";
 
 export const styles = StyleSheet.create({
   container: {
@@ -36,6 +36,24 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textTertiary,
     marginTop: spacing.sm,
+  },
+  mapPlaceholder: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  mapSubTextCentered: {
+    fontSize: 14,
+    color: colors.textTertiary,
+    marginTop: spacing.sm,
+    textAlign: "center",
+  },
+  mapSubTextSmall: {
+    fontSize: 12,
+    color: colors.textTertiary,
+    marginTop: spacing.xs,
+    textAlign: "center",
   },
   statsContainer: {
     flexDirection: "row",

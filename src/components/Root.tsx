@@ -1,6 +1,7 @@
 import { Outlet, useLocation } from "react-router";
 import { BottomNavigation } from "./BottomNavigation";
-import { View, StyleSheet } from "react-native";
+import { View } from "react-native";
+import { styles } from "@/styles/components/Root.styles";
 
 export function Root() {
   const location = useLocation();
@@ -16,19 +17,3 @@ export function Root() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#ffffff",
-    maxWidth: 480,
-    marginLeft: "auto",
-    marginRight: "auto",
-    width: "100%",
-    height: "100vh",
-  },
-  content: {
-    flex: 1,
-    overflow: "auto",
-  },
-});

@@ -1,13 +1,20 @@
+import { useEffect } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, Clock, MapPin, TrendingUp, Award } from "lucide-react";
-import { styles } from "../styles/screens/WalkResultScreen.styles";
-import { colors } from "../styles/colors";
+import { saveWalk } from "@/services/api";
+import { styles } from "@/styles/screens/WalkResultScreen.styles";
+import { colors } from "@/styles";
 
 export function WalkResultScreen() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { duration, distance } = location.state || { duration: 0, distance: "0.00" };
+  const { duration, distance, path, startTime } = location.state || {
+    duration: 0,
+    distance: "0.00",
+    path: [],
+    startTime: new Date().toISOString(),
+  };
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -19,7 +26,29 @@ export function WalkResultScreen() {
   };
 
   const avgSpeed = duration > 0 ? (parseFloat(distance) / (duration / 3600)).toFixed(1) : "0.0";
-  const calories = Math.floor(parseFloat(distance) * 50); // Simple calculation
+  const calories = Math.floor(parseFloat(distance) * 50);
+
+  // 산책 기록 저장
+  useEffect(() => {
+    const saveWalkData = async () => {
+      try {
+        const endTime = new Date().toISOString();
+        await saveWalk({
+          startTime: startTime || new Date(Date.now() - duration * 1000).toISOString(),
+          endTime,
+          duration,
+          distance: parseFloat(distance),
+          avgSpeed: parseFloat(avgSpeed),
+          calories,
+          path: path || [],
+        });
+      } catch (error) {
+        console.error("Failed to save walk:", error);
+      }
+    };
+
+    saveWalkData();
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -87,7 +116,13 @@ export function WalkResultScreen() {
           <Text style={styles.summaryTitle}>산책 요약</Text>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>산책 날짜</Text>
-            <Text style={styles.summaryValue}>2026년 4월 17일</Text>
+            <Text style={styles.summaryValue}>
+              {new Date().toLocaleDateString("ko-KR", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </Text>
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>산책 시간</Text>

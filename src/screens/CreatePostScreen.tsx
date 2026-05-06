@@ -2,8 +2,9 @@ import { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
 import { ChevronRight } from "lucide-react";
-import { styles } from "../styles/screens/CreatePostScreen.styles";
-import { colors } from "../styles/colors";
+import { createPost } from "@/services/api";
+import { styles } from "@/styles/screens/CreatePostScreen.styles";
+import { colors } from "@/styles";
 
 export function CreatePostScreen() {
   const navigate = useNavigate();
@@ -13,9 +14,25 @@ export function CreatePostScreen() {
   const [content, setContent] = useState("");
   const [imageUrl, setImageUrl] = useState("");
 
-  const handleSubmit = () => {
-    // Handle post creation
-    navigate(`/board/${boardId}`);
+  const handleSubmit = async () => {
+    if (!title.trim() || !content.trim()) {
+      alert("제목과 내용을 입력해주세요.");
+      return;
+    }
+
+    try {
+      await createPost({
+        category,
+        title,
+        content,
+        image: imageUrl || undefined,
+        boardId,
+      });
+      navigate(`/board/${boardId}`);
+    } catch (error) {
+      console.error("Failed to create post:", error);
+      alert("게시글 작성에 실패했습니다.");
+    }
   };
 
   const handleCancel = () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -9,72 +9,99 @@ import {
 } from "react-native";
 import { useParams, useNavigate } from "react-router";
 import { ArrowLeft, Heart, MessageCircle, Send, ThumbsUp, ThumbsDown } from "lucide-react";
-import { posts, comments as initialComments } from "../data/mockData";
-import { styles } from "../styles/screens/PostDetailScreen.styles";
-import { colors } from "../styles/colors";
+import { getPost, getComments, createComment } from "@/services/api";
+import { Post, Comment } from "@/types";
+import { styles } from "@/styles/screens/PostDetailScreen.styles";
+import { colors } from "@/styles";
 
 export function PostDetailScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const post = posts.find((p) => p.id === Number(id));
-  const [comments, setComments] = useState(initialComments[Number(id)] || []);
+  const [post, setPost] = useState<Post | null>(null);
+  const [comments, setComments] = useState<Comment[]>([]);
   const [newComment, setNewComment] = useState("");
   const [replyTo, setReplyTo] = useState<number | null>(null);
-  const [likes, setLikes] = useState(123);
+  const [likes, setLikes] = useState(0);
   const [dislikes, setDislikes] = useState(10);
   const [userVote, setUserVote] = useState<"like" | "dislike" | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  if (!post) {
+  useEffect(() => {
+    loadPost();
+    loadComments();
+  }, [id]);
+
+  const loadPost = async () => {
+    try {
+      setLoading(true);
+      const postData = await getPost(Number(id));
+      setPost(postData);
+      setLikes(postData.likes || 0);
+    } catch (error) {
+      console.error("Failed to load post:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadComments = async () => {
+    try {
+      const commentsData = await getComments(Number(id));
+      setComments(commentsData);
+    } catch (error) {
+      console.error("Failed to load comments:", error);
+    }
+  };
+
+  if (loading) {
     return (
       <View style={styles.container}>
-        <Text>게시물을 찾을 수 없습니다.</Text>
+        <Text style={styles.postContent}>로딩 중...</Text>
       </View>
     );
   }
 
-  const handleAddComment = () => {
+  if (!post) {
+    return (
+      <View style={styles.container}>
+        <Text style={styles.postContent}>게시물을 찾을 수 없습니다.</Text>
+      </View>
+    );
+  }
+
+  const handleAddComment = async () => {
     if (!newComment.trim()) return;
 
-    if (replyTo !== null) {
-      // Add reply
-      const newReply = {
-        id: Date.now(),
-        author: {
-          name: "나",
-          avatar: "https://images.unsplash.com/photo-1741666033972-3e8b1f9fe6d7?w=100",
-        },
+    try {
+      const newCommentData = await createComment({
+        postId: Number(id),
         content: newComment,
-        time: "방금",
-      };
+        parentCommentId: replyTo || undefined,
+      });
 
-      setComments(
-        comments.map((comment) =>
-          comment.id === replyTo
-            ? {
-                ...comment,
-                replies: [...(comment.replies || []), newReply],
-              }
-            : comment
-        )
-      );
-      setReplyTo(null);
-    } else {
-      // Add new comment
-      const newCommentObj = {
-        id: Date.now(),
-        author: {
-          name: "나",
-          avatar: "https://images.unsplash.com/photo-1741666033972-3e8b1f9fe6d7?w=100",
-        },
-        content: newComment,
-        time: "방금",
-        replies: [],
-      };
+      if (replyTo !== null) {
+        // Add reply
+        setComments(
+          comments.map((comment) =>
+            comment.id === replyTo
+              ? {
+                  ...comment,
+                  replies: [...(comment.replies || []), newCommentData],
+                }
+              : comment
+          )
+        );
+        setReplyTo(null);
+      } else {
+        // Add new comment
+        setComments([...comments, newCommentData]);
+      }
 
-      setComments([...comments, newCommentObj]);
+      setNewComment("");
+    } catch (error) {
+      console.error("Failed to add comment:", error);
+      alert("댓글 작성에 실패했습니다.");
     }
-
-    setNewComment("");
   };
 
   const handleLike = () => {

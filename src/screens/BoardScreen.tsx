@@ -1,30 +1,57 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Plus, Filter } from "lucide-react";
-import { styles } from "../styles/screens/BoardScreen.styles";
-import { colors } from "../styles/colors";
+import { styles } from "@/styles/screens/BoardScreen.styles";
+import { colors } from "@/styles";
+import { getPosts } from "@/services/api";
+import { Post } from "@/types";
 
 export function BoardScreen() {
   const navigate = useNavigate();
   const { boardId } = useParams();
-  const [sortBy, setSortBy] = useState("최신순");
+  const [sortBy, setSortBy] = useState<"latest" | "popular">("latest");
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [loading, setLoading] = useState(true);
 
-  // Mock data
-  const posts = [
-    { id: 1, title: "제목", author: "1111111111111", date: "2026/3/26", views: 12 },
-    { id: 2, title: "날짜", author: "2222222222", date: "2026/3/26", views: 12 },
-    { id: 3, title: "조회수", author: "333333333", date: "2026/3/26", views: 12 },
-    { id: 4, title: "", author: "44444444444444", date: "2026/3/26", views: 12 },
-    { id: 5, title: "", author: "511111111111111", date: "2026/3/26", views: 12 },
-    { id: 6, title: "", author: "622222222222", date: "2026/3/26", views: 12 },
-    { id: 7, title: "", author: "73333333333", date: "2026/3/26", views: 12 },
-    { id: 8, title: "", author: "84444444444444", date: "2026/3/26", views: 12 },
-    { id: 9, title: "", author: "911111111111111", date: "2026/3/26", views: 12 },
-    { id: 10, title: "", author: "1022222222222", date: "2026/3/26", views: 12 },
-  ];
+  useEffect(() => {
+    loadPosts();
+  }, [sortBy, currentPage]);
 
-  const totalPages = 68;
+  const loadPosts = async () => {
+    try {
+      setLoading(true);
+      const response = await getPosts({
+        page: currentPage,
+        limit: 10,
+        sortBy,
+      });
+      setPosts(response.posts);
+      setTotalPages(response.totalPages);
+    } catch (error) {
+      console.error("Failed to load posts:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleNavigateBack = () => {
+    navigate("/");
+  };
+
+  const handleNavigateToCreatePost = () => {
+    navigate(`/board/${boardId}/create`);
+  };
+
+  const handleNavigateToPost = (postId: number) => {
+    navigate(`/post/${postId}`);
+  };
+
+  const handleToggleSortBy = () => {
+    setSortBy(sortBy === "latest" ? "popular" : "latest");
+  };
 
   return (
     <View style={styles.container}>
@@ -32,7 +59,7 @@ export function BoardScreen() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigate("/")}
+          onPress={handleNavigateBack}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
@@ -91,12 +118,12 @@ export function BoardScreen() {
           <TouchableOpacity style={styles.searchButton}>
             <Text style={styles.searchButtonText}>게시글 검색</Text>
           </TouchableOpacity>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.filterButton}
-            onPress={() => setSortBy(sortBy === "최신순" ? "인기순" : "최신순")}
+            onPress={handleToggleSortBy}
           >
             <Filter size={16} color={colors.textSecondary} />
-            <Text style={styles.filterText}>{sortBy}</Text>
+            <Text style={styles.filterText}>{sortBy === "latest" ? "최신순" : "인기순"}</Text>
           </TouchableOpacity>
         </View>
 
@@ -110,19 +137,29 @@ export function BoardScreen() {
           </View>
 
           {/* Table Rows */}
-          {posts.map((post, index) => (
-            <TouchableOpacity
-              key={post.id}
-              style={styles.tableRow}
-              onPress={() => navigate(`/post/${post.id}`)}
-            >
-              <Text style={[styles.tableCell, styles.col1]} numberOfLines={1}>
-                {post.title || post.author}
-              </Text>
-              <Text style={[styles.tableCell, styles.col2]}>{post.date}</Text>
-              <Text style={[styles.tableCell, styles.col3]}>{post.views}</Text>
-            </TouchableOpacity>
-          ))}
+          {loading ? (
+            <View style={styles.tableRow}>
+              <Text style={styles.tableCell}>로딩 중...</Text>
+            </View>
+          ) : posts.length > 0 ? (
+            posts.map((post) => (
+              <TouchableOpacity
+                key={post.id}
+                style={styles.tableRow}
+                onPress={() => navigate(`/post/${post.id}`)}
+              >
+                <Text style={[styles.tableCell, styles.col1]} numberOfLines={1}>
+                  {post.title || post.content}
+                </Text>
+                <Text style={[styles.tableCell, styles.col2]}>{post.date}</Text>
+                <Text style={[styles.tableCell, styles.col3]}>{post.views}</Text>
+              </TouchableOpacity>
+            ))
+          ) : (
+            <View style={styles.tableRow}>
+              <Text style={styles.tableCell}>게시글이 없습니다</Text>
+            </View>
+          )}
         </View>
 
         {/* Pagination */}

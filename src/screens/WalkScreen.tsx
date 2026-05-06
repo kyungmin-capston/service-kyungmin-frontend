@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useNavigate } from "react-router";
-import { Play, Pause, MapPin } from "lucide-react";
-import { styles } from "../styles/screens/WalkScreen.styles";
-import { colors } from "../styles/colors";
+import { Play, Pause } from "lucide-react";
+import { styles } from "@/styles/screens/WalkScreen.styles";
+import { colors } from "@/styles";
+import { MapView, StatCard } from "@/components/common";
 
 export function WalkScreen() {
   const navigate = useNavigate();
@@ -11,17 +12,25 @@ export function WalkScreen() {
   const [isPaused, setIsPaused] = useState(false);
   const [duration, setDuration] = useState(0);
   const [distance, setDistance] = useState(0);
+  const [startTime, setStartTime] = useState<string>("");
+  const [path, setPath] = useState<Array<{ lat: number; lng: number; timestamp: number }>>([]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isWalking && !isPaused) {
       interval = setInterval(() => {
         setDuration((prev) => prev + 1);
-        setDistance((prev) => prev + Math.random() * 0.005); // Simulate distance
       }, 1000);
     }
     return () => clearInterval(interval);
   }, [isWalking, isPaused]);
+
+  const handleDistanceUpdate = useCallback((newDistance: number, newPath?: Array<{ lat: number; lng: number; timestamp: number }>) => {
+    setDistance(newDistance);
+    if (newPath) {
+      setPath(newPath);
+    }
+  }, []);
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -36,12 +45,29 @@ export function WalkScreen() {
     setIsWalking(false);
     setIsPaused(false);
     navigate("/walk-result", {
-      state: { duration, distance: distance.toFixed(2) },
+      state: {
+        duration,
+        distance: distance.toFixed(2),
+        path,
+        startTime,
+      },
     });
   };
 
   const handleTogglePause = () => {
     setIsPaused((prev) => !prev);
+  };
+
+  const handleStartWalk = () => {
+    setIsWalking(true);
+    setStartTime(new Date().toISOString());
+    setDuration(0);
+    setDistance(0);
+    setPath([]);
+  };
+
+  const handleNavigateToHistory = () => {
+    navigate("/walk-history");
   };
 
   return (
@@ -53,27 +79,29 @@ export function WalkScreen() {
 
       {/* Stats - Moved to top */}
       <View style={styles.statsContainer}>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{formatTime(duration)}</Text>
-          <Text style={styles.statLabel}>시간</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{`${distance.toFixed(2)} km`}</Text>
-          <Text style={styles.statLabel}>거리</Text>
-        </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>
-            {duration > 0 ? `${(distance / (duration / 3600)).toFixed(1)} km/h` : "0.0 km/h"}
-          </Text>
-          <Text style={styles.statLabel}>속도</Text>
-        </View>
+        <StatCard label="시간" value={formatTime(duration)} />
+        <StatCard label="거리" value={`${distance.toFixed(2)} km`} />
+        <StatCard
+          label="속도"
+          value={duration > 0 ? `${(distance / (duration / 3600)).toFixed(1)} km/h` : "0.0 km/h"}
+        />
       </View>
 
-      {/* Map Placeholder */}
+      {/* Map */}
       <View style={styles.mapContainer}>
-        <MapPin size={48} color={colors.primary} />
-        <Text style={styles.mapText}>지도 영역</Text>
-        <Text style={styles.mapSubText}>실제로는 지도 API를 연동합니다</Text>
+        {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+          <MapView isTracking={isWalking && !isPaused} onDistanceUpdate={handleDistanceUpdate} />
+        ) : (
+          <View style={styles.mapPlaceholder}>
+            <Text style={styles.mapText}>🗺️ 지도 기능</Text>
+            <Text style={styles.mapSubTextCentered}>
+              Google Maps API 키를 .env 파일에 설정하세요
+            </Text>
+            <Text style={styles.mapSubTextSmall}>
+              📖 GOOGLE_MAPS_SETUP.md 참고
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* Controls */}
@@ -81,7 +109,7 @@ export function WalkScreen() {
         {!isWalking ? (
           <TouchableOpacity
             style={styles.startButton}
-            onPress={() => setIsWalking(true)}
+            onPress={handleStartWalk}
           >
             <Play size={32} color={colors.white} fill={colors.white} />
             <Text style={styles.startButtonText}>산책 시작</Text>
@@ -93,7 +121,7 @@ export function WalkScreen() {
               onPress={handleTogglePause}
             >
               {isPaused ? (
-                <Play size={24} color={colors.primary} fill="#FF6B6B" />
+                <Play size={24} color={colors.primary} fill={colors.primary} />
               ) : (
                 <Pause size={24} color={colors.primary} />
               )}
@@ -111,7 +139,7 @@ export function WalkScreen() {
         {!isWalking && duration === 0 && (
           <TouchableOpacity
             style={styles.historyButton}
-            onPress={() => navigate("/walk-history")}
+            onPress={handleNavigateToHistory}
           >
             <Text style={styles.historyButtonText}>산책 기록 보기</Text>
           </TouchableOpacity>

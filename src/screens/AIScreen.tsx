@@ -1,7 +1,7 @@
 import { View, Text } from "react-native";
 import { Sparkles } from "lucide-react";
-import { styles } from "../styles/screens/AIScreen.styles";
-import { colors } from "../styles/colors";
+import { styles } from "@/styles/screens/AIScreen.styles";
+import { colors } from "@/styles";
 
 export function AIScreen() {
   return (
