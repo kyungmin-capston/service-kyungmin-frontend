@@ -21,8 +21,6 @@ import {
 export function SettingsScreen() {
   const navigate = useNavigate();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [, bump] = useState(0);
-  const refresh = useCallback(() => bump((n) => n + 1), []);
   const stored = getStoredUser();
 
   const SettingItem = ({
@@ -61,18 +59,7 @@ export function SettingsScreen() {
           <Text style={styles.profileName}>
             {stored?.userNickname || "로그인 전"}
           </Text>
-          <Text style={styles.profileEmail}>
-            {stored?.userEmail || "설정에서 로그인할 수 있어요"}
-          </Text>
         </View>
-        <TouchableOpacity
-          style={styles.editButton}
-          onPress={() => navigate("/login")}
-        >
-          <Text style={styles.editButtonText}>
-            {stored ? "다시 로그인" : "로그인"}
-          </Text>
-        </TouchableOpacity>
       </View>
 
       <View style={styles.settingsGroup}>
@@ -106,24 +93,15 @@ export function SettingsScreen() {
 
       <View style={styles.settingsGroup}>
         <View style={styles.settingsList}>
-          {stored ? (
             <SettingItem
               icon={LogOut}
               title="로그아웃"
               showArrow={false}
               onPress={() => {
                 clearStoredUser();
-                refresh();
+                navigate("/login");
               }}
             />
-          ) : (
-            <SettingItem
-              icon={LogIn}
-              title="로그인"
-              showArrow={false}
-              onPress={() => navigate("/login")}
-            />
-          )}
         </View>
       </View>
 
