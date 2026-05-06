@@ -35,4 +35,14 @@ export default defineConfig({
 
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
+
+  server: {
+    proxy: {
+      // 개발: Vite(5173) → Spring(8080) 직접 호출 시 CORS/403 방지 (같은 출처로 /api만 프록시)
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
 })
