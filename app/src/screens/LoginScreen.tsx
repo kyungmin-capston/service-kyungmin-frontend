@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  View,
   Text,
   TextInput,
   TouchableOpacity,
@@ -100,9 +99,26 @@ export function LoginScreen() {
 
       <TouchableOpacity
         style={styles.secondary}
-        onPress={() => navigate("/home")}
+        onPress={() => navigate("/signup")}
         disabled={submitting}
       >
+        <Text style={styles.secondaryText}>회원가입</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.secondary, { marginTop: 0 }]}
+        onPress={() => navigate("/find-id")}
+        disabled={submitting}
+      >
+        <Text style={styles.secondaryText}>아이디 찾기</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={[styles.secondary, { marginTop: 0 }]}
+        onPress={() => navigate("/reset-password")}
+        disabled={submitting}
+      >
+        <Text style={styles.secondaryText}>비밀번호 재설정</Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );

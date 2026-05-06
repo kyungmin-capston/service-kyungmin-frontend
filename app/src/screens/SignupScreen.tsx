@@ -1,0 +1,185 @@
+import { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+} from "react-native";
+import { useNavigate } from "react-router";
+import axios from "axios";
+import { signup } from "@/services";
+import { styles } from "@/styles/screens/SignupScreen.styles";
+import { colors } from "@/styles";
+
+function getErrorMessage(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as
+      | { message?: string }
+      | string
+      | undefined;
+    if (typeof data === "string") return data;
+    if (data && typeof data === "object" && "message" in data && data.message) {
+      return String(data.message);
+    }
+    return err.response?.statusText || err.message || "회원가입에 실패했습니다.";
+  }
+  if (err instanceof Error) return err.message;
+  return "회원가입에 실패했습니다.";
+}
+
+export function SignupScreen() {
+  const navigate = useNavigate();
+  const [userName, setUserName] = useState("");
+  const [userPassword, setUserPassword] = useState("");
+  const [userPasswordConfirm, setUserPasswordConfirm] = useState("");
+  const [userNickname, setUserNickname] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [region, setRegion] = useState("");
+  const [regionDetail, setRegionDetail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    setError(null);
+    const name = userName.trim();
+    const nickname = userNickname.trim();
+    const email = userEmail.trim();
+    const r = region.trim();
+    const rd = regionDetail.trim();
+
+    if (!name || !userPassword || !nickname) {
+      setError("아이디/비밀번호/닉네임은 필수입니다.");
+      return;
+    }
+    if (userPassword !== userPasswordConfirm) {
+      setError("비밀번호가 일치하지 않습니다.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      await signup({
+        userName: name,
+        userPassword,
+        userNickname: nickname,
+        userEmail: email ? email : null,
+        region: r ? r : null,
+        regionDetail: rd ? rd : null,
+      });
+      navigate("/login", { replace: true });
+    } catch (e) {
+      setError(getErrorMessage(e));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <Text style={styles.title}>회원가입</Text>
+      <Text style={styles.subtitle}>필수 항목을 입력하고 가입을 완료하세요.</Text>
+
+      <Text style={styles.label}>아이디 *</Text>
+      <TextInput
+        style={styles.input}
+        value={userName}
+        onChangeText={setUserName}
+        placeholder="아이디"
+        placeholderTextColor={colors.placeholder}
+        autoCapitalize="none"
+        autoCorrect={false}
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>비밀번호 *</Text>
+      <TextInput
+        style={styles.input}
+        value={userPassword}
+        onChangeText={setUserPassword}
+        placeholder="비밀번호"
+        placeholderTextColor={colors.placeholder}
+        secureTextEntry
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>비밀번호 확인 *</Text>
+      <TextInput
+        style={styles.input}
+        value={userPasswordConfirm}
+        onChangeText={setUserPasswordConfirm}
+        placeholder="비밀번호 확인"
+        placeholderTextColor={colors.placeholder}
+        secureTextEntry
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>닉네임 *</Text>
+      <TextInput
+        style={styles.input}
+        value={userNickname}
+        onChangeText={setUserNickname}
+        placeholder="닉네임"
+        placeholderTextColor={colors.placeholder}
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>이메일</Text>
+      <TextInput
+        style={styles.input}
+        value={userEmail}
+        onChangeText={setUserEmail}
+        placeholder="example@email.com"
+        placeholderTextColor={colors.placeholder}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>지역</Text>
+      <TextInput
+        style={styles.input}
+        value={region}
+        onChangeText={setRegion}
+        placeholder="예) 서울"
+        placeholderTextColor={colors.placeholder}
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>상세 지역</Text>
+      <TextInput
+        style={styles.input}
+        value={regionDetail}
+        onChangeText={setRegionDetail}
+        placeholder="예) 강남구"
+        placeholderTextColor={colors.placeholder}
+        editable={!submitting}
+      />
+
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
+      <TouchableOpacity
+        style={styles.submit}
+        onPress={handleSubmit}
+        disabled={submitting}
+      >
+        <Text style={styles.submitText}>
+          {submitting ? "가입 중…" : "회원가입"}
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.secondary}
+        onPress={() => navigate("/login")}
+        disabled={submitting}
+      >
+        <Text style={styles.secondaryText}>로그인으로 돌아가기</Text>
+      </TouchableOpacity>
+    </KeyboardAvoidingView>
+  );
+}
+

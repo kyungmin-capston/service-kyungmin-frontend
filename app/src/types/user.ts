@@ -3,12 +3,12 @@ export interface UserDTO {
   id: number;
   userName: string;
   userNickname: string;
-  userEmail: string;
+  userEmail: string | null;
   userPermission: string;
-  region: string;
-  regionDetail: string;
-  createdAt: string;
-  updatedAt: string;
+  region: string | null;
+  regionDetail: string | null;
+  createdAt: string; // LocalDateTime
+  updatedAt: string | null; // LocalDateTime
   deletedAt: string | null;
 }
 
@@ -16,4 +16,40 @@ export interface UserDTO {
 export interface UserLoginDTO {
   userName: string;
   userPassword: string;
+}
+
+/** UserController → UserCreateDTO */
+export interface UserCreateDTO {
+  userName: string;
+  userPassword: string;
+  userNickname: string;
+  userEmail?: string | null;
+  region?: string | null;
+  regionDetail?: string | null;
+}
+
+/** UserController → UserUpdateDTO */
+export interface UserUpdateDTO {
+  userPassword?: string | null;
+  userNickname?: string | null;
+  region?: string | null;
+  regionDetail?: string | null;
+}
+
+/** UserController → UserSearchCriteriaDTO */
+export interface UserSearchCriteriaDTO {
+  userName?: string | null;
+  userNickname?: string | null;
+  userEmail?: string | null;
+  region?: string | null;
+  regionDetail?: string | null;
+  searchValue?: string | null;
+  limit?: number | null;
+  offset?: number | null;
+}
+
+/** UserController → UserSearchResultDTO */
+export interface UserSearchResultDTO {
+  users: UserDTO[];
+  totalCount: number;
 }

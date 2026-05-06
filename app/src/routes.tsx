@@ -13,6 +13,9 @@ import { CreatePostScreen } from "@/screens/CreatePostScreen";
 import { GroupsScreen } from "@/screens/GroupsScreen";
 import { CreateGroupScreen } from "@/screens/CreateGroupScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
+import { SignupScreen } from "@/screens/SignupScreen";
+import { FindIdScreen } from "@/screens/FindIdScreen";
+import { ResetPasswordScreen } from "@/screens/ResetPasswordScreen";
 
 function requireAuthForHome() {
   if (!getStoredUser()) {
@@ -35,6 +38,13 @@ export const router = createBrowserRouter([
     children: [
       { path: "home", loader: requireAuthForHome, Component: HomeScreen },
       { path: "login", loader: redirectIfLoggedIn, Component: LoginScreen },
+      { path: "signup", loader: redirectIfLoggedIn, Component: SignupScreen },
+      { path: "find-id", loader: redirectIfLoggedIn, Component: FindIdScreen },
+      {
+        path: "reset-password",
+        loader: redirectIfLoggedIn,
+        Component: ResetPasswordScreen,
+      },
       { path: "walk", Component: WalkScreen },
       { path: "ai", Component: AIScreen },
       { path: "settings", Component: SettingsScreen },
