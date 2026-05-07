@@ -1,22 +1,146 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Text,
+  TextInput,
+  TouchableOpacity,
+} from "react-native";
 import { useNavigate } from "react-router";
+import axios from "axios";
+import { resetPassword } from "@/services";
+import { styles } from "@/styles/screens/ResetPasswordScreen.styles";
+import { colors } from "@/styles";
+
+function getErrorMessage(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    const data = err.response?.data as
+      | { message?: string }
+      | string
+      | undefined;
+    if (typeof data === "string") return data;
+    if (data && typeof data === "object" && "message" in data && data.message) {
+      return String(data.message);
+    }
+    return (
+      err.response?.statusText || err.message || "비밀번호 재설정에 실패했습니다."
+    );
+  }
+  if (err instanceof Error) return err.message;
+  return "비밀번호 재설정에 실패했습니다.";
+}
 
 export function ResetPasswordScreen() {
   const navigate = useNavigate();
+  const [userName, setUserName] = useState("");
+  const [userEmail, setUserEmail] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [newPasswordConfirm, setNewPasswordConfirm] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async () => {
+    setError(null);
+    const name = userName.trim();
+    const email = userEmail.trim();
+
+    if (!name || !email || !newPassword) {
+      setError("아이디/이메일/새 비밀번호를 입력해주세요.");
+      return;
+    }
+    if (newPassword !== newPasswordConfirm) {
+      setError("새 비밀번호가 일치하지 않습니다.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      await resetPassword({ userName: name, userEmail: email, newPassword });
+      navigate("/login", { replace: true });
+    } catch (e) {
+      setError(getErrorMessage(e));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
-    <View style={{ flex: 1, padding: 16, justifyContent: "center" }}>
-      <Text style={{ fontSize: 22, fontWeight: "700", marginBottom: 12 }}>
-        비밀번호 재설정
-      </Text>
-      <Text style={{ marginBottom: 24 }}>
-        (임시 화면) 본인 확인 후 새 비밀번호를 설정하는 UI를 여기에 구현하면 됩니다.
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <Text style={styles.title}>비밀번호 재설정</Text>
+      <Text style={styles.subtitle}>
+        가입한 아이디와 이메일을 입력한 뒤 새 비밀번호를 설정하세요.
       </Text>
 
-      <TouchableOpacity onPress={() => navigate("/login")} style={{ padding: 12 }}>
-        <Text style={{ textDecorationLine: "underline" }}>로그인으로 돌아가기</Text>
+      <Text style={styles.label}>아이디</Text>
+      <TextInput
+        style={styles.input}
+        value={userName}
+        onChangeText={setUserName}
+        placeholder="아이디"
+        placeholderTextColor={colors.placeholder}
+        autoCapitalize="none"
+        autoCorrect={false}
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>이메일</Text>
+      <TextInput
+        style={styles.input}
+        value={userEmail}
+        onChangeText={setUserEmail}
+        placeholder="example@email.com"
+        placeholderTextColor={colors.placeholder}
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="email-address"
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>새 비밀번호</Text>
+      <TextInput
+        style={styles.input}
+        value={newPassword}
+        onChangeText={setNewPassword}
+        placeholder="새 비밀번호"
+        placeholderTextColor={colors.placeholder}
+        secureTextEntry
+        editable={!submitting}
+      />
+
+      <Text style={styles.label}>새 비밀번호 확인</Text>
+      <TextInput
+        style={styles.input}
+        value={newPasswordConfirm}
+        onChangeText={setNewPasswordConfirm}
+        placeholder="새 비밀번호 확인"
+        placeholderTextColor={colors.placeholder}
+        secureTextEntry
+        editable={!submitting}
+      />
+
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+
+      <TouchableOpacity
+        style={styles.submit}
+        onPress={handleSubmit}
+        disabled={submitting}
+      >
+        <Text style={styles.submitText}>
+          {submitting ? "저장 중…" : "비밀번호 재설정"}
+        </Text>
       </TouchableOpacity>
-    </View>
+
+      <TouchableOpacity
+        style={styles.secondary}
+        onPress={() => navigate("/login")}
+        disabled={submitting}
+      >
+        <Text style={styles.secondaryText}>로그인으로 돌아가기</Text>
+      </TouchableOpacity>
+    </KeyboardAvoidingView>
   );
 }
 

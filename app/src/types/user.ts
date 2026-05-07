@@ -47,6 +47,13 @@ export interface UserFindIdResponseDTO {
   createdAt: string; // LocalDateTime
 }
 
+/** UserController → UserResetPasswordDTO */
+export interface UserResetPasswordRequestDTO {
+  userName: string;
+  userEmail: string;
+  newPassword: string;
+}
+
 /** UserController → UserSearchCriteriaDTO */
 export interface UserSearchCriteriaDTO {
   userName?: string | null;
