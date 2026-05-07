@@ -36,6 +36,17 @@ export interface UserUpdateDTO {
   regionDetail?: string | null;
 }
 
+/** UserController → UserFindIdRequestDTO */
+export interface UserFindIdRequestDTO {
+  userEmail: string;
+}
+
+/** UserController → UserFindIdResponseDTO */
+export interface UserFindIdResponseDTO {
+  userName: string;
+  createdAt: string; // LocalDateTime
+}
+
 /** UserController → UserSearchCriteriaDTO */
 export interface UserSearchCriteriaDTO {
   userName?: string | null;
