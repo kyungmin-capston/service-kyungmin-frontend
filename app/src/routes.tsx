@@ -17,6 +17,10 @@ import { SignupScreen } from "@/screens/SignupScreen";
 import { FindIdScreen } from "@/screens/FindIdScreen";
 import { ResetPasswordScreen } from "@/screens/ResetPasswordScreen";
 
+function redirectIndex() {
+  return redirect(getStoredUser() ? "/home" : "/login");
+}
+
 function requireAuthForHome() {
   if (!getStoredUser()) {
     return redirect("/login");
@@ -36,6 +40,7 @@ export const router = createBrowserRouter([
     path: "/",
     Component: Root,
     children: [
+      { index: true, loader: redirectIndex },
       { path: "home", loader: requireAuthForHome, Component: HomeScreen },
       { path: "login", loader: redirectIfLoggedIn, Component: LoginScreen },
       { path: "signup", loader: redirectIfLoggedIn, Component: SignupScreen },
