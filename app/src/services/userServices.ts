@@ -6,6 +6,7 @@ import type {
   UserFindIdResponseDTO,
   UserLoginDTO,
   UserResetPasswordRequestDTO,
+  UserUpdateDTO,
 } from "@/types/user";
 
 /** 로그인 (POST /api/users/login) */
@@ -23,6 +24,10 @@ export const findId = (body: UserFindIdRequestDTO) =>
 /** 비밀번호 재설정 (POST /api/users/reset-password) */
 export const resetPassword = (body: UserResetPasswordRequestDTO) =>
   client.post<void>("/api/users/reset-password", body);
+
+/** 유저 수정 (PATCH /api/users/{id}) */
+export const updateUser = (id: number, body: UserUpdateDTO) =>
+  client.patch<UserDTO>(`/api/users/${id}`, body);
 
 export const deleteUser = (id: number) => {
   return client.delete(`/api/users/${id}`);

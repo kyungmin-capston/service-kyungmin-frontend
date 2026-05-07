@@ -132,7 +132,11 @@ export function SettingsScreen() {
       <View style={styles.settingsGroup}>
         <Text style={styles.groupTitle}>일반</Text>
         <View style={styles.settingsList}>
-          <SettingItem icon={User} title="프로필 설정" />
+          <SettingItem
+            icon={User}
+            title="프로필 설정"
+            onPress={() => navigate("/settings/profile")}
+          />
           <SettingItem
             icon={Bell}
             title="알림"

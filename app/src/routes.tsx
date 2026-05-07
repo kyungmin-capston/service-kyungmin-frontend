@@ -16,6 +16,7 @@ import { LoginScreen } from "@/screens/LoginScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { FindIdScreen } from "@/screens/FindIdScreen";
 import { ResetPasswordScreen } from "@/screens/ResetPasswordScreen";
+import { ProfileSettingsScreen } from "@/screens/ProfileSettingsScreen";
 
 function redirectIndex() {
   return redirect(getStoredUser() ? "/home" : "/login");
@@ -53,6 +54,11 @@ export const router = createBrowserRouter([
       { path: "walk", Component: WalkScreen },
       { path: "ai", Component: AIScreen },
       { path: "settings", Component: SettingsScreen },
+      {
+        path: "settings/profile",
+        loader: requireAuthForHome,
+        Component: ProfileSettingsScreen,
+      },
       { path: "post/:id", Component: PostDetailScreen },
       { path: "walk-result", Component: WalkResultScreen },
       { path: "walk-history", Component: WalkHistoryScreen },
