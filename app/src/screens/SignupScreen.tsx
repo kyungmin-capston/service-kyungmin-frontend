@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -39,7 +39,37 @@ export function SignupScreen() {
   const [regionDetail, setRegionDetail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [regionData, setRegionData] = useState<any[]>([]); 
+  const [availableDetails, setAvailableDetails] = useState<any[]>([]);
 
+  useEffect(() => {
+    axios.get("http://localhost:8080/api/regions")
+      .then(res => {
+        console.log("지역 데이터 확인:", res.data); // 데이터가 어떻게 오는지 콘솔에 찍어보세요
+        setRegionData(res.data);
+      })
+      .catch(err => console.error("지역 로딩 에러", err));
+  }, []);
+
+  const handleRegionChange = (regionName: string) => {
+    setRegion(regionName);
+    setRegionDetail(""); 
+
+    // 이름으로 찾되, 대소문자나 형식이 달라도 찾을 수 있게 처리
+    const selected = regionData.find(r => (r.regionName || r.name) === regionName);
+    
+    // 만약 id가 아니라 regionId 등으로 올 경우를 대비
+    const targetId = selected?.id || selected?.regionId;
+
+    if (targetId) {
+      axios.get(`http://localhost:8080/api/regions/${targetId}/details`)
+        .then(res => setAvailableDetails(res.data))
+        .catch(err => console.error("상세 지역 에러", err));
+    } else {
+      setAvailableDetails([]);
+    }
+  };
+  
   const handleSubmit = async () => {
     setError(null);
     const name = userName.trim();
@@ -141,24 +171,33 @@ export function SignupScreen() {
       />
 
       <Text style={styles.label}>지역</Text>
-      <TextInput
-        style={styles.input}
+      <select
+        style={{ ...styles.input, width: '100%', height: 48 } as any}
         value={region}
-        onChangeText={setRegion}
-        placeholder="예) 서울"
-        placeholderTextColor={colors.placeholder}
-        editable={!submitting}
-      />
+        onChange={(e) => handleRegionChange(e.target.value)}
+      >
+        <option value="">지역 선택</option>
+        {regionData && regionData.length > 0 && regionData.map((r, index) => (
+          <option key={index} value={r.regionName || r.name}>
+            {r.regionName || r.name}
+          </option>
+        ))}
+      </select>
 
       <Text style={styles.label}>상세 지역</Text>
-      <TextInput
-        style={styles.input}
+      <select
+        style={{ ...styles.input, width: '100%', height: 48 } as any}
         value={regionDetail}
-        onChangeText={setRegionDetail}
-        placeholder="예) 강남구"
-        placeholderTextColor={colors.placeholder}
-        editable={!submitting}
-      />
+        onChange={(e) => setRegionDetail(e.target.value)}
+        disabled={!region}
+      >
+        <option value="">상세 지역 선택</option>
+        {availableDetails && availableDetails.length > 0 && availableDetails.map((d, index) => (
+          <option key={index} value={d.regionDetailName || d.name}>
+            {d.regionDetailName || d.name}
+          </option>
+        ))}
+      </select>
 
       {error ? <Text style={styles.error}>{error}</Text> : null}
 
