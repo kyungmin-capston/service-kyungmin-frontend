@@ -45,7 +45,7 @@ export function SignupScreen() {
   useEffect(() => {
     axios.get("http://localhost:8080/api/regions")
       .then(res => {
-        console.log("지역 데이터 확인:", res.data); // 데이터가 어떻게 오는지 콘솔에 찍어보세요
+        console.log("지역 데이터 확인:", res.data); 
         setRegionData(res.data);
       })
       .catch(err => console.error("지역 로딩 에러", err));
@@ -55,10 +55,8 @@ export function SignupScreen() {
     setRegion(regionName);
     setRegionDetail(""); 
 
-    // 이름으로 찾되, 대소문자나 형식이 달라도 찾을 수 있게 처리
     const selected = regionData.find(r => (r.regionName || r.name) === regionName);
     
-    // 만약 id가 아니라 regionId 등으로 올 경우를 대비
     const targetId = selected?.id || selected?.regionId;
 
     if (targetId) {
