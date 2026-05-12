@@ -8,7 +8,8 @@ import {
 } from "react-native";
 import { useNavigate } from "react-router";
 import axios from "axios";
-import { signup } from "@/services";
+import { getRegionDetails, getRegions, signup } from "@/services";
+import type { RegionDetailItem, RegionItem } from "@/types/region";
 import { styles } from "@/styles/screens/SignupScreen.styles";
 import { colors } from "@/styles";
 
@@ -39,16 +40,18 @@ export function SignupScreen() {
   const [regionDetail, setRegionDetail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [regionData, setRegionData] = useState<any[]>([]); 
-  const [availableDetails, setAvailableDetails] = useState<any[]>([]);
+  const [regionData, setRegionData] = useState<RegionItem[]>([]);
+  const [availableDetails, setAvailableDetails] = useState<RegionDetailItem[]>(
+    [],
+  );
 
   useEffect(() => {
-    axios.get("http://localhost:8080/api/regions")
-      .then(res => {
-        console.log("지역 데이터 확인:", res.data); 
+    getRegions()
+      .then((res) => {
+        console.log("지역 데이터 확인:", res.data);
         setRegionData(res.data);
       })
-      .catch(err => console.error("지역 로딩 에러", err));
+      .catch((err) => console.error("지역 로딩 에러", err));
   }, []);
 
   const handleRegionChange = (regionName: string) => {
@@ -60,9 +63,9 @@ export function SignupScreen() {
     const targetId = selected?.id || selected?.regionId;
 
     if (targetId) {
-      axios.get(`http://localhost:8080/api/regions/${targetId}/details`)
-        .then(res => setAvailableDetails(res.data))
-        .catch(err => console.error("상세 지역 에러", err));
+      getRegionDetails(targetId)
+        .then((res) => setAvailableDetails(res.data))
+        .catch((err) => console.error("상세 지역 에러", err));
     } else {
       setAvailableDetails([]);
     }

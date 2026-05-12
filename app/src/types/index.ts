@@ -2,3 +2,4 @@
 export * from "./post";
 export * from "./walk";
 export * from "./user";
+export * from "./region";
