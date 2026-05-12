@@ -10,7 +10,7 @@ import { useNavigate } from "react-router";
 import axios from "axios";
 import { getRegionDetails, getRegions, signup } from "@/services";
 import type { RegionDetailItem, RegionItem } from "@/types/region";
-import { styles } from "@/styles/screens/SignupScreen.styles";
+import { selectWeb, styles } from "@/styles/screens/SignupScreen.styles";
 import { colors } from "@/styles";
 
 function getErrorMessage(err: unknown): string {
@@ -173,7 +173,7 @@ export function SignupScreen() {
 
       <Text style={styles.label}>지역</Text>
       <select
-        style={{ ...styles.input, width: '100%', height: 48 } as any}
+        style={selectWeb}
         value={region}
         onChange={(e) => handleRegionChange(e.target.value)}
       >
@@ -187,7 +187,7 @@ export function SignupScreen() {
 
       <Text style={styles.label}>상세 지역</Text>
       <select
-        style={{ ...styles.input, width: '100%', height: 48 } as any}
+        style={selectWeb}
         value={regionDetail}
         onChange={(e) => setRegionDetail(e.target.value)}
         disabled={!region}

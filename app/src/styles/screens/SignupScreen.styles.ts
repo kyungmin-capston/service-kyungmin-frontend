@@ -1,5 +1,20 @@
+import type { CSSProperties } from "react";
 import { StyleSheet } from "react-native";
 import { borderRadius, colors, spacing } from "@/styles";
+
+/** 웹 `<select>` 전용 — `input`과 동일 토큰으로 정렬 */
+export const selectWeb: CSSProperties = {
+  width: "100%",
+  height: 48,
+  boxSizing: "border-box",
+  backgroundColor: colors.white,
+  border: `1px solid ${colors.gray200}`,
+  borderRadius: borderRadius.md,
+  paddingLeft: spacing.md,
+  paddingRight: spacing.md,
+  fontSize: 16,
+  color: colors.textPrimary,
+};
 
 export const styles = StyleSheet.create({
   container: {
