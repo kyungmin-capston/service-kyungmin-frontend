@@ -4,8 +4,9 @@ import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Plus, Filter } from "lucide-react";
 import { styles } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
-import { getPosts } from "@/services";
+import { getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
 import type { PostDTO } from "@/types/post";
+import { getCurrentUserId } from "@/utils/authStorage";
 
 export function BoardScreen() {
   const navigate = useNavigate();
@@ -15,6 +16,27 @@ export function BoardScreen() {
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [communityName, setCommunityName] = useState(
+    "대형견 모임 (강남역 산책 모임)",
+  );
+  const [categoryTags, setCategoryTags] = useState(["스포", "의상", "적극적 ~"]);
+  const [primaryCategoryId, setPrimaryCategoryId] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!boardId) return;
+    const cid = Number(boardId);
+    getCommunity(cid, { userId: getCurrentUserId() })
+      .then((res) => setCommunityName(res.data.communityName))
+      .catch(() => {});
+    getCategoriesByCommunity(cid)
+      .then((res) => {
+        const rows = res.data ?? [];
+        const labels = rows.map((c) => c.name).slice(0, 3);
+        if (labels.length > 0) setCategoryTags(labels);
+        if (rows[0]?.id != null) setPrimaryCategoryId(rows[0].id);
+      })
+      .catch(() => {});
+  }, [boardId]);
 
   useEffect(() => {
     loadPosts();
@@ -81,29 +103,27 @@ export function BoardScreen() {
             <Text style={styles.iconText}>🐕</Text>
           </View>
           <Text style={styles.boardTitle}>
-            대형견 모임 (강남역 산책 모임){" "}
+            {communityName}{" "}
             <Text style={styles.fireEmoji}>🔥</Text>
           </Text>
         </View>
 
         {/* Tags */}
         <View style={styles.tagsContainer}>
-          <View style={styles.tag}>
-            <Text style={styles.tagText}>스포</Text>
-          </View>
-          <View style={styles.tag}>
-            <Text style={styles.tagText}>의상</Text>
-          </View>
-          <View style={styles.tag}>
-            <Text style={styles.tagText}>적극적 ~</Text>
-          </View>
+          {categoryTags.map((tag, i) => (
+            <View key={`${tag}-${i}`} style={styles.tag}>
+              <Text style={styles.tagText}>{tag}</Text>
+            </View>
+          ))}
         </View>
 
         {/* Category and Write Button */}
         <View style={styles.actionsRow}>
           <View style={styles.categoryContainer}>
             <Text style={styles.categoryLabel}>카테고리</Text>
-            <Text style={styles.categoryValue}>#C</Text>
+            <Text style={styles.categoryValue}>
+              #{primaryCategoryId ?? "C"}
+            </Text>
             <Text style={styles.arrow}>▸</Text>
           </View>
           <TouchableOpacity 

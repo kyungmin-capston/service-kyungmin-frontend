@@ -1,13 +1,27 @@
-/** GET /api/regions 응답 항목 */
-export interface RegionItem {
+import type { ISODateTimeString } from "./post";
+
+/** RegionController → RegionDTO */
+export interface RegionDTO {
   id?: number;
-  regionId?: number;
   regionName?: string;
-  name?: string;
+  regionDetails?: RegionDetailDTO[];
+  createdAt?: ISODateTimeString;
+  updatedAt?: ISODateTimeString | null;
+  deletedAt?: ISODateTimeString | null;
 }
 
-/** GET /api/regions/:id/details 응답 항목 */
-export interface RegionDetailItem {
+/** RegionController → RegionDetailDTO */
+export interface RegionDetailDTO {
+  id?: number;
   regionDetailName?: string;
-  name?: string;
+}
+
+/** RegionController → RegionCreateDTO */
+export interface RegionCreateDTO {
+  regionName: string;
+}
+
+/** RegionController → RegionDetailCreateDTO */
+export interface RegionDetailCreateDTO {
+  regionDetailName: string;
 }

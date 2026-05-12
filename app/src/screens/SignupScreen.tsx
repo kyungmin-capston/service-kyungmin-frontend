@@ -9,7 +9,7 @@ import {
 import { useNavigate } from "react-router";
 import axios from "axios";
 import { getRegionDetails, getRegions, signup } from "@/services";
-import type { RegionDetailItem, RegionItem } from "@/types/region";
+import type { RegionDetailDTO, RegionDTO } from "@/types/region";
 import { selectWeb, styles } from "@/styles/screens/SignupScreen.styles";
 import { colors } from "@/styles";
 
@@ -40,8 +40,8 @@ export function SignupScreen() {
   const [regionDetail, setRegionDetail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [regionData, setRegionData] = useState<RegionItem[]>([]);
-  const [availableDetails, setAvailableDetails] = useState<RegionDetailItem[]>(
+  const [regionData, setRegionData] = useState<RegionDTO[]>([]);
+  const [availableDetails, setAvailableDetails] = useState<RegionDetailDTO[]>(
     [],
   );
 
@@ -58,9 +58,9 @@ export function SignupScreen() {
     setRegion(regionName);
     setRegionDetail(""); 
 
-    const selected = regionData.find(r => (r.regionName || r.name) === regionName);
-    
-    const targetId = selected?.id || selected?.regionId;
+    const selected = regionData.find((r) => r.regionName === regionName);
+
+    const targetId = selected?.id;
 
     if (targetId) {
       getRegionDetails(targetId)
@@ -179,8 +179,8 @@ export function SignupScreen() {
       >
         <option value="">지역 선택</option>
         {regionData && regionData.length > 0 && regionData.map((r, index) => (
-          <option key={index} value={r.regionName || r.name}>
-            {r.regionName || r.name}
+          <option key={index} value={r.regionName ?? ""}>
+            {r.regionName ?? ""}
           </option>
         ))}
       </select>
@@ -194,8 +194,8 @@ export function SignupScreen() {
       >
         <option value="">상세 지역 선택</option>
         {availableDetails && availableDetails.length > 0 && availableDetails.map((d, index) => (
-          <option key={index} value={d.regionDetailName || d.name}>
-            {d.regionDetailName || d.name}
+          <option key={index} value={d.regionDetailName ?? ""}>
+            {d.regionDetailName ?? ""}
           </option>
         ))}
       </select>

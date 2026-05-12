@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import { Search, MapPin, Heart, ChevronLeft, ChevronRight, Users, Plus } from "lucide-react";
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
+import { getPosts, searchCommunities } from "@/services";
 import { styles } from "@/styles/screens/HomeScreen.styles";
 import { colors } from "@/styles";
+import { getCurrentUserId } from "@/utils/authStorage";
+
+const PLACEHOLDER_COMMUNITY_IMG =
+  "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral";
 
 export function HomeScreen() {
   const navigate = useNavigate();
@@ -17,7 +22,7 @@ export function HomeScreen() {
     { name: "초코", age: "3살", breed: "비글", image: "https://images.unsplash.com/photo-1775831553949-2275837142f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGRvZyUyMG91dGRvb3J8ZW58MXx8fHwxNzc2Mzg5NDE0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" },
   ];
 
-  const boards = [
+  const initialBoards = [
     {
       id: 1,
       title: "리산강아 (대형 리트리버\n사용자는 모임)",
@@ -56,7 +61,9 @@ export function HomeScreen() {
     },
   ];
 
-  const popularPosts = [
+  const [boards, setBoards] = useState(initialBoards);
+
+  const initialPopularPosts = [
     {
       id: 1,
       title: "우리 강아지 산책 코스 추천해요!",
@@ -90,6 +97,52 @@ export function HomeScreen() {
       image: "https://images.unsplash.com/photo-1620325698009-4163b8f6d501?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBwbGF5aW5nfGVufDF8fHx8MTc3NjM4OTQxNHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
     },
   ];
+
+  const [popularPosts, setPopularPosts] = useState(initialPopularPosts);
+
+  useEffect(() => {
+    searchCommunities({
+      sortType: "MOST_LIKED",
+      page: 0,
+      size: 8,
+      userId: getCurrentUserId(),
+    })
+      .then((res) => {
+        const rows = res.data.content ?? [];
+        if (rows.length === 0) return;
+        setBoards(
+          rows.map((c, i) => ({
+            id: c.id,
+            title: c.communityName,
+            image: PLACEHOLDER_COMMUNITY_IMG,
+            likes: Number(c.likeCount ?? 0),
+            members: Number(c.memberCount ?? 0),
+            location: "모임",
+            isHot: i === 0,
+          })),
+        );
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    getPosts({ limit: 8, offset: 0 })
+      .then((res) => {
+        const items = res.data.items ?? [];
+        if (items.length === 0) return;
+        setPopularPosts(
+          items.map((p) => ({
+            id: p.id,
+            title: p.title,
+            author: `회원 #${p.userId}`,
+            likes: 0,
+            comments: 0,
+            image: p.image || PLACEHOLDER_COMMUNITY_IMG,
+          })),
+        );
+      })
+      .catch(() => {});
+  }, []);
 
   const popularAnswers = [
     {

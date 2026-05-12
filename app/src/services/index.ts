@@ -3,3 +3,7 @@ export * from "./commentServices";
 export * from "./walkServices";
 export * from "./userServices";
 export * from "./regionServices";
+export * from "./categoryServices";
+export * from "./communityServices";
+export * from "./communityMemberServices";
+export * from "./imageServices";

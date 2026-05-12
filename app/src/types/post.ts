@@ -77,6 +77,11 @@ export interface CommentCreateDTO {
   comment: string;
 }
 
+/** PostController → CommentUpdateDTO */
+export interface CommentUpdateDTO {
+  comment: string;
+}
+
 /** 게시글 목록 조회 쿼리 — PostController GET /api/posts (limit·offset 기본값은 서버) */
 export interface PostSearchParams {
   communityId?: number;

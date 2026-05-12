@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
 import { ChevronRight } from "lucide-react";
-import { createPost } from "@/services";
+import { createPost, getCategoriesByCommunity } from "@/services";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { styles } from "@/styles/screens/CreatePostScreen.styles";
 import { colors } from "@/styles";
@@ -10,11 +10,36 @@ import { colors } from "@/styles";
 export function CreatePostScreen() {
   const navigate = useNavigate();
   const { boardId } = useParams();
-  /** 백엔드 categoryId — UI 연동 전 기본값 */
-  const [categoryId] = useState(1);
+  const [categories, setCategories] = useState<{ id: number; name: string }[]>(
+    [],
+  );
+  const [categoryId, setCategoryId] = useState(1);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+
+  useEffect(() => {
+    const cid = boardId ? Number(boardId) : 1;
+    getCategoriesByCommunity(cid)
+      .then((res) => {
+        const rows = (res.data ?? []).map((c) => ({ id: c.id, name: c.name }));
+        setCategories(rows);
+        if (rows[0]) setCategoryId(rows[0].id);
+      })
+      .catch(() => {
+        setCategories([]);
+      });
+  }, [boardId]);
+
+  const selectedCategoryName =
+    categories.find((c) => c.id === categoryId)?.name ?? `카테고리 #${categoryId}`;
+
+  const cycleCategory = () => {
+    if (categories.length === 0) return;
+    const idx = categories.findIndex((c) => c.id === categoryId);
+    const next = categories[(idx + 1) % categories.length];
+    setCategoryId(next.id);
+  };
 
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
@@ -25,7 +50,7 @@ export function CreatePostScreen() {
     try {
       const communityId = boardId ? Number(boardId) : 1;
       await createPost({
-        categoryId,
+        categoryId: categories.length ? categoryId : 1,
         communityId,
         userId: getCurrentUserId(),
         title,
@@ -56,10 +81,10 @@ export function CreatePostScreen() {
 
       <ScrollView style={styles.scrollContainer}>
         {/* Category Selection */}
-        <TouchableOpacity style={styles.categoryRow}>
+        <TouchableOpacity style={styles.categoryRow} onPress={cycleCategory}>
           <Text style={styles.categoryLabel}>카테고리</Text>
           <View style={styles.categoryValue}>
-            <Text style={styles.categoryText}>#{categoryId}</Text>
+            <Text style={styles.categoryText}>{selectedCategoryName}</Text>
             <ChevronRight size={20} color={colors.textTertiary} />
           </View>
         </TouchableOpacity>
