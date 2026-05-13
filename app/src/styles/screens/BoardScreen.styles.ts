@@ -20,9 +20,17 @@ export const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   headerContent: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
+    minHeight: 32,
+  },
+  headerTitleWrap: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "flex-start",
+    minHeight: 32,
   },
   headerAvatar: {
     width: 32,
@@ -69,6 +77,52 @@ export const styles = StyleSheet.create({
   },
   fireEmoji: {
     fontSize: 16,
+  },
+  membershipRow: {
+    flexShrink: 0,
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
+  joinCommunityButton: {
+    backgroundColor: colors.primary,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: borderRadius.lg,
+  },
+  joinCommunityButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.white,
+  },
+  leaveCommunityButton: {
+    backgroundColor: colors.white,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+  },
+  leaveCommunityButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.textSecondary,
+  },
+  joinPendingPill: {
+    backgroundColor: colors.gray100,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: borderRadius.lg,
+  },
+  joinPendingText: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.textSecondary,
   },
   tagsScroll: {
     flexGrow: 0,

@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image, TextInput } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, Alert, ActivityIndicator } from "react-native";
 import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Plus, Filter, Search } from "lucide-react";
 import { styles } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
-import { getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
+import { getCategoriesByCommunity, getCommunity, getPosts, joinCommunity, leaveCommunity } from "@/services";
 import type { PostDTO } from "@/types/post";
 import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
@@ -19,6 +19,11 @@ export function BoardScreen() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [communityName, setCommunityName] = useState<string>("");
+  /** 서버 기준 승인된 모임원 여부 */
+  const [isJoined, setIsJoined] = useState<boolean | null>(null);
+  /** 가입 요청 직후(승인 전) — joined는 false라서 별도 표시 */
+  const [joinRequestPending, setJoinRequestPending] = useState(false);
+  const [membershipActionLoading, setMembershipActionLoading] = useState(false);
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
   const [searchValue, setSearchValue] = useState("");
   /** 검색 버튼으로 확정된 검색어(API에만 사용, 입력과 분리) */
@@ -34,9 +39,17 @@ export function BoardScreen() {
     setCurrentPage(1);
     setSearchValue("");
     appliedSearchRef.current = "";
+    setIsJoined(null);
+    setJoinRequestPending(false);
     getCommunity(cid, { userId: getCurrentUserId() })
-      .then((res) => setCommunityName(res.data.communityName))
-      .catch(() => { });
+      .then((res) => {
+        setCommunityName(res.data.communityName);
+        setIsJoined(res.data.joined === true);
+        if (res.data.joined === true) setJoinRequestPending(false);
+      })
+      .catch(() => {
+        setIsJoined(false);
+      });
     getCategoriesByCommunity(cid)
       .then((res) => {
         setCategories(res.data ?? []);
@@ -99,6 +112,65 @@ export function BoardScreen() {
     void loadPosts(1);
   };
 
+  const refreshMembership = async (cid: number) => {
+    try {
+      const res = await getCommunity(cid, { userId: getCurrentUserId() });
+      setCommunityName(res.data.communityName);
+      setIsJoined(res.data.joined === true);
+      if (res.data.joined === true) setJoinRequestPending(false);
+    } catch {
+      setIsJoined(false);
+    }
+  };
+
+  const handleJoinCommunity = async () => {
+    if (!boardId || membershipActionLoading) return;
+    const cid = Number(boardId);
+    setMembershipActionLoading(true);
+    try {
+      await joinCommunity({ communityId: cid, userId: getCurrentUserId() });
+      setJoinRequestPending(true);
+      Alert.alert(
+        "알림",
+        "가입 신청이 접수되었습니다. 관리자 승인 후 모임원으로 표시됩니다.",
+      );
+      await refreshMembership(cid);
+    } catch {
+      Alert.alert(
+        "오류",
+        "가입 처리에 실패했습니다. 이미 신청했거나 모임원일 수 있습니다.",
+      );
+    } finally {
+      setMembershipActionLoading(false);
+    }
+  };
+
+  const handleLeaveCommunity = () => {
+    if (!boardId || membershipActionLoading) return;
+    const cid = Number(boardId);
+    const uid = getCurrentUserId();
+    Alert.alert("모임 탈퇴", "이 모임에서 나가시겠습니까?", [
+      { text: "취소", style: "cancel" },
+      {
+        text: "탈퇴",
+        style: "destructive",
+        onPress: async () => {
+          setMembershipActionLoading(true);
+          try {
+            await leaveCommunity(cid, uid);
+            setJoinRequestPending(false);
+            Alert.alert("완료", "모임에서 탈퇴했습니다.");
+            await refreshMembership(cid);
+          } catch {
+            Alert.alert("오류", "탈퇴 처리에 실패했습니다.");
+          } finally {
+            setMembershipActionLoading(false);
+          }
+        },
+      },
+    ]);
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -114,7 +186,36 @@ export function BoardScreen() {
             source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
             style={styles.headerAvatar}
           />
-          <Text style={styles.headerTitle}>게시판</Text>
+          <View style={styles.headerTitleWrap}>
+            <Text style={styles.headerTitle}>게시판</Text>
+          </View>
+          {isJoined !== null ? (
+            <View style={styles.membershipRow}>
+              {membershipActionLoading ? (
+                <ActivityIndicator color={colors.primary} />
+              ) : isJoined ? (
+                <TouchableOpacity
+                  style={styles.leaveCommunityButton}
+                  onPress={handleLeaveCommunity}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.leaveCommunityButtonText}>모임 탈퇴</Text>
+                </TouchableOpacity>
+              ) : joinRequestPending ? (
+                <View style={styles.joinPendingPill}>
+                  <Text style={styles.joinPendingText}>가입 승인 대기 중</Text>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.joinCommunityButton}
+                  onPress={handleJoinCommunity}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.joinCommunityButtonText}>모임 가입</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : null}
         </View>
       </View>
 
@@ -139,6 +240,7 @@ export function BoardScreen() {
             <Plus size={20} color={colors.textPrimary} />
           </TouchableOpacity> */}
         </View>
+
 
         {/* Tags — 가로 스크롤 */}
         <ScrollView
