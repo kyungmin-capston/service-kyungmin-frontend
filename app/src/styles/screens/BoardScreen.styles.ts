@@ -38,6 +38,9 @@ export const styles = StyleSheet.create({
   scrollContainer: {
     flex: 1,
   },
+  scrollContent: {
+    paddingBottom: 120,
+  },
   titleSection: {
     flexDirection: "row",
     alignItems: "center",
@@ -142,16 +145,33 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     gap: spacing.sm,
   },
-  searchButton: {
+  searchInputWrap: {
     flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.gray100,
     borderRadius: borderRadius.md,
-    paddingVertical: 10,
     paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    gap: spacing.sm,
   },
-  searchButtonText: {
+  searchInput: {
+    flex: 1,
     fontSize: 14,
+    color: colors.textPrimary,
+    paddingVertical: 6,
+    minHeight: 36,
+  },
+  searchSubmit: {
+    padding: spacing.xs,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  searchClearSymbol: {
+    fontSize: 20,
+    lineHeight: 22,
     color: colors.textTertiary,
+    paddingHorizontal: spacing.xs,
   },
   filterButton: {
     flexDirection: "row",
@@ -205,5 +225,19 @@ export const styles = StyleSheet.create({
   col3: {
     width: 50,
     textAlign: "center",
+  },
+  floatingButton: {
+    position: "absolute",
+    bottom: spacing.xl,
+    right: spacing.xl,
+    zIndex: 20,
+    elevation: 8,
+    backgroundColor: colors.accentYellow,
+    borderRadius: 30,
+    width: 60,
+    height: 60,
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
   },
 });

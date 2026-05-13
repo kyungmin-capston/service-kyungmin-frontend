@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
+import { useState, useEffect, useRef } from "react";
+import { View, Text, ScrollView, TouchableOpacity, Image, TextInput } from "react-native";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, Plus, Filter } from "lucide-react";
+import { ArrowLeft, Plus, Filter, Search } from "lucide-react";
 import { styles } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
 import { getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
@@ -18,10 +18,11 @@ export function BoardScreen() {
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [communityName, setCommunityName] = useState(
-    "대형견 모임 (강남역 산책 모임)",
-  );
+  const [communityName, setCommunityName] = useState<string>("");
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
+  const [searchValue, setSearchValue] = useState("");
+  /** 검색 버튼으로 확정된 검색어(API에만 사용, 입력과 분리) */
+  const appliedSearchRef = useRef("");
   /** null = 전체 카테고리 */
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
 
@@ -31,6 +32,8 @@ export function BoardScreen() {
     setCategories([]);
     setSelectedCategoryId(null);
     setCurrentPage(1);
+    setSearchValue("");
+    appliedSearchRef.current = "";
     getCommunity(cid, { userId: getCurrentUserId() })
       .then((res) => setCommunityName(res.data.communityName))
       .catch(() => { });
@@ -45,15 +48,18 @@ export function BoardScreen() {
     void loadPosts();
   }, [sortBy, currentPage, boardId, selectedCategoryId]);
 
-  const loadPosts = async () => {
+  const loadPosts = async (pageOverride?: number) => {
     try {
       setLoading(true);
       const pageSize = 10;
+      const page = pageOverride ?? currentPage;
+      const trimmed = appliedSearchRef.current.trim();
       const res = await getPosts({
         communityId: boardId ? Number(boardId) : undefined,
         categoryId: selectedCategoryId ?? undefined,
         limit: pageSize,
-        offset: (currentPage - 1) * pageSize,
+        offset: (page - 1) * pageSize,
+        ...(trimmed ? { searchValue: trimmed } : {}),
       });
       const { items, totalCount } = res.data;
       setPosts(items);
@@ -78,6 +84,21 @@ export function BoardScreen() {
     setCurrentPage(1);
   };
 
+  const handleSubmitSearch = () => {
+    const trimmed = searchValue.trim();
+    appliedSearchRef.current = trimmed;
+    setSearchValue(trimmed);
+    setCurrentPage(1);
+    void loadPosts(1);
+  };
+
+  const handleClearSearch = () => {
+    setSearchValue("");
+    appliedSearchRef.current = "";
+    setCurrentPage(1);
+    void loadPosts(1);
+  };
+
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -97,7 +118,10 @@ export function BoardScreen() {
         </View>
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
+      <ScrollView
+        style={styles.scrollContainer}
+        contentContainerStyle={styles.scrollContent}
+      >
         {/* Board Title Section */}
         <View style={styles.titleSection}>
           <View style={styles.iconContainer}>
@@ -107,13 +131,13 @@ export function BoardScreen() {
             {communityName}{" "}
             <Text style={styles.fireEmoji}>🔥</Text>
           </Text>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.writeButton}
             onPress={() => navigate(`/board/${boardId}/create`)}
           >
             <Text style={styles.writeButtonText}>게시글 작성</Text>
             <Plus size={20} color={colors.textPrimary} />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
 
         {/* Tags — 가로 스크롤 */}
@@ -152,9 +176,36 @@ export function BoardScreen() {
 
         {/* Post Search */}
         <View style={styles.searchRow}>
-          <TouchableOpacity style={styles.searchButton}>
-            <Text style={styles.searchButtonText}>게시글 검색</Text>
-          </TouchableOpacity>
+          <View style={styles.searchInputWrap}>
+            <TextInput
+              style={styles.searchInput}
+              value={searchValue}
+              onChangeText={setSearchValue}
+              placeholder="제목·내용 검색"
+              placeholderTextColor={colors.textTertiary}
+              returnKeyType="search"
+              onSubmitEditing={handleSubmitSearch}
+              accessibilityLabel="게시글 검색어"
+            />
+            {searchValue.length > 0 ? (
+              <TouchableOpacity
+                onPress={handleClearSearch}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityRole="button"
+                accessibilityLabel="검색어 지우기"
+              >
+                <Text style={styles.searchClearSymbol}>×</Text>
+              </TouchableOpacity>
+            ) : null}
+            <TouchableOpacity
+              style={styles.searchSubmit}
+              onPress={handleSubmitSearch}
+              accessibilityRole="button"
+              accessibilityLabel="검색"
+            >
+              <Search size={20} color={colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
           <TouchableOpacity
             style={styles.filterButton}
             onPress={handleToggleSortBy}
@@ -207,6 +258,14 @@ export function BoardScreen() {
           onPageChange={setCurrentPage}
         />
       </ScrollView>
+
+      {/* Floating Action Button */}
+      <TouchableOpacity
+        style={styles.floatingButton}
+        onPress={() => navigate(`/board/${boardId}/create`)}
+      >
+        <Plus size={24} color={colors.textPrimary} />
+      </TouchableOpacity>
     </View>
   );
 }
