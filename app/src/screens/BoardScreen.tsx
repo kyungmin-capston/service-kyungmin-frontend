@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, Alert, ActivityIndicator } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, ActivityIndicator, Modal } from "react-native";
+import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Plus, Filter, Search } from "lucide-react";
 import { styles } from "@/styles/screens/BoardScreen.styles";
@@ -30,6 +31,7 @@ export function BoardScreen() {
   const appliedSearchRef = useRef("");
   /** null = 전체 카테고리 */
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [leaveModalVisible, setLeaveModalVisible] = useState(false);
 
   useEffect(() => {
     if (!boardId) return;
@@ -41,6 +43,7 @@ export function BoardScreen() {
     appliedSearchRef.current = "";
     setIsJoined(null);
     setJoinRequestPending(false);
+    setLeaveModalVisible(false);
     getCommunity(cid, { userId: getCurrentUserId() })
       .then((res) => {
         setCommunityName(res.data.communityName);
@@ -130,14 +133,12 @@ export function BoardScreen() {
     try {
       await joinCommunity({ communityId: cid, userId: getCurrentUserId() });
       setJoinRequestPending(true);
-      Alert.alert(
-        "알림",
+      toast.success(
         "가입 신청이 접수되었습니다. 관리자 승인 후 모임원으로 표시됩니다.",
       );
       await refreshMembership(cid);
     } catch {
-      Alert.alert(
-        "오류",
+      toast.error(
         "가입 처리에 실패했습니다. 이미 신청했거나 모임원일 수 있습니다.",
       );
     } finally {
@@ -147,28 +148,25 @@ export function BoardScreen() {
 
   const handleLeaveCommunity = () => {
     if (!boardId || membershipActionLoading) return;
+    setLeaveModalVisible(true);
+  };
+
+  const confirmLeaveCommunity = async () => {
+    if (!boardId) return;
     const cid = Number(boardId);
     const uid = getCurrentUserId();
-    Alert.alert("모임 탈퇴", "이 모임에서 나가시겠습니까?", [
-      { text: "취소", style: "cancel" },
-      {
-        text: "탈퇴",
-        style: "destructive",
-        onPress: async () => {
-          setMembershipActionLoading(true);
-          try {
-            await leaveCommunity(cid, uid);
-            setJoinRequestPending(false);
-            Alert.alert("완료", "모임에서 탈퇴했습니다.");
-            await refreshMembership(cid);
-          } catch {
-            Alert.alert("오류", "탈퇴 처리에 실패했습니다.");
-          } finally {
-            setMembershipActionLoading(false);
-          }
-        },
-      },
-    ]);
+    setLeaveModalVisible(false);
+    setMembershipActionLoading(true);
+    try {
+      await leaveCommunity(cid, uid);
+      setJoinRequestPending(false);
+      toast.success("모임에서 탈퇴했습니다.");
+      await refreshMembership(cid);
+    } catch {
+      toast.error("탈퇴 처리에 실패했습니다.");
+    } finally {
+      setMembershipActionLoading(false);
+    }
   };
 
   return (
@@ -283,7 +281,7 @@ export function BoardScreen() {
               style={styles.searchInput}
               value={searchValue}
               onChangeText={setSearchValue}
-              placeholder="제목·내용 검색"
+              placeholder="제목 검색"
               placeholderTextColor={colors.textTertiary}
               returnKeyType="search"
               onSubmitEditing={handleSubmitSearch}
@@ -368,6 +366,38 @@ export function BoardScreen() {
       >
         <Plus size={24} color={colors.textPrimary} />
       </TouchableOpacity>
+
+      <Modal
+        visible={leaveModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setLeaveModalVisible(false)}
+      >
+        <View style={styles.leaveModalRoot}>
+          <View style={styles.leaveModalCard}>
+            <Text style={styles.leaveModalTitle}>모임 탈퇴</Text>
+            <Text style={styles.leaveModalMessage}>
+              이 모임에서 나가시겠습니까?
+            </Text>
+            <View style={styles.leaveModalActions}>
+              <TouchableOpacity
+                style={styles.leaveModalCancel}
+                onPress={() => setLeaveModalVisible(false)}
+                disabled={membershipActionLoading}
+              >
+                <Text style={styles.leaveModalCancelText}>취소</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.leaveModalConfirm}
+                onPress={() => void confirmLeaveCommunity()}
+                disabled={membershipActionLoading}
+              >
+                <Text style={styles.leaveModalConfirmText}>탈퇴</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
