@@ -67,21 +67,33 @@ export const styles = StyleSheet.create({
   fireEmoji: {
     fontSize: 16,
   },
+  tagsScroll: {
+    flexGrow: 0,
+    marginBottom: spacing.lg,
+  },
   tagsContainer: {
     flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
     gap: spacing.sm,
   },
   tag: {
+    flexShrink: 0,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
     backgroundColor: colors.gray100,
     borderRadius: borderRadius.lg,
   },
+  tagActive: {
+    backgroundColor: colors.primary,
+  },
   tagText: {
     fontSize: 12,
     color: colors.textSecondary,
+  },
+  tagTextActive: {
+    color: colors.white,
+    fontWeight: "600",
   },
   actionsRow: {
     flexDirection: "row",
@@ -193,29 +205,5 @@ export const styles = StyleSheet.create({
   col3: {
     width: 50,
     textAlign: "center",
-  },
-  pagination: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: spacing.xl,
-    gap: spacing.sm,
-  },
-  pageButton: {
-    width: 32,
-    height: 32,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: borderRadius.sm,
-    backgroundColor: colors.textPrimary,
-  },
-  pageButtonText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: colors.white,
-  },
-  pageText: {
-    fontSize: 14,
-    color: colors.textSecondary,
   },
 });
