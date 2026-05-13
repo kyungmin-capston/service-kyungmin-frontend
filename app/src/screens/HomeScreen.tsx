@@ -8,6 +8,13 @@ import { styles } from "@/styles/screens/HomeScreen.styles";
 import { colors } from "@/styles";
 import { getCurrentUserId } from "@/utils/authStorage";
 
+type HomePetCard = {
+  name: string;
+  age: string;
+  breed: string;
+  image: string;
+};
+
 const PLACEHOLDER_COMMUNITY_IMG =
   "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral";
 
@@ -15,12 +22,8 @@ export function HomeScreen() {
   const navigate = useNavigate();
   const [currentPetIndex, setCurrentPetIndex] = useState(0);
   const [selectedTab, setSelectedTab] = useState("hot");
-
-  const pets = [
-    { name: "멍멍이", age: "8살", breed: "리트리버", image: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" },
-    { name: "뭉치", age: "5살", breed: "푸들", image: "https://images.unsplash.com/photo-1616420486543-9d94ce1af95b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjdXRlJTIwZG9nJTIwcGFya3xlbnwxfHx8fDE3NzYzODk0MTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" },
-    { name: "초코", age: "3살", breed: "비글", image: "https://images.unsplash.com/photo-1775831553949-2275837142f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGRvZyUyMG91dGRvb3J8ZW58MXx8fHwxNzc2Mzg5NDE0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" },
-  ];
+  /** 펫 목록 API 연동 시 여기서 채웁니다. 비어 있으면 등록 안내를 표시합니다. */
+  const [pets] = useState<HomePetCard[]>([]);
 
   const initialBoards = [
     {
@@ -179,14 +182,26 @@ export function HomeScreen() {
     },
   ];
 
-  const currentPet = pets[currentPetIndex];
+  const hasPets = pets.length > 0;
+  const currentPet = hasPets ? pets[currentPetIndex] : null;
+
+  useEffect(() => {
+    if (pets.length === 0) return;
+    setCurrentPetIndex((i) => (i >= pets.length ? 0 : i));
+  }, [pets.length]);
 
   const handlePrevPet = () => {
+    if (pets.length === 0) return;
     setCurrentPetIndex((prev) => (prev === 0 ? pets.length - 1 : prev - 1));
   };
 
   const handleNextPet = () => {
+    if (pets.length === 0) return;
     setCurrentPetIndex((prev) => (prev === pets.length - 1 ? 0 : prev + 1));
+  };
+
+  const handleNavigateToSettingsForPet = () => {
+    navigate("/settings");
   };
 
   const handleNavigateToWalk = () => {
@@ -231,39 +246,61 @@ export function HomeScreen() {
 
         {/* Dog Profile Card with Navigation */}
         <View style={styles.dogCardWrapper}>
-          <TouchableOpacity
-            style={styles.navArrowLeft}
-            onPress={handlePrevPet}
-          >
-            <ChevronLeft size={20} color={colors.textPrimary} />
-          </TouchableOpacity>
-
-          <View style={styles.dogCard}>
-            <ImageWithFallback
-              src={currentPet.image}
-              alt={`${currentPet.name} 사진`}
-              style={styles.dogImage}
-            />
-            <View style={styles.dogInfo}>
-              <Text style={styles.dogName}>{`이름 · ${currentPet.name}`}</Text>
-              <Text style={styles.dogDetails}>{`나이 · ${currentPet.age}`}</Text>
-              <Text style={styles.dogDetails}>{`견종 · ${currentPet.breed}`}</Text>
-            </View>
+          {!hasPets ? (
             <TouchableOpacity
-              style={styles.walkButton}
-              onPress={handleNavigateToWalk}
+              style={styles.emptyPetCard}
+              onPress={handleNavigateToSettingsForPet}
+              accessibilityRole="button"
+              accessibilityLabel="펫 등록을 위해 설정으로 이동"
             >
-              <Text style={styles.walkButtonText}>산책</Text>
-              <Text style={styles.walkButtonText}>하기</Text>
+              <Text style={styles.emptyPetText}>펫이 없습니다</Text>
+              <Text style={styles.emptyPetSubText}>펫을 등록해주세요</Text>
             </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity
-            style={styles.navArrowRight}
-            onPress={handleNextPet}
-          >
-            <ChevronRight size={20} color={colors.textPrimary} />
-          </TouchableOpacity>
+          ) : (
+            <>
+              {pets.length > 1 ? (
+                <TouchableOpacity
+                  style={styles.navArrowLeft}
+                  onPress={handlePrevPet}
+                >
+                  <ChevronLeft size={20} color={colors.textPrimary} />
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.dogCardNavSpacer} />
+              )}
+              {currentPet ? (
+                <View style={styles.dogCard}>
+                  <ImageWithFallback
+                    src={currentPet.image}
+                    alt={`${currentPet.name} 사진`}
+                    style={styles.dogImage}
+                  />
+                  <View style={styles.dogInfo}>
+                    <Text style={styles.dogName}>{`이름 · ${currentPet.name}`}</Text>
+                    <Text style={styles.dogDetails}>{`나이 · ${currentPet.age}`}</Text>
+                    <Text style={styles.dogDetails}>{`견종 · ${currentPet.breed}`}</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.walkButton}
+                    onPress={handleNavigateToWalk}
+                  >
+                    <Text style={styles.walkButtonText}>산책</Text>
+                    <Text style={styles.walkButtonText}>하기</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : null}
+              {pets.length > 1 ? (
+                <TouchableOpacity
+                  style={styles.navArrowRight}
+                  onPress={handleNextPet}
+                >
+                  <ChevronRight size={20} color={colors.textPrimary} />
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.dogCardNavSpacer} />
+              )}
+            </>
+          )}
         </View>
 
         {/* Tabs */}
