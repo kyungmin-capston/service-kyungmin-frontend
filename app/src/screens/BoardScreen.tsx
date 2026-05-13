@@ -6,7 +6,9 @@ import { styles } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
 import { getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
 import type { PostDTO } from "@/types/post";
+import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { Pagination } from "@/components/common";
 
 export function BoardScreen() {
   const navigate = useNavigate();
@@ -19,28 +21,29 @@ export function BoardScreen() {
   const [communityName, setCommunityName] = useState(
     "대형견 모임 (강남역 산책 모임)",
   );
-  const [categoryTags, setCategoryTags] = useState(["스포", "의상", "적극적 ~"]);
-  const [primaryCategoryId, setPrimaryCategoryId] = useState<number | null>(null);
+  const [categories, setCategories] = useState<CategoryDTO[]>([]);
+  /** null = 전체 카테고리 */
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!boardId) return;
     const cid = Number(boardId);
+    setCategories([]);
+    setSelectedCategoryId(null);
+    setCurrentPage(1);
     getCommunity(cid, { userId: getCurrentUserId() })
       .then((res) => setCommunityName(res.data.communityName))
-      .catch(() => {});
+      .catch(() => { });
     getCategoriesByCommunity(cid)
       .then((res) => {
-        const rows = res.data ?? [];
-        const labels = rows.map((c) => c.name).slice(0, 3);
-        if (labels.length > 0) setCategoryTags(labels);
-        if (rows[0]?.id != null) setPrimaryCategoryId(rows[0].id);
+        setCategories(res.data ?? []);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [boardId]);
 
   useEffect(() => {
-    loadPosts();
-  }, [sortBy, currentPage, boardId]);
+    void loadPosts();
+  }, [sortBy, currentPage, boardId, selectedCategoryId]);
 
   const loadPosts = async () => {
     try {
@@ -48,6 +51,7 @@ export function BoardScreen() {
       const pageSize = 10;
       const res = await getPosts({
         communityId: boardId ? Number(boardId) : undefined,
+        categoryId: selectedCategoryId ?? undefined,
         limit: pageSize,
         offset: (currentPage - 1) * pageSize,
       });
@@ -65,16 +69,13 @@ export function BoardScreen() {
     navigate(-1);
   };
 
-  const handleNavigateToCreatePost = () => {
-    navigate(`/board/${boardId}/create`);
-  };
-
-  const handleNavigateToPost = (postId: number) => {
-    navigate(`/post/${postId}`);
-  };
-
   const handleToggleSortBy = () => {
     setSortBy(sortBy === "latest" ? "popular" : "latest");
+  };
+
+  const handleSelectCategory = (categoryId: number | null) => {
+    setSelectedCategoryId(categoryId);
+    setCurrentPage(1);
   };
 
   return (
@@ -106,27 +107,7 @@ export function BoardScreen() {
             {communityName}{" "}
             <Text style={styles.fireEmoji}>🔥</Text>
           </Text>
-        </View>
-
-        {/* Tags */}
-        <View style={styles.tagsContainer}>
-          {categoryTags.map((tag, i) => (
-            <View key={`${tag}-${i}`} style={styles.tag}>
-              <Text style={styles.tagText}>{tag}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* Category and Write Button */}
-        <View style={styles.actionsRow}>
-          <View style={styles.categoryContainer}>
-            <Text style={styles.categoryLabel}>카테고리</Text>
-            <Text style={styles.categoryValue}>
-              #{primaryCategoryId ?? "C"}
-            </Text>
-            <Text style={styles.arrow}>▸</Text>
-          </View>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.writeButton}
             onPress={() => navigate(`/board/${boardId}/create`)}
           >
@@ -134,6 +115,40 @@ export function BoardScreen() {
             <Plus size={20} color={colors.textPrimary} />
           </TouchableOpacity>
         </View>
+
+        {/* Tags — 가로 스크롤 */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.tagsScroll}
+          contentContainerStyle={styles.tagsContainer}
+          nestedScrollEnabled
+        >
+          <TouchableOpacity
+            style={[styles.tag, selectedCategoryId === null && styles.tagActive]}
+            onPress={() => handleSelectCategory(null)}
+            activeOpacity={0.7}
+          >
+            <Text
+              style={[styles.tagText, selectedCategoryId === null && styles.tagTextActive]}
+            >
+              전체
+            </Text>
+          </TouchableOpacity>
+          {categories.map((cat) => {
+            const selected = selectedCategoryId === cat.id;
+            return (
+              <TouchableOpacity
+                key={cat.id}
+                style={[styles.tag, selected && styles.tagActive]}
+                onPress={() => handleSelectCategory(cat.id)}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.tagText, selected && styles.tagTextActive]}>{cat.name}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
 
         {/* Post Search */}
         <View style={styles.searchRow}>
@@ -186,25 +201,11 @@ export function BoardScreen() {
           )}
         </View>
 
-        {/* Pagination */}
-        <View style={styles.pagination}>
-          <TouchableOpacity style={styles.pageButton}>
-            <Text style={styles.pageButtonText}>1</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.pageButton}>
-            <Text style={styles.pageText}>2</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.pageButton}>
-            <Text style={styles.pageText}>3</Text>
-          </TouchableOpacity>
-          <Text style={styles.pageText}>...</Text>
-          <TouchableOpacity style={styles.pageButton}>
-            <Text style={styles.pageText}>67</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.pageButton}>
-            <Text style={styles.pageText}>68</Text>
-          </TouchableOpacity>
-        </View>
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
       </ScrollView>
     </View>
   );
