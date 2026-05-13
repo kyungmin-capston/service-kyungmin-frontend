@@ -62,7 +62,7 @@ export function BoardScreen() {
   };
 
   const handleNavigateBack = () => {
-    navigate("/home");
+    navigate(-1);
   };
 
   const handleNavigateToCreatePost = () => {

@@ -153,7 +153,7 @@ export function PostDetailScreen() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigate("/")}
+          onPress={() => navigate(-1)}
         >
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
