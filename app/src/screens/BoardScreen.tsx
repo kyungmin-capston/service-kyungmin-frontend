@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, ActivityInd
 import { toast } from "sonner";
 import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Plus, Filter, Search } from "lucide-react";
-import { styles } from "@/styles/screens/BoardScreen.styles";
+import { styles, SEARCH_CLEAR_HIT_SLOP } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
 import { getCategoriesByCommunity, getCommunity, getPosts, joinCommunity, leaveCommunity } from "@/services";
 import type { PostDTO } from "@/types/post";
@@ -33,9 +33,15 @@ export function BoardScreen() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [leaveModalVisible, setLeaveModalVisible] = useState(false);
 
+  /** 승인된 모임원만 게시글 상세·작성 (목록·검색·필터는 모두 공개) */
+  const isApprovedMember = isJoined === true;
+  const membershipResolved = isJoined !== null;
+
   useEffect(() => {
     if (!boardId) return;
     const cid = Number(boardId);
+    setPosts([]);
+    setTotalPages(1);
     setCategories([]);
     setSelectedCategoryId(null);
     setCurrentPage(1);
@@ -61,10 +67,12 @@ export function BoardScreen() {
   }, [boardId]);
 
   useEffect(() => {
+    if (!boardId) return;
     void loadPosts();
   }, [sortBy, currentPage, boardId, selectedCategoryId]);
 
   const loadPosts = async (pageOverride?: number) => {
+    if (!boardId) return;
     try {
       setLoading(true);
       const pageSize = 10;
@@ -87,6 +95,13 @@ export function BoardScreen() {
     }
   };
 
+  const blockDetailIfNotMember = () => {
+    if (!isApprovedMember) {
+      toast.error("모임에 가입한 회원만 게시글을 열어볼 수 있습니다.");
+      return true;
+    }
+    return false;
+  };
   const handleNavigateBack = () => {
     navigate("/home");
   };
@@ -113,6 +128,11 @@ export function BoardScreen() {
     appliedSearchRef.current = "";
     setCurrentPage(1);
     void loadPosts(1);
+  };
+
+  const handleOpenPost = (postId: number) => {
+    if (blockDetailIfNotMember()) return;
+    navigate(`/post/${postId}`);
   };
 
   const refreshMembership = async (cid: number) => {
@@ -219,7 +239,9 @@ export function BoardScreen() {
 
       <ScrollView
         style={styles.scrollContainer}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={
+          isApprovedMember ? styles.scrollContent : styles.scrollContentCompact
+        }
       >
         {/* Board Title Section */}
         <View style={styles.titleSection}>
@@ -230,17 +252,18 @@ export function BoardScreen() {
             {communityName}{" "}
             <Text style={styles.fireEmoji}>🔥</Text>
           </Text>
-          {/* <TouchableOpacity
-            style={styles.writeButton}
-            onPress={() => navigate(`/board/${boardId}/create`)}
-          >
-            <Text style={styles.writeButtonText}>게시글 작성</Text>
-            <Plus size={20} color={colors.textPrimary} />
-          </TouchableOpacity> */}
         </View>
 
+        {membershipResolved && !isApprovedMember ? (
+          <View style={styles.membersOnlyBanner}>
+            <Text style={styles.membersOnlyBannerText}>
+              {joinRequestPending
+                ? "가입 승인이 완료되면 게시글 상세 열람·작성을 이용할 수 있습니다."
+                : "게시글 상세 열람·작성은 모임원만 가능합니다."}
+            </Text>
+          </View>
+        ) : null}
 
-        {/* Tags — 가로 스크롤 */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -290,7 +313,7 @@ export function BoardScreen() {
             {searchValue.length > 0 ? (
               <TouchableOpacity
                 onPress={handleClearSearch}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                hitSlop={SEARCH_CLEAR_HIT_SLOP}
                 accessibilityRole="button"
                 accessibilityLabel="검색어 지우기"
               >
@@ -334,7 +357,7 @@ export function BoardScreen() {
               <TouchableOpacity
                 key={post.id}
                 style={styles.tableRow}
-                onPress={() => navigate(`/post/${post.id}`)}
+                onPress={() => handleOpenPost(post.id)}
               >
                 <Text style={[styles.tableCell, styles.col1]} numberOfLines={1}>
                   {post.title || post.content}
@@ -359,13 +382,14 @@ export function BoardScreen() {
         />
       </ScrollView>
 
-      {/* Floating Action Button */}
-      <TouchableOpacity
-        style={styles.floatingButton}
-        onPress={() => navigate(`/board/${boardId}/create`)}
-      >
-        <Plus size={24} color={colors.textPrimary} />
-      </TouchableOpacity>
+      {isApprovedMember ? (
+        <TouchableOpacity
+          style={styles.floatingButton}
+          onPress={() => navigate(`/board/${boardId}/create`)}
+        >
+          <Plus size={24} color={colors.textPrimary} />
+        </TouchableOpacity>
+      ) : null}
 
       <Modal
         visible={leaveModalVisible}

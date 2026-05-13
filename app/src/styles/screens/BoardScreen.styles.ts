@@ -1,6 +1,15 @@
 import { StyleSheet } from "react-native";
+import type { Insets } from "react-native";
 import { colors } from "@/styles";
 import { spacing, borderRadius } from "@/styles";
+
+/** 검색 지우기 버튼 터치 영역 확대 (RN `hitSlop`, StyleSheet 밖 공통값) */
+export const SEARCH_CLEAR_HIT_SLOP: Insets = {
+  top: 8,
+  bottom: 8,
+  left: 8,
+  right: 8,
+};
 
 export const styles = StyleSheet.create({
   container: {
@@ -48,6 +57,24 @@ export const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 120,
+  },
+  scrollContentCompact: {
+    paddingBottom: spacing.xl,
+  },
+  membersOnlyBanner: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+    padding: spacing.md,
+    backgroundColor: colors.gray100,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+  },
+  membersOnlyBannerText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    lineHeight: 20,
+    textAlign: "center",
   },
   titleSection: {
     flexDirection: "row",
