@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   KeyboardAvoidingView,
   Platform,
+  View,
 } from "react-native";
 import { useNavigate } from "react-router";
 import axios from "axios";
@@ -29,18 +30,38 @@ function getErrorMessage(err: unknown): string {
   return "로그인에 실패했습니다.";
 }
 
+function Field({
+  label,
+  ...props
+}: { label: string } & React.ComponentProps<typeof TextInput>) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <>
+      <View style={styles.labelRow}>
+        <Text style={styles.label}>{label}</Text>
+      </View>
+      <TextInput
+        style={[styles.input, focused && styles.inputFocused]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        {...props}
+      />
+    </>
+  );
+}
+
 export function LoginScreen() {
   const navigate = useNavigate();
   const [userName, setUserName] = useState("");
   const [userPassword, setUserPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async () => {
-    setError(null);
+    setErrorMsg(null);
     const name = userName.trim();
     if (!name || !userPassword) {
-      setError("아이디와 비밀번호를 입력해주세요.");
+      setErrorMsg("아이디와 비밀번호를 입력해주세요.");
       return;
     }
     try {
@@ -49,7 +70,7 @@ export function LoginScreen() {
       setStoredUser(res.data);
       navigate("/home", { replace: true });
     } catch (e) {
-      setError(getErrorMessage(e));
+      setErrorMsg(getErrorMessage(e));
     } finally {
       setSubmitting(false);
     }
@@ -60,32 +81,37 @@ export function LoginScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Text style={styles.title}>반려동물 커뮤니티</Text>
+      {/* 헤더 */}
+      <View style={styles.header}>
+        <Text style={styles.headerEmoji}>🐾</Text>
+        <Text style={styles.title}>반려동물 커뮤니티</Text>
+        <Text style={styles.subtitle}>우리 아이들의 이야기를 나눠요</Text>
+      </View>
 
-      <Text style={styles.label}>아이디</Text>
-      <TextInput
-        style={styles.input}
-        value={userName}
-        onChangeText={setUserName}
-        placeholder="아이디"
-        placeholderTextColor={colors.placeholder}
-        autoCapitalize="none"
-        autoCorrect={false}
-        editable={!submitting}
-      />
+      {/* 입력 카드 */}
+      <View style={styles.card}>
+        <Field
+          label="아이디"
+          value={userName}
+          onChangeText={setUserName}
+          placeholder="아이디"
+          placeholderTextColor={colors.placeholder}
+          autoCapitalize="none"
+          autoCorrect={false}
+          editable={!submitting}
+        />
+        <Field
+          label="비밀번호"
+          value={userPassword}
+          onChangeText={setUserPassword}
+          placeholder="비밀번호"
+          placeholderTextColor={colors.placeholder}
+          secureTextEntry
+          editable={!submitting}
+        />
+      </View>
 
-      <Text style={styles.label}>비밀번호</Text>
-      <TextInput
-        style={styles.input}
-        value={userPassword}
-        onChangeText={setUserPassword}
-        placeholder="비밀번호"
-        placeholderTextColor={colors.placeholder}
-        secureTextEntry
-        editable={!submitting}
-      />
-
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {errorMsg ? <Text style={styles.error}>{errorMsg}</Text> : null}
 
       <TouchableOpacity
         style={styles.submit}
@@ -97,29 +123,33 @@ export function LoginScreen() {
         </Text>
       </TouchableOpacity>
 
+      {/* 회원가입 */}
       <TouchableOpacity
-        style={styles.secondary}
+        style={styles.signupButton}
         onPress={() => navigate("/signup")}
         disabled={submitting}
       >
-        <Text style={styles.secondaryText}>회원가입</Text>
+        <Text style={styles.signupText}>아직 계정이 없으신가요? 회원가입</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity
-        style={[styles.secondary, { marginTop: 0 }]}
-        onPress={() => navigate("/find-id")}
-        disabled={submitting}
-      >
-        <Text style={styles.secondaryText}>아이디 찾기</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={[styles.secondary, { marginTop: 0 }]}
-        onPress={() => navigate("/reset-password")}
-        disabled={submitting}
-      >
-        <Text style={styles.secondaryText}>비밀번호 재설정</Text>
-      </TouchableOpacity>
+      {/* 아이디 찾기 / 비밀번호 재설정 */}
+      <View style={styles.linkRow}>
+        <TouchableOpacity
+          style={styles.secondary}
+          onPress={() => navigate("/find-id")}
+          disabled={submitting}
+        >
+          <Text style={styles.secondaryText}>아이디 찾기</Text>
+        </TouchableOpacity>
+        <Text style={styles.divider}>|</Text>
+        <TouchableOpacity
+          style={styles.secondary}
+          onPress={() => navigate("/reset-password")}
+          disabled={submitting}
+        >
+          <Text style={styles.secondaryText}>비밀번호 재설정</Text>
+        </TouchableOpacity>
+      </View>
     </KeyboardAvoidingView>
   );
 }

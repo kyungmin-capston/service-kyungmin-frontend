@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
 import { useNavigate } from "react-router";
 import axios from "axios";
@@ -15,10 +17,7 @@ import { colors } from "@/styles";
 
 function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
-    const data = err.response?.data as
-      | { message?: string }
-      | string
-      | undefined;
+    const data = err.response?.data as { message?: string } | string | undefined;
     if (typeof data === "string") return data;
     if (data && typeof data === "object" && "message" in data && data.message) {
       return String(data.message);
@@ -27,6 +26,32 @@ function getErrorMessage(err: unknown): string {
   }
   if (err instanceof Error) return err.message;
   return "회원가입에 실패했습니다.";
+}
+
+function Field({
+  label,
+  required,
+  ...props
+}: { label: string; required?: boolean } & React.ComponentProps<typeof TextInput>) {
+  const [focused, setFocused] = useState(false);
+  return (
+    <>
+      <View style={styles.labelRow}>
+        <Text style={styles.label}>{label}</Text>
+        {required && (
+          <View style={styles.requiredBadge}>
+            <Text style={styles.requiredText}>필수</Text>
+          </View>
+        )}
+      </View>
+      <TextInput
+        style={[styles.input, focused && styles.inputFocused]}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        {...props}
+      />
+    </>
+  );
 }
 
 export function SignupScreen() {
@@ -38,7 +63,7 @@ export function SignupScreen() {
   const [userEmail, setUserEmail] = useState("");
   const [region, setRegion] = useState("");
   const [regionDetail, setRegionDetail] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [regionData, setRegionData] = useState<RegionDTO[]>([]);
   const [availableDetails, setAvailableDetails] = useState<RegionDetailDTO[]>(
@@ -72,7 +97,7 @@ export function SignupScreen() {
   };
   
   const handleSubmit = async () => {
-    setError(null);
+    setErrorMsg(null);
     const name = userName.trim();
     const nickname = userNickname.trim();
     const email = userEmail.trim();
@@ -80,11 +105,11 @@ export function SignupScreen() {
     const rd = regionDetail.trim();
 
     if (!name || !userPassword || !nickname) {
-      setError("아이디/비밀번호/닉네임은 필수입니다.");
+      setErrorMsg("아이디/비밀번호/닉네임은 필수입니다.");
       return;
     }
     if (userPassword !== userPasswordConfirm) {
-      setError("비밀번호가 일치하지 않습니다.");
+      setErrorMsg("비밀번호가 일치하지 않습니다.");
       return;
     }
 
@@ -100,7 +125,7 @@ export function SignupScreen() {
       });
       navigate("/login", { replace: true });
     } catch (e) {
-      setError(getErrorMessage(e));
+      setErrorMsg(getErrorMessage(e));
     } finally {
       setSubmitting(false);
     }
@@ -111,115 +136,58 @@ export function SignupScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Text style={styles.title}>회원가입</Text>
-      <Text style={styles.subtitle}>필수 항목을 입력하고 가입을 완료하세요.</Text>
-
-      <Text style={styles.label}>아이디 *</Text>
-      <TextInput
-        style={styles.input}
-        value={userName}
-        onChangeText={setUserName}
-        placeholder="아이디"
-        placeholderTextColor={colors.placeholder}
-        autoCapitalize="none"
-        autoCorrect={false}
-        editable={!submitting}
-      />
-
-      <Text style={styles.label}>비밀번호 *</Text>
-      <TextInput
-        style={styles.input}
-        value={userPassword}
-        onChangeText={setUserPassword}
-        placeholder="비밀번호"
-        placeholderTextColor={colors.placeholder}
-        secureTextEntry
-        editable={!submitting}
-      />
-
-      <Text style={styles.label}>비밀번호 확인 *</Text>
-      <TextInput
-        style={styles.input}
-        value={userPasswordConfirm}
-        onChangeText={setUserPasswordConfirm}
-        placeholder="비밀번호 확인"
-        placeholderTextColor={colors.placeholder}
-        secureTextEntry
-        editable={!submitting}
-      />
-
-      <Text style={styles.label}>닉네임 *</Text>
-      <TextInput
-        style={styles.input}
-        value={userNickname}
-        onChangeText={setUserNickname}
-        placeholder="닉네임"
-        placeholderTextColor={colors.placeholder}
-        editable={!submitting}
-      />
-
-      <Text style={styles.label}>이메일</Text>
-      <TextInput
-        style={styles.input}
-        value={userEmail}
-        onChangeText={setUserEmail}
-        placeholder="example@email.com"
-        placeholderTextColor={colors.placeholder}
-        autoCapitalize="none"
-        autoCorrect={false}
-        keyboardType="email-address"
-        editable={!submitting}
-      />
-
-      <Text style={styles.label}>지역</Text>
-      <select
-        style={selectWeb}
-        value={region}
-        onChange={(e) => handleRegionChange(e.target.value)}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
       >
-        <option value="">지역 선택</option>
-        {regionData && regionData.length > 0 && regionData.map((r, index) => (
-          <option key={index} value={r.regionName ?? ""}>
-            {r.regionName ?? ""}
-          </option>
-        ))}
-      </select>
+        {/* 헤더 */}
+        <View style={styles.header}>
+          <Text style={styles.headerEmoji}>🐾</Text>
+          <Text style={styles.title}>회원가입</Text>
+          <Text style={styles.subtitle}>필수 항목을 입력하고 가입을 완료하세요.</Text>
+        </View>
 
-      <Text style={styles.label}>상세 지역</Text>
-      <select
-        style={selectWeb}
-        value={regionDetail}
-        onChange={(e) => setRegionDetail(e.target.value)}
-        disabled={!region}
-      >
-        <option value="">상세 지역 선택</option>
-        {availableDetails && availableDetails.length > 0 && availableDetails.map((d, index) => (
-          <option key={index} value={d.regionDetailName ?? ""}>
-            {d.regionDetailName ?? ""}
-          </option>
-        ))}
-      </select>
+        {/* 필수 항목 카드 */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>필수 정보</Text>
+          <Field label="아이디" required value={userName} onChangeText={setUserName}
+            placeholder="아이디" placeholderTextColor={colors.placeholder}
+            autoCapitalize="none" autoCorrect={false} editable={!submitting} />
+          <Field label="비밀번호" required value={userPassword} onChangeText={setUserPassword}
+            placeholder="비밀번호" placeholderTextColor={colors.placeholder}
+            secureTextEntry editable={!submitting} />
+          <Field label="비밀번호 확인" required value={userPasswordConfirm} onChangeText={setUserPasswordConfirm}
+            placeholder="비밀번호 확인" placeholderTextColor={colors.placeholder}
+            secureTextEntry editable={!submitting} />
+          <Field label="닉네임" required value={userNickname} onChangeText={setUserNickname}
+            placeholder="닉네임" placeholderTextColor={colors.placeholder}
+            editable={!submitting} />
+        </View>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+        {/* 선택 항목 카드 */}
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>선택 정보</Text>
+          <Field label="이메일" value={userEmail} onChangeText={setUserEmail}
+            placeholder="example@email.com" placeholderTextColor={colors.placeholder}
+            autoCapitalize="none" keyboardType="email-address" editable={!submitting} />
+          <Field label="지역" value={region} onChangeText={setRegion}
+            placeholder="예) 서울" placeholderTextColor={colors.placeholder}
+            editable={!submitting} />
+          <Field label="상세 지역" value={regionDetail} onChangeText={setRegionDetail}
+            placeholder="예) 강남구" placeholderTextColor={colors.placeholder}
+            editable={!submitting} />
+        </View>
 
-      <TouchableOpacity
-        style={styles.submit}
-        onPress={handleSubmit}
-        disabled={submitting}
-      >
-        <Text style={styles.submitText}>
-          {submitting ? "가입 중…" : "회원가입"}
-        </Text>
-      </TouchableOpacity>
+        {errorMsg ? <Text style={styles.error}>{errorMsg}</Text> : null}
 
-      <TouchableOpacity
-        style={styles.secondary}
-        onPress={() => navigate("/login")}
-        disabled={submitting}
-      >
-        <Text style={styles.secondaryText}>로그인으로 돌아가기</Text>
-      </TouchableOpacity>
+        <TouchableOpacity style={styles.submit} onPress={handleSubmit} disabled={submitting}>
+          <Text style={styles.submitText}>{submitting ? "가입 중…" : "가입 완료하기 🐾"}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.secondary} onPress={() => navigate("/login")} disabled={submitting}>
+          <Text style={styles.secondaryText}>로그인으로 돌아가기</Text>
+        </TouchableOpacity>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
-
