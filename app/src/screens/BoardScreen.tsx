@@ -85,7 +85,7 @@ export function BoardScreen() {
   };
 
   const handleNavigateBack = () => {
-    navigate(-1);
+    navigate("/home");
   };
 
   const handleToggleSortBy = () => {
