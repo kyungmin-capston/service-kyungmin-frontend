@@ -1,228 +1,200 @@
-import { useState, useEffect } from "react";
-import { View, Text, ScrollView, TouchableOpacity, TextInput } from "react-native";
-import { Search, MapPin, Heart, ChevronLeft, ChevronRight, Users, Plus } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import {
+  View, Text, ScrollView, TouchableOpacity,
+  TextInput, Animated, Modal,
+} from "react-native";
+import {
+  Search, MapPin, Heart, ChevronLeft,
+  ChevronRight, Users, Plus, X,
+} from "lucide-react";
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
-import { getPosts, searchCommunities } from "@/services";
 import { styles } from "@/styles/screens/HomeScreen.styles";
 import { colors } from "@/styles";
+import { searchCommunities, toggleCommunityLike, getPosts, getRegions, getRegionDetails } from "@/services";
 import { getCurrentUserId } from "@/utils/authStorage";
+import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 
-type HomePetCard = {
+const PLACEHOLDER_IMG =
+  "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080";
+
+interface Pet {
+  id: number;
   name: string;
   age: string;
   breed: string;
   image: string;
-};
+}
 
-const PLACEHOLDER_COMMUNITY_IMG =
-  "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral";
+interface Community {
+  id: number;
+  title: string;
+  image: string;
+  likes: number;
+  members: number;
+  liked: boolean;
+  isHot: boolean;
+}
+
+interface PopularPost {
+  id: number;
+  title: string;
+  author: string;
+  likes: number;
+  comments: number;
+  image: string;
+}
+
+const PET_FIELDS = [
+  { label: "이름 *", key: "name", placeholder: "예) 멍멍이" },
+  { label: "나이", key: "age", placeholder: "예) 3살" },
+  { label: "견종/묘종", key: "breed", placeholder: "예) 리트리버" },
+] as const;
 
 export function HomeScreen() {
   const navigate = useNavigate();
+  const userId = getCurrentUserId();
+
+  // 펫
+  const [pets, setPets] = useState<Pet[]>([]);
   const [currentPetIndex, setCurrentPetIndex] = useState(0);
+  const [showPetModal, setShowPetModal] = useState(false);
+  const [petForm, setPetForm] = useState({ name: "", age: "", breed: "" });
+
+  // 검색 오버레이
+  const [showSearch, setShowSearch] = useState(false);
+  const [keyword, setKeyword] = useState("");
+  const [regions, setRegions] = useState<RegionDTO[]>([]);
+  const [details, setDetails] = useState<RegionDetailDTO[]>([]);
+  const [selectedRegion, setSelectedRegion] = useState<RegionDTO | null>(null);
+  const [selectedDetail, setSelectedDetail] = useState<RegionDetailDTO | null>(null);
+  const [searchResults, setSearchResults] = useState<Community[]>([]);
+  const [searching, setSearching] = useState(false);
+  const searchAnim = useRef(new Animated.Value(0)).current;
+
+  // 커뮤니티
   const [selectedTab, setSelectedTab] = useState("hot");
-  /** 펫 목록 API 연동 시 여기서 채웁니다. 비어 있으면 등록 안내를 표시합니다. */
-  const [pets] = useState<HomePetCard[]>([]);
+  const [sortType, setSortType] = useState<"LATEST" | "MOST_LIKED">("LATEST");
+  const [communities, setCommunities] = useState<Community[]>([]);
+  const [popularPosts, setPopularPosts] = useState<PopularPost[]>([]);
 
-  const initialBoards = [
-    {
-      id: 1,
-      title: "리산강아 (대형 리트리버\n사용자는 모임)",
-      image: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      likes: 3,
-      members: 241,
-      location: "전주시 위케도",
-      isHot: true,
-    },
-    {
-      id: 2,
-      title: "경식당 (운동파크)\n서워터구 우리",
-      image: "https://images.unsplash.com/photo-1616420486543-9d94ce1af95b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjdXRlJTIwZG9nJTIwcGFya3xlbnwxfHx8fDE3NzYzODk0MTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      likes: 11,
-      members: 156,
-      location: "서울시 강남구",
-      isHot: false,
-    },
-    {
-      id: 3,
-      title: "강식당 (운동파크)\n서워터구 구리",
-      image: "https://images.unsplash.com/photo-1775831553949-2275837142f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGRvZyUyMG91dGRvb3J8ZW58MXx8fHwxNzc2Mzg5NDE0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      likes: 5,
-      members: 89,
-      location: "인천시 부평구",
-      isHot: false,
-    },
-    {
-      id: 4,
-      title: "강식당 (운동파크)\n서워터구 구리",
-      image: "https://images.unsplash.com/photo-1620325698009-4163b8f6d501?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBwbGF5aW5nfGVufDF8fHx8MTc3NjM4OTQxNHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-      likes: 3,
-      members: 67,
-      location: "수원시 영통구",
-      isHot: false,
-    },
-  ];
-
-  const [boards, setBoards] = useState(initialBoards);
-
-  const initialPopularPosts = [
-    {
-      id: 1,
-      title: "우리 강아지 산책 코스 추천해요!",
-      author: "멍멍이주인",
-      likes: 45,
-      comments: 12,
-      image: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    },
-    {
-      id: 2,
-      title: "강아지 훈련 팁 공유",
-      author: "훈련사123",
-      likes: 38,
-      comments: 8,
-      image: "https://images.unsplash.com/photo-1616420486543-9d94ce1af95b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjdXRlJTIwZG9nJTIwcGFya3xlbnwxfHx8fDE3NzYzODk0MTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    },
-    {
-      id: 3,
-      title: "강아지 간식 추천",
-      author: "애견인",
-      likes: 29,
-      comments: 15,
-      image: "https://images.unsplash.com/photo-1775831553949-2275837142f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGRvZyUyMG91dGRvb3J8ZW58MXx8fHwxNzc2Mzg5NDE0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    },
-    {
-      id: 4,
-      title: "애견카페 후기",
-      author: "카페러버",
-      likes: 22,
-      comments: 6,
-      image: "https://images.unsplash.com/photo-1620325698009-4163b8f6d501?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBwbGF5aW5nfGVufDF8fHx8MTc3NjM4OTQxNHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    },
-  ];
-
-  const [popularPosts, setPopularPosts] = useState(initialPopularPosts);
-
+  useEffect(() => { loadCommunities(); }, [sortType]);
+  useEffect(() => { loadPopularPosts(); }, []);
   useEffect(() => {
-    searchCommunities({
-      sortType: "MOST_LIKED",
-      page: 0,
-      size: 8,
-      userId: getCurrentUserId(),
-    })
-      .then((res) => {
-        const rows = res.data.content ?? [];
-        if (rows.length === 0) return;
-        setBoards(
-          rows.map((c, i) => ({
-            id: c.id,
-            title: c.communityName,
-            image: PLACEHOLDER_COMMUNITY_IMG,
-            likes: Number(c.likeCount ?? 0),
-            members: Number(c.memberCount ?? 0),
-            location: "모임",
-            isHot: i === 0,
-          })),
-        );
-      })
-      .catch(() => {});
+    getRegions().then((r) => setRegions(r.data ?? [])).catch(() => {});
   }, []);
-
   useEffect(() => {
-    getPosts({ limit: 8, offset: 0 })
-      .then((res) => {
-        const items = res.data.items ?? [];
-        if (items.length === 0) return;
-        setPopularPosts(
-          items.map((p) => ({
-            id: p.id,
-            title: p.title,
-            author: `회원 #${p.userId}`,
-            likes: 0,
-            comments: 0,
-            image: p.image || PLACEHOLDER_COMMUNITY_IMG,
-          })),
-        );
-      })
-      .catch(() => {});
-  }, []);
+    if (!selectedRegion) { setDetails([]); return; }
+    getRegionDetails(selectedRegion.id).then((r) => setDetails(r.data ?? [])).catch(() => {});
+  }, [selectedRegion]);
 
-  const popularAnswers = [
-    {
-      id: 1,
-      question: "강아지가 밥을 안먹어요",
-      answer: "수의사 상담을 받아보시는게 좋을 것 같습니다. 건강 문제일 수 있어요.",
-      author: "수의사김박사",
-      likes: 67,
-      image: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    },
-    {
-      id: 2,
-      question: "산책 시간은 얼마나?",
-      answer: "하루 최소 30분~1시간 정도가 적당합니다.",
-      author: "베테랑견주",
-      likes: 52,
-      image: "https://images.unsplash.com/photo-1616420486543-9d94ce1af95b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjdXRlJTIwZG9nJTIwcGFya3xlbnwxfHx8fDE3NzYzODk0MTR8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    },
-    {
-      id: 3,
-      question: "강아지 목욕 주기",
-      answer: "2주에 한 번 정도가 적당해요. 너무 자주 하면 피부가 건조해질 수 있습니다.",
-      author: "그루밍전문가",
-      likes: 41,
-      image: "https://images.unsplash.com/photo-1775831553949-2275837142f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxoYXBweSUyMGRvZyUyMG91dGRvb3J8ZW58MXx8fHwxNzc2Mzg5NDE0fDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    },
-    {
-      id: 4,
-      question: "강아지 사회화 훈련",
-      answer: "어릴 때부터 다양한 환경과 사람들을 접하게 해주세요.",
-      author: "훈련전문가",
-      likes: 35,
-      image: "https://images.unsplash.com/photo-1620325698009-4163b8f6d501?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxkb2clMjBwbGF5aW5nfGVufDF8fHx8MTc3NjM4OTQxNHww&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
-    },
-  ];
-
-  const hasPets = pets.length > 0;
-  const currentPet = hasPets ? pets[currentPetIndex] : null;
-
-  useEffect(() => {
-    if (pets.length === 0) return;
-    setCurrentPetIndex((i) => (i >= pets.length ? 0 : i));
-  }, [pets.length]);
-
-  const handlePrevPet = () => {
-    if (pets.length === 0) return;
-    setCurrentPetIndex((prev) => (prev === 0 ? pets.length - 1 : prev - 1));
+  const loadCommunities = async () => {
+    try {
+      const res = await searchCommunities({ page: 0, size: 10, sortType, userId });
+      setCommunities(
+        (res.data.content ?? []).map((c, i) => ({
+          id: c.id,
+          title: c.communityName ?? "모임",
+          image: PLACEHOLDER_IMG,
+          likes: Number(c.likeCount ?? 0),
+          members: Number(c.memberCount ?? 0),
+          liked: c.liked ?? false,
+          isHot: i === 0,
+        }))
+      );
+    } catch {}
   };
 
-  const handleNextPet = () => {
-    if (pets.length === 0) return;
-    setCurrentPetIndex((prev) => (prev === pets.length - 1 ? 0 : prev + 1));
+  const loadPopularPosts = async () => {
+    try {
+      const res = await getPosts({ limit: 4, offset: 0 });
+      setPopularPosts(
+        (res.data.items ?? []).map((p) => ({
+          id: p.id,
+          title: p.title ?? p.content ?? "",
+          author: p.userNickname ?? "익명",
+          likes: p.likeCount ?? 0,
+          comments: p.commentCount ?? 0,
+          image: PLACEHOLDER_IMG,
+        }))
+      );
+    } catch {}
   };
 
-  const handleNavigateToSettingsForPet = () => {
-    navigate("/settings");
+  const handleLike = async (communityId: number) => {
+    try {
+      await toggleCommunityLike(communityId, userId);
+      setCommunities((prev) =>
+        prev.map((c) =>
+          c.id === communityId
+            ? { ...c, liked: !c.liked, likes: c.liked ? c.likes - 1 : c.likes + 1 }
+            : c
+        )
+      );
+    } catch {}
   };
 
-  const handleNavigateToWalk = () => {
-    navigate("/walk");
+  const openSearch = () => {
+    setShowSearch(true);
+    Animated.spring(searchAnim, { toValue: 1, useNativeDriver: false }).start();
   };
 
-  const handleNavigateToBoard = (boardId: number) => {
-    navigate(`/board/${boardId}`);
+  const closeSearch = () => {
+    Animated.timing(searchAnim, {
+      toValue: 0, duration: 200, useNativeDriver: false,
+    }).start(() => {
+      setShowSearch(false);
+      setKeyword("");
+      setSearchResults([]);
+      setSelectedRegion(null);
+      setSelectedDetail(null);
+    });
   };
 
-  const handleNavigateToPost = (postId: number) => {
-    navigate(`/post/${postId}`);
+  const handleSearch = async () => {
+    setSearching(true);
+    try {
+      const res = await searchCommunities({
+        page: 0, size: 20, sortType: "LATEST", userId,
+        keyword: keyword || undefined,
+        regionId: selectedRegion?.id,
+        regionDetailId: selectedDetail?.id,
+      });
+      setSearchResults(
+        (res.data.content ?? []).map((c) => ({
+          id: c.id,
+          title: c.communityName ?? "모임",
+          image: PLACEHOLDER_IMG,
+          likes: Number(c.likeCount ?? 0),
+          members: Number(c.memberCount ?? 0),
+          liked: c.liked ?? false,
+          isHot: false,
+        }))
+      );
+    } catch {} finally { setSearching(false); }
   };
 
-  const handleNavigateToCreateGroup = () => {
-    navigate("/groups/create");
+  const handleAddPet = () => {
+    if (!petForm.name.trim()) return;
+    const newPet: Pet = {
+      id: Date.now(),
+      name: petForm.name,
+      age: petForm.age,
+      breed: petForm.breed,
+      image: PLACEHOLDER_IMG,
+    };
+    setPets((prev) => [...prev, newPet]);
+    setCurrentPetIndex(pets.length);
+    setPetForm({ name: "", age: "", breed: "" });
+    setShowPetModal(false);
   };
+
+  const isAddSlide = pets.length > 0 && currentPetIndex === pets.length;
+  const currentPet = pets[currentPetIndex];
 
   return (
     <View style={styles.container}>
-      {/* Header */}
+      {/* 헤더 */}
       <View style={styles.header}>
         <View style={styles.headerContent}>
           <Text style={styles.headerLabel}>Location</Text>
@@ -234,156 +206,162 @@ export function HomeScreen() {
       </View>
 
       <ScrollView style={styles.scrollContainer}>
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
+        {/* 검색창 */}
+        <TouchableOpacity
+          style={styles.searchContainer}
+          onPress={openSearch}
+          activeOpacity={0.8}
+        >
           <Search size={20} color={colors.textTertiary} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="모임 · 모집"
-            placeholderTextColor={colors.textTertiary}
-          />
-        </View>
+          <Text style={[styles.searchInput, { color: colors.textTertiary }]}>
+            모임 · 모집
+          </Text>
+        </TouchableOpacity>
 
-        {/* Dog Profile Card with Navigation */}
+        {/* 펫 카드 */}
         <View style={styles.dogCardWrapper}>
-          {!hasPets ? (
+          {pets.length > 0 ? (
             <TouchableOpacity
-              style={styles.emptyPetCard}
-              onPress={handleNavigateToSettingsForPet}
-              accessibilityRole="button"
-              accessibilityLabel="펫 등록을 위해 설정으로 이동"
+              style={styles.navArrowLeft}
+              onPress={() => setCurrentPetIndex((p) => Math.max(0, p - 1))}
             >
+              <ChevronLeft size={20} color={colors.textPrimary} />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.dogCardNavSpacer} />
+          )}
+
+          {pets.length === 0 ? (
+            <TouchableOpacity style={styles.emptyPetCard} onPress={() => setShowPetModal(true)}>
               <Text style={styles.emptyPetText}>펫이 없습니다</Text>
               <Text style={styles.emptyPetSubText}>펫을 등록해주세요</Text>
             </TouchableOpacity>
+          ) : isAddSlide ? (
+            <TouchableOpacity style={styles.emptyPetCard} onPress={() => setShowPetModal(true)}>
+              <Plus size={28} color={colors.textPrimary} />
+              <Text style={styles.emptyPetText}>펫 추가</Text>
+            </TouchableOpacity>
           ) : (
-            <>
-              {pets.length > 1 ? (
-                <TouchableOpacity
-                  style={styles.navArrowLeft}
-                  onPress={handlePrevPet}
-                >
-                  <ChevronLeft size={20} color={colors.textPrimary} />
-                </TouchableOpacity>
-              ) : (
-                <View style={styles.dogCardNavSpacer} />
-              )}
-              {currentPet ? (
-                <View style={styles.dogCard}>
-                  <ImageWithFallback
-                    src={currentPet.image}
-                    alt={`${currentPet.name} 사진`}
-                    style={styles.dogImage}
-                  />
-                  <View style={styles.dogInfo}>
-                    <Text style={styles.dogName}>{`이름 · ${currentPet.name}`}</Text>
-                    <Text style={styles.dogDetails}>{`나이 · ${currentPet.age}`}</Text>
-                    <Text style={styles.dogDetails}>{`견종 · ${currentPet.breed}`}</Text>
-                  </View>
-                  <TouchableOpacity
-                    style={styles.walkButton}
-                    onPress={handleNavigateToWalk}
-                  >
-                    <Text style={styles.walkButtonText}>산책</Text>
-                    <Text style={styles.walkButtonText}>하기</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : null}
-              {pets.length > 1 ? (
-                <TouchableOpacity
-                  style={styles.navArrowRight}
-                  onPress={handleNextPet}
-                >
-                  <ChevronRight size={20} color={colors.textPrimary} />
-                </TouchableOpacity>
-              ) : (
-                <View style={styles.dogCardNavSpacer} />
-              )}
-            </>
+            <View style={styles.dogCard}>
+              <ImageWithFallback
+                src={currentPet.image}
+                alt={currentPet.name}
+                style={styles.dogImage}
+              />
+              <View style={styles.dogInfo}>
+                <Text style={styles.dogName}>{`이름 · ${currentPet.name}`}</Text>
+                <Text style={styles.dogDetails}>{`나이 · ${currentPet.age}`}</Text>
+                <Text style={styles.dogDetails}>{`견종 · ${currentPet.breed}`}</Text>
+              </View>
+              <TouchableOpacity style={styles.walkButton} onPress={() => navigate("/walk")}>
+                <Text style={styles.walkButtonText}>산책</Text>
+                <Text style={styles.walkButtonText}>하기</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {pets.length > 0 ? (
+            <TouchableOpacity
+              style={styles.navArrowRight}
+              onPress={() => setCurrentPetIndex((p) => Math.min(pets.length, p + 1))}
+            >
+              <ChevronRight size={20} color={colors.textPrimary} />
+            </TouchableOpacity>
+          ) : (
+            <View style={styles.dogCardNavSpacer} />
           )}
         </View>
 
-        {/* Tabs */}
+        {/* 탭 */}
         <View style={styles.tabsContainer}>
-          <TouchableOpacity
-            style={[styles.tab, selectedTab === "hot" && styles.tabActive]}
-            onPress={() => setSelectedTab("hot")}
-          >
-            <Text style={[styles.tabText, selectedTab === "hot" && styles.tabTextActive]}>
-              🔥 hot 모임
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, selectedTab === "posts" && styles.tabActive]}
-            onPress={() => setSelectedTab("posts")}
-          >
-            <Text style={[styles.tabText, selectedTab === "posts" && styles.tabTextActive]}>
-              인기있는 게시물
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, selectedTab === "answers" && styles.tabActive]}
-            onPress={() => setSelectedTab("answers")}
-          >
-            <Text style={[styles.tabText, selectedTab === "answers" && styles.tabTextActive]}>
-              인기있는 답변
-            </Text>
-          </TouchableOpacity>
+          {[
+            { key: "hot", label: "🔥 hot 모임" },
+            { key: "posts", label: "인기있는 게시물" },
+            { key: "answers", label: "인기있는 답변" },
+          ].map((tab) => (
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.tab, selectedTab === tab.key && styles.tabActive]}
+              onPress={() => setSelectedTab(tab.key)}
+            >
+              <Text style={[styles.tabText, selectedTab === tab.key && styles.tabTextActive]}>
+                {tab.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </View>
 
-        {/* Content based on selected tab */}
-        {selectedTab === "hot" ? (
-          <View style={styles.boardsGrid}>
-            {boards.map((board) => (
+        {/* hot 모임 */}
+        {selectedTab === "hot" && (
+          <>
+            <View style={styles.sortRow}>
               <TouchableOpacity
-                key={board.id}
-                style={styles.boardCard}
-                onPress={() => handleNavigateToBoard(board.id)}
+                style={styles.sortButton}
+                onPress={() => setSortType(sortType === "LATEST" ? "MOST_LIKED" : "LATEST")}
               >
-                <View style={styles.boardImageContainer}>
-                  <ImageWithFallback
-                    src={board.image}
-                    alt={board.title}
-                    style={styles.boardImage}
-                  />
-                  {board.isHot ? (
-                    <View style={styles.hotBadge}>
-                      <Text style={styles.hotBadgeText}>🔥 hot</Text>
-                    </View>
-                  ) : null}
-                  <View style={styles.likeBadge}>
-                    <Heart size={12} color={colors.white} fill={colors.white} />
-                    <Text style={styles.likeText}>{board.likes}</Text>
-                  </View>
-                  <View style={styles.membersBadge}>
-                    <Users size={12} color={colors.white} fill={colors.white} />
-                    <Text style={styles.membersText}>{board.members}</Text>
-                  </View>
-                </View>
-                <Text style={styles.boardTitle}>{board.title}</Text>
-                <Text style={styles.boardLocation}>{board.location}</Text>
+                <Heart
+                  size={14}
+                  color={sortType === "MOST_LIKED" ? colors.primary : colors.textSecondary}
+                  fill={sortType === "MOST_LIKED" ? colors.primary : "none"}
+                />
+                <Text style={sortType === "MOST_LIKED" ? styles.sortButtonTextActive : styles.sortButtonText}>
+                  {sortType === "MOST_LIKED" ? "하트순" : "최신순"}
+                </Text>
               </TouchableOpacity>
-            ))}
-          </View>
-        ) : null}
+            </View>
+            <View style={styles.boardsGrid}>
+              {communities.map((community) => (
+                <TouchableOpacity
+                  key={community.id}
+                  style={styles.boardCard}
+                  onPress={() => navigate(`/board/${community.id}`)}
+                >
+                  <View style={styles.boardImageContainer}>
+                    <ImageWithFallback
+                      src={community.image}
+                      alt={community.title}
+                      style={styles.boardImage}
+                    />
+                    {community.isHot && (
+                      <View style={styles.hotBadge}>
+                        <Text style={styles.hotBadgeText}>🔥 hot</Text>
+                      </View>
+                    )}
+                    <View style={styles.membersBadge}>
+                      <Users size={12} color={colors.white} />
+                      <Text style={styles.membersText}>{community.members}</Text>
+                    </View>
+                    <TouchableOpacity
+                      style={styles.likeBadge}
+                      onPress={(e) => { e.stopPropagation(); handleLike(community.id); }}
+                    >
+                      <Heart
+                        size={12}
+                        color={colors.white}
+                        fill={community.liked ? colors.white : "none"}
+                      />
+                      <Text style={styles.likeText}>{community.likes}</Text>
+                    </TouchableOpacity>
+                  </View>
+                  <Text style={styles.boardTitle}>{community.title}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        )}
 
-        {selectedTab === "posts" ? (
+        {/* 인기 게시물 */}
+        {selectedTab === "posts" && (
           <View style={styles.postsContainer}>
             {popularPosts.map((post) => (
               <TouchableOpacity
                 key={post.id}
                 style={styles.postCard}
-                onPress={() => handleNavigateToPost(post.id)}
+                onPress={() => navigate(`/post/${post.id}`)}
               >
-                <ImageWithFallback
-                  src={post.image}
-                  alt={post.title}
-                  style={styles.postImage}
-                />
+                <ImageWithFallback src={post.image} alt={post.title} style={styles.postImage} />
                 <View style={styles.postInfo}>
-                  <Text style={styles.postTitle} numberOfLines={2}>
-                    {post.title}
-                  </Text>
+                  <Text style={styles.postTitle} numberOfLines={2}>{post.title}</Text>
                   <Text style={styles.postAuthor}>{post.author}</Text>
                   <View style={styles.postStats}>
                     <View style={styles.postStat}>
@@ -396,46 +374,183 @@ export function HomeScreen() {
               </TouchableOpacity>
             ))}
           </View>
-        ) : null}
+        )}
 
-        {selectedTab === "answers" ? (
-          <View style={styles.answersContainer}>
-            {popularAnswers.map((item) => (
-              <TouchableOpacity key={item.id} style={styles.answerCard}>
+        {/* 인기 답변 */}
+        {selectedTab === "answers" && (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyStateEmoji}>🐾</Text>
+            <Text style={styles.emptyStateText}>준비 중이에요</Text>
+          </View>
+        )}
+      </ScrollView>
+
+      {/* 검색 오버레이 */}
+      {showSearch && (
+        <Animated.View
+          style={[
+            styles.searchOverlay,
+            {
+              opacity: searchAnim,
+              transform: [{
+                translateY: searchAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [-30, 0],
+                }),
+              }],
+            },
+          ]}
+        >
+          {/* 검색 헤더 */}
+          <View style={styles.searchOverlayHeader}>
+            <View style={styles.searchOverlayInput}>
+              <Search size={18} color={colors.white} />
+              <TextInput
+                style={styles.searchOverlayInputText}
+                placeholder="모임 이름으로 검색"
+                placeholderTextColor="rgba(255,255,255,0.5)"
+                value={keyword}
+                onChangeText={setKeyword}
+                onSubmitEditing={handleSearch}
+                autoFocus
+                returnKeyType="search"
+              />
+              {keyword.length > 0 && (
+                <TouchableOpacity onPress={() => setKeyword("")}>
+                  <X size={16} color={colors.white} />
+                </TouchableOpacity>
+              )}
+            </View>
+            <TouchableOpacity onPress={closeSearch}>
+              <Text style={styles.searchOverlayCancelText}>취소</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* 지역 필터 */}
+          <View style={styles.searchFilterRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={{ flexDirection: "row" }}>
+                {regions.map((r) => (
+                  <TouchableOpacity
+                    key={r.id}
+                    style={[
+                      styles.searchFilterChip,
+                      selectedRegion?.id === r.id && styles.searchFilterChipActive,
+                    ]}
+                    onPress={() => {
+                      setSelectedRegion(selectedRegion?.id === r.id ? null : r);
+                      setSelectedDetail(null);
+                    }}
+                  >
+                    <Text style={[
+                      styles.searchFilterChipText,
+                      selectedRegion?.id === r.id && styles.searchFilterChipTextActive,
+                    ]}>
+                      {r.regionName}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+          </View>
+
+          {/* 구/군 필터 */}
+          {selectedRegion && details.length > 0 && (
+            <View style={styles.searchFilterRow}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View style={{ flexDirection: "row" }}>
+                  {details.map((d) => (
+                    <TouchableOpacity
+                      key={d.id}
+                      style={[
+                        styles.searchFilterChip,
+                        selectedDetail?.id === d.id && styles.searchFilterChipActive,
+                      ]}
+                      onPress={() => setSelectedDetail(selectedDetail?.id === d.id ? null : d)}
+                    >
+                      <Text style={[
+                        styles.searchFilterChipText,
+                        selectedDetail?.id === d.id && styles.searchFilterChipTextActive,
+                      ]}>
+                        {d.regionDetailName}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </ScrollView>
+            </View>
+          )}
+
+          {/* 검색 버튼 */}
+          <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
+            <Text style={styles.searchButtonText}>검색</Text>
+          </TouchableOpacity>
+
+          {/* 검색 결과 */}
+          <ScrollView style={{ flex: 1, marginTop: 8 }}>
+            {searching && (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateText}>검색 중...</Text>
+              </View>
+            )}
+            {!searching && searchResults.length === 0 && keyword.length > 0 && (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateEmoji}>🐾</Text>
+                <Text style={styles.emptyStateText}>검색 결과가 없어요</Text>
+              </View>
+            )}
+            {!searching && searchResults.map((c) => (
+              <TouchableOpacity
+                key={c.id}
+                style={styles.searchResultItem}
+                onPress={() => { closeSearch(); navigate(`/board/${c.id}`); }}
+              >
                 <ImageWithFallback
-                  src={item.image}
-                  alt={item.question}
-                  style={styles.answerImage}
+                  src={c.image}
+                  alt={c.title}
+                  style={styles.searchResultImage}
                 />
-                <View style={styles.answerInfo}>
-                  <Text style={styles.answerQuestion} numberOfLines={1}>
-                    Q. {item.question}
-                  </Text>
-                  <Text style={styles.answerText} numberOfLines={2}>
-                    {item.answer}
-                  </Text>
-                  <View style={styles.answerMeta}>
-                    <Text style={styles.answerAuthor}>{item.author}</Text>
-                    <View style={styles.answerLikes}>
-                      <Heart size={14} color={colors.primary} fill={colors.primary} />
-                      <Text style={styles.answerLikesText}>{item.likes}</Text>
-                    </View>
-                  </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.searchResultTitle}>{c.title}</Text>
+                  <Text style={styles.searchResultMeta}>❤️ {c.likes}  👥 {c.members}</Text>
                 </View>
               </TouchableOpacity>
             ))}
-          </View>
-        ) : null}
-      </ScrollView>
+          </ScrollView>
+        </Animated.View>
+      )}
 
-      {/* Floating Action Button */}
-      <TouchableOpacity
-        style={styles.floatingButton}
-        onPress={handleNavigateToCreateGroup}
+      {/* 펫 등록 모달 */}
+      <Modal
+        visible={showPetModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowPetModal(false)}
       >
-        <Plus size={24} color={colors.textPrimary} />
-      </TouchableOpacity>
+        <View style={styles.petModalOverlay}>
+          <View style={styles.petModalContent}>
+            <Text style={styles.petModalTitle}>🐾 펫 등록</Text>
+            {PET_FIELDS.map((field) => (
+              <View key={field.key}>
+                <Text style={styles.petModalLabel}>{field.label}</Text>
+                <TextInput
+                  style={styles.petModalInput}
+                  placeholder={field.placeholder}
+                  placeholderTextColor={colors.placeholder}
+                  value={petForm[field.key]}
+                  onChangeText={(v) => setPetForm((prev) => ({ ...prev, [field.key]: v }))}
+                />
+              </View>
+            ))}
+            <TouchableOpacity style={styles.petModalSubmit} onPress={handleAddPet}>
+              <Text style={styles.petModalSubmitText}>등록하기</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.petModalCancel} onPress={() => setShowPetModal(false)}>
+              <Text style={styles.petModalCancelText}>취소</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
-

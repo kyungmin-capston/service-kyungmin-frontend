@@ -169,4 +169,14 @@ export const styles = StyleSheet.create({
   modalItemTextSelected: {
     fontWeight: "600",
   },
+  loadingContainer: {
+  marginVertical: spacing.lg,
+  alignItems: "center",
+  },
+  endMessage: {
+    textAlign: "center",
+    padding: spacing.lg,
+    color: colors.textTertiary,
+    fontSize: 13,
+  },
 });
