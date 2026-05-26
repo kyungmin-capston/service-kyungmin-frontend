@@ -1,15 +1,15 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, Plus, Filter, Settings2 } from "lucide-react";
+import { ArrowLeft, Plus, Filter, Settings2, Trash2 } from "lucide-react";
 import { styles } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
 import { CategorySelect } from "@/components/common";
 import type { CategoryOption } from "@/components/common";
-import { getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
+import { deletePost, getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
 import type { PostDTO } from "@/types/post";
 import { getCurrentUserId } from "@/utils/authStorage";
-import { isCommunityManager } from "@/utils/community";
+import { canDeletePost, isCommunityManager } from "@/utils/community";
 import type { MemberRank } from "@/types/community";
 
 export function BoardScreen() {
@@ -95,6 +95,23 @@ export function BoardScreen() {
 
   const handleToggleSortBy = () => {
     setSortBy(sortBy === "latest" ? "popular" : "latest");
+  };
+
+  const handleDeletePost = async (post: PostDTO) => {
+    const currentUserId = getCurrentUserId();
+    const isAuthor = post.userId === currentUserId;
+    const message = isAuthor
+      ? `"${post.title || post.content}" 게시글을 삭제하시겠습니까?`
+      : `관리자 권한으로 "${post.title || post.content}" 게시글을 삭제하시겠습니까?`;
+    if (!confirm(message)) return;
+
+    try {
+      await deletePost(post.id);
+      await loadPosts();
+    } catch (error) {
+      console.error("Failed to delete post:", error);
+      alert("게시글 삭제에 실패했습니다.");
+    }
   };
 
   return (
@@ -190,21 +207,39 @@ export function BoardScreen() {
               <Text style={styles.tableCell}>로딩 중...</Text>
             </View>
           ) : posts.length > 0 ? (
-            posts.map((post) => (
-              <TouchableOpacity
-                key={post.id}
-                style={styles.tableRow}
-                onPress={() => navigate(`/post/${post.id}`)}
-              >
-                <Text style={[styles.tableCell, styles.col1]} numberOfLines={1}>
-                  {post.title || post.content}
-                </Text>
-                <Text style={[styles.tableCell, styles.col2]}>
-                  {post.createdAt ? post.createdAt.slice(0, 10) : ""}
-                </Text>
-                <Text style={[styles.tableCell, styles.col3]}>{post.viewCount}</Text>
-              </TouchableOpacity>
-            ))
+            posts.map((post) => {
+              const showDelete = canDeletePost(
+                post.userId,
+                getCurrentUserId(),
+                myRank,
+              );
+              return (
+                <View key={post.id} style={styles.tableRow}>
+                  <TouchableOpacity
+                    style={styles.tableRowMain}
+                    onPress={() => navigate(`/post/${post.id}`)}
+                  >
+                    <Text style={[styles.tableCell, styles.col1]} numberOfLines={1}>
+                      {post.title || post.content}
+                    </Text>
+                    <Text style={[styles.tableCell, styles.col2]}>
+                      {post.createdAt ? post.createdAt.slice(0, 10) : ""}
+                    </Text>
+                    <Text style={[styles.tableCell, styles.col3]}>
+                      {post.viewCount}
+                    </Text>
+                  </TouchableOpacity>
+                  {showDelete ? (
+                    <TouchableOpacity
+                      style={styles.rowDeleteButton}
+                      onPress={() => void handleDeletePost(post)}
+                    >
+                      <Trash2 size={18} color={colors.primary} />
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              );
+            })
           ) : (
             <View style={styles.tableRow}>
               <Text style={styles.tableCell}>게시글이 없습니다</Text>

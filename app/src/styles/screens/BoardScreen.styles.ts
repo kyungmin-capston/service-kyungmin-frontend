@@ -194,11 +194,24 @@ export const styles = StyleSheet.create({
   },
   tableRow: {
     flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.white,
     paddingVertical: 14,
-    paddingHorizontal: spacing.md,
+    paddingRight: spacing.sm,
+    paddingLeft: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.gray100,
+  },
+  tableRowMain: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  rowDeleteButton: {
+    width: 36,
+    height: 36,
+    alignItems: "center",
+    justifyContent: "center",
   },
   tableCell: {
     fontSize: 13,
