@@ -9,8 +9,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useNavigate, useParams } from "react-router";
-import { ChevronRight } from "lucide-react";
-import { ImageUploader } from "@/components/common";
+import { CategorySelect, ImageUploader } from "@/components/common";
 import { getCategoriesByCommunity, getPost, updatePost } from "@/services";
 import type { UploadedImage } from "@/types/storage";
 import { getCurrentUserId } from "@/utils/authStorage";
@@ -84,16 +83,6 @@ export function EditPostScreen() {
     void loadPost();
   }, [loadPost]);
 
-  const selectedCategoryName =
-    categories.find((c) => c.id === categoryId)?.name ?? `카테고리 #${categoryId}`;
-
-  const cycleCategory = () => {
-    if (categories.length === 0) return;
-    const idx = categories.findIndex((c) => c.id === categoryId);
-    const next = categories[(idx + 1) % categories.length];
-    setCategoryId(next.id);
-  };
-
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
       alert("제목과 내용을 입력해주세요.");
@@ -148,13 +137,12 @@ export function EditPostScreen() {
       </View>
 
       <ScrollView style={styles.scrollContainer}>
-        <TouchableOpacity style={styles.categoryRow} onPress={cycleCategory}>
-          <Text style={styles.categoryLabel}>카테고리</Text>
-          <View style={styles.categoryValue}>
-            <Text style={styles.categoryText}>{selectedCategoryName}</Text>
-            <ChevronRight size={20} color={colors.textTertiary} />
-          </View>
-        </TouchableOpacity>
+        <CategorySelect
+          categories={categories}
+          value={categoryId}
+          onChange={setCategoryId}
+          disabled={submitting}
+        />
 
         <View style={styles.inputSection}>
           <Text style={styles.inputLabel}>게시글 제목</Text>

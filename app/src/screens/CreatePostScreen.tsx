@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
-import { ChevronRight } from "lucide-react";
-import { ImageUploader } from "@/components/common";
+import { CategorySelect, ImageUploader } from "@/components/common";
 import { createPost, getCategoriesByCommunity } from "@/services";
 import type { UploadedImage } from "@/types/storage";
 import { getCurrentUserId } from "@/utils/authStorage";
@@ -32,16 +31,6 @@ export function CreatePostScreen() {
         setCategories([]);
       });
   }, [boardId]);
-
-  const selectedCategoryName =
-    categories.find((c) => c.id === categoryId)?.name ?? `카테고리 #${categoryId}`;
-
-  const cycleCategory = () => {
-    if (categories.length === 0) return;
-    const idx = categories.findIndex((c) => c.id === categoryId);
-    const next = categories[(idx + 1) % categories.length];
-    setCategoryId(next.id);
-  };
 
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
@@ -82,14 +71,11 @@ export function CreatePostScreen() {
       </View>
 
       <ScrollView style={styles.scrollContainer}>
-        {/* Category Selection */}
-        <TouchableOpacity style={styles.categoryRow} onPress={cycleCategory}>
-          <Text style={styles.categoryLabel}>카테고리</Text>
-          <View style={styles.categoryValue}>
-            <Text style={styles.categoryText}>{selectedCategoryName}</Text>
-            <ChevronRight size={20} color={colors.textTertiary} />
-          </View>
-        </TouchableOpacity>
+        <CategorySelect
+          categories={categories}
+          value={categoryId}
+          onChange={setCategoryId}
+        />
 
         {/* Title Input */}
         <View style={styles.inputSection}>

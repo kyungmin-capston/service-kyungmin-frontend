@@ -5,3 +5,5 @@ export { StatCard } from "./StatCard";
 export { Card } from "./Card";
 export { MapView } from "./MapView";
 export { ImageUploader } from "./ImageUploader";
+export { CategorySelect } from "./CategorySelect";
+export type { CategoryOption } from "./CategorySelect";
