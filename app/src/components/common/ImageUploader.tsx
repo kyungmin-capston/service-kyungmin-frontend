@@ -149,7 +149,7 @@ export function ImageUploader({
 
       <View style={styles.meta}>
         <Text style={styles.statusText}>
-          {value.length}/{maxCount}장 · 선택 즉시 MinIO에 저장됩니다
+          {value.length}/{maxCount}장
         </Text>
         {(uploading || isDeleting) && (
           <View style={styles.uploadingRow}>
