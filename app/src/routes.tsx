@@ -10,6 +10,7 @@ import { WalkResultScreen } from "@/screens/WalkResultScreen";
 import { WalkHistoryScreen } from "@/screens/WalkHistoryScreen";
 import { BoardScreen } from "@/screens/BoardScreen";
 import { CreatePostScreen } from "@/screens/CreatePostScreen";
+import { EditPostScreen } from "@/screens/EditPostScreen";
 import { GroupsScreen } from "@/screens/GroupsScreen";
 import { CreateGroupScreen } from "@/screens/CreateGroupScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
@@ -60,6 +61,11 @@ export const router = createBrowserRouter([
         Component: ProfileSettingsScreen,
       },
       { path: "post/:id", Component: PostDetailScreen },
+      {
+        path: "post/:id/edit",
+        loader: requireAuthForHome,
+        Component: EditPostScreen,
+      },
       { path: "walk-result", Component: WalkResultScreen },
       { path: "walk-history", Component: WalkHistoryScreen },
       { path: "board/:boardId", Component: BoardScreen },

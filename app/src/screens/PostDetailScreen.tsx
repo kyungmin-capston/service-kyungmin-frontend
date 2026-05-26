@@ -8,7 +8,7 @@ import {
   TextInput,
 } from "react-native";
 import { useParams, useNavigate } from "react-router";
-import { ArrowLeft, Send, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ArrowLeft, Pencil, Send, ThumbsDown, ThumbsUp } from "lucide-react";
 import {
   getPost,
   getComments,
@@ -80,6 +80,7 @@ export function PostDetailScreen() {
   }
 
   const postImageUrls = getPostImageUrls(post);
+  const isOwner = post.userId === getCurrentUserId();
 
   const submitReaction = async (type: "LIKE" | "DISLIKE") => {
     try {
@@ -161,7 +162,16 @@ export function PostDetailScreen() {
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>게시글</Text>
-        <View style={styles.headerSpacer} />
+        {isOwner ? (
+          <TouchableOpacity
+            style={styles.editButton}
+            onPress={() => navigate(`/post/${post.id}/edit`)}
+          >
+            <Pencil size={22} color={colors.textPrimary} />
+          </TouchableOpacity>
+        ) : (
+          <View style={styles.headerSpacer} />
+        )}
       </View>
 
       <ScrollView style={styles.content}>

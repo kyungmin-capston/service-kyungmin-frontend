@@ -54,3 +54,64 @@ export function getPostImageUrls(post: {
   const single = toImageDisplayUrl(trimmed);
   return single ? [single] : [];
 }
+
+/** 조회 URL·objectKey·JSON 배열에서 MinIO objectKey 추출 (수정 화면용) */
+export function objectKeyFromImageValue(
+  value: string | null | undefined,
+): string | null {
+  if (!value?.trim()) return null;
+
+  const trimmed = value.trim();
+  if (
+    !trimmed.startsWith("http://") &&
+    !trimmed.startsWith("https://") &&
+    !trimmed.startsWith("/api/") &&
+    !trimmed.startsWith("[")
+  ) {
+    return trimmed;
+  }
+
+  const queryIndex = trimmed.indexOf("objectKey=");
+  if (queryIndex !== -1) {
+    const raw = trimmed.slice(queryIndex + "objectKey=".length).split("&")[0];
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw;
+    }
+  }
+
+  return null;
+}
+
+/** 게시글 응답 → 수정 폼에 넣을 objectKey 목록 */
+export function getPostImageObjectKeys(post: {
+  image?: string | null;
+  images?: string[] | null;
+}): string[] {
+  if (post.images?.length) {
+    return post.images
+      .map((item) => objectKeyFromImageValue(item))
+      .filter((key): key is string => Boolean(key));
+  }
+
+  if (!post.image?.trim()) return [];
+
+  const trimmed = post.image.trim();
+  if (trimmed.startsWith("[")) {
+    try {
+      const parsed = JSON.parse(trimmed) as unknown;
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((item): item is string => typeof item === "string")
+          .map((item) => objectKeyFromImageValue(item) ?? item)
+          .filter((key): key is string => Boolean(key));
+      }
+    } catch {
+      /* 단일 값으로 처리 */
+    }
+  }
+
+  const single = objectKeyFromImageValue(trimmed);
+  return single ? [single] : [];
+}

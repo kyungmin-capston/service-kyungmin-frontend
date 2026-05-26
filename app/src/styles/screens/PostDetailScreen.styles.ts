@@ -28,6 +28,12 @@ export const styles = StyleSheet.create({
   headerSpacer: {
     width: 40,
   },
+  editButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   content: {
     flex: 1,
   },
