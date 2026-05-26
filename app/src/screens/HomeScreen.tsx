@@ -4,6 +4,7 @@ import { Search, MapPin, Heart, ChevronLeft, ChevronRight, Users, Plus } from "l
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { getPosts, searchCommunities } from "@/services";
+import { getPostImageUrls } from "@/utils/imageUrl";
 import { styles } from "@/styles/screens/HomeScreen.styles";
 import { colors } from "@/styles";
 import { getCurrentUserId } from "@/utils/authStorage";
@@ -140,7 +141,7 @@ export function HomeScreen() {
             author: `회원 #${p.userId}`,
             likes: 0,
             comments: 0,
-            image: p.image || PLACEHOLDER_COMMUNITY_IMG,
+            image: getPostImageUrls(p)[0] || PLACEHOLDER_COMMUNITY_IMG,
           })),
         );
       })

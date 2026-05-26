@@ -4,3 +4,4 @@ export { Button } from "./Button";
 export { StatCard } from "./StatCard";
 export { Card } from "./Card";
 export { MapView } from "./MapView";
+export { ImageUploader } from "./ImageUploader";

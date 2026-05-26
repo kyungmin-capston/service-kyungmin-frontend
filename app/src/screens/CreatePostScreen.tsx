@@ -2,7 +2,9 @@ import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
 import { ChevronRight } from "lucide-react";
+import { ImageUploader } from "@/components/common";
 import { createPost, getCategoriesByCommunity } from "@/services";
+import type { UploadedImage } from "@/types/storage";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { styles } from "@/styles/screens/CreatePostScreen.styles";
 import { colors } from "@/styles";
@@ -16,7 +18,7 @@ export function CreatePostScreen() {
   const [categoryId, setCategoryId] = useState(1);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
 
   useEffect(() => {
     const cid = boardId ? Number(boardId) : 1;
@@ -55,7 +57,7 @@ export function CreatePostScreen() {
         userId: getCurrentUserId(),
         title,
         content,
-        image: imageUrl || undefined,
+        images: uploadedImages.map((img) => img.objectKey),
       });
       navigate(`/board/${boardId}`);
     } catch (error) {
@@ -118,19 +120,7 @@ export function CreatePostScreen() {
         {/* Image Attachment */}
         <View style={styles.inputSection}>
           <Text style={styles.inputLabel}>사진 첨부</Text>
-          <View style={styles.imageSection}>
-            <Image
-              source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-              style={styles.attachedImage}
-            />
-            <TextInput
-              style={styles.imageUrlInput}
-              placeholder="https://m.blog.naver.com/pureljm108/1e020z02951"
-              placeholderTextColor={colors.textTertiary}
-              value={imageUrl}
-              onChangeText={setImageUrl}
-            />
-          </View>
+          <ImageUploader value={uploadedImages} onChange={setUploadedImages} />
         </View>
       </ScrollView>
 

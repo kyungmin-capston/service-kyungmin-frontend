@@ -18,6 +18,7 @@ import {
 import type { PostDTO } from "@/types/post";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { nestComments, type CommentThread } from "@/utils/comments";
+import { getPostImageUrls } from "@/utils/imageUrl";
 import { styles } from "@/styles/screens/PostDetailScreen.styles";
 import { colors } from "@/styles";
 
@@ -77,6 +78,8 @@ export function PostDetailScreen() {
       </View>
     );
   }
+
+  const postImageUrls = getPostImageUrls(post);
 
   const submitReaction = async (type: "LIKE" | "DISLIKE") => {
     try {
@@ -193,8 +196,16 @@ export function PostDetailScreen() {
           ) : null}
           <Text style={styles.postContent}>{post.content}</Text>
 
-          {post.image ? (
-            <Image source={{ uri: post.image }} style={styles.postImage} />
+          {postImageUrls.length > 0 ? (
+            <View style={styles.postImages}>
+              {postImageUrls.map((url) => (
+                <Image
+                  key={url}
+                  source={{ uri: url }}
+                  style={styles.postImage}
+                />
+              ))}
+            </View>
           ) : null}
 
           <View style={styles.voteContainer}>

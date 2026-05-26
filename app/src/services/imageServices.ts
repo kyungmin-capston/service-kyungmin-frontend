@@ -9,3 +9,7 @@ export const uploadImage = (file: File | Blob, filename = "image") => {
     headers: { "Content-Type": "multipart/form-data" },
   });
 };
+
+/** 이미지 삭제 (DELETE /api/images?objectKey=...) */
+export const deleteImage = (objectKey: string) =>
+  client.delete("/api/images", { params: { objectKey } });

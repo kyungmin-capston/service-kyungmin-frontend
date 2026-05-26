@@ -93,12 +93,15 @@ export const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
+  postImages: {
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
   postImage: {
     width: "100%",
     height: 200,
     backgroundColor: colors.gray200,
     borderRadius: borderRadius.lg,
-    marginBottom: spacing.md,
   },
   voteContainer: {
     flexDirection: "row",
