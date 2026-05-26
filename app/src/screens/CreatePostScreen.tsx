@@ -74,7 +74,9 @@ export function CreatePostScreen() {
         <CategorySelect
           categories={categories}
           value={categoryId}
-          onChange={setCategoryId}
+          onChange={(id) => {
+            if (id != null) setCategoryId(id);
+          }}
         />
 
         {/* Title Input */}

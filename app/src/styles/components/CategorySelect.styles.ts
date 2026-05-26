@@ -15,6 +15,14 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.gray200,
   },
+  rowInline: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingRight: spacing.sm,
+    minWidth: 0,
+  },
   rowDisabled: {
     opacity: 0.5,
   },

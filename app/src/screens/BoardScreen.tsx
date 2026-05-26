@@ -4,6 +4,8 @@ import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Plus, Filter } from "lucide-react";
 import { styles } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
+import { CategorySelect } from "@/components/common";
+import type { CategoryOption } from "@/components/common";
 import { getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
 import type { PostDTO } from "@/types/post";
 import { getCurrentUserId } from "@/utils/authStorage";
@@ -19,8 +21,9 @@ export function BoardScreen() {
   const [communityName, setCommunityName] = useState(
     "대형견 모임 (강남역 산책 모임)",
   );
-  const [categoryTags, setCategoryTags] = useState(["스포", "의상", "적극적 ~"]);
-  const [primaryCategoryId, setPrimaryCategoryId] = useState<number | null>(null);
+  const [categoryTags, setCategoryTags] = useState<string[]>([]);
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [filterCategoryId, setFilterCategoryId] = useState<number | null>(null);
 
   useEffect(() => {
     if (!boardId) return;
@@ -30,17 +33,19 @@ export function BoardScreen() {
       .catch(() => {});
     getCategoriesByCommunity(cid)
       .then((res) => {
-        const rows = res.data ?? [];
-        const labels = rows.map((c) => c.name).slice(0, 3);
-        if (labels.length > 0) setCategoryTags(labels);
-        if (rows[0]?.id != null) setPrimaryCategoryId(rows[0].id);
+        const rows = (res.data ?? []).map((c) => ({ id: c.id, name: c.name }));
+        setCategories(rows);
+        setCategoryTags(rows.map((c) => c.name));
       })
-      .catch(() => {});
+      .catch(() => {
+        setCategories([]);
+        setCategoryTags([]);
+      });
   }, [boardId]);
 
   useEffect(() => {
     loadPosts();
-  }, [sortBy, currentPage, boardId]);
+  }, [sortBy, currentPage, boardId, filterCategoryId]);
 
   const loadPosts = async () => {
     try {
@@ -48,6 +53,7 @@ export function BoardScreen() {
       const pageSize = 10;
       const res = await getPosts({
         communityId: boardId ? Number(boardId) : undefined,
+        categoryId: filterCategoryId ?? undefined,
         limit: pageSize,
         offset: (currentPage - 1) * pageSize,
       });
@@ -108,27 +114,21 @@ export function BoardScreen() {
           </Text>
         </View>
 
-        {/* Tags */}
-        <View style={styles.tagsContainer}>
-          {categoryTags.map((tag, i) => (
-            <View key={`${tag}-${i}`} style={styles.tag}>
-              <Text style={styles.tagText}>{tag}</Text>
-            </View>
-          ))}
-        </View>
-
         {/* Category and Write Button */}
         <View style={styles.actionsRow}>
-          <View style={styles.categoryContainer}>
-            <Text style={styles.categoryLabel}>카테고리</Text>
-            <Text style={styles.categoryValue}>
-              #{primaryCategoryId ?? "C"}
-            </Text>
-            <Text style={styles.arrow}>▸</Text>
-          </View>
-          <TouchableOpacity 
+          <CategorySelect
+            variant="inline"
+            includeAll
+            categories={categories}
+            value={filterCategoryId}
+            onChange={(id) => {
+              setFilterCategoryId(id);
+              setCurrentPage(1);
+            }}
+          />
+          <TouchableOpacity
             style={styles.writeButton}
-            onPress={() => navigate(`/board/${boardId}/create`)}
+            onPress={handleNavigateToCreatePost}
           >
             <Text style={styles.writeButtonText}>게시글 작성</Text>
             <Plus size={20} color={colors.textPrimary} />

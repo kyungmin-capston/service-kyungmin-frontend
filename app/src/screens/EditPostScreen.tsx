@@ -140,7 +140,9 @@ export function EditPostScreen() {
         <CategorySelect
           categories={categories}
           value={categoryId}
-          onChange={setCategoryId}
+          onChange={(id) => {
+            if (id != null) setCategoryId(id);
+          }}
           disabled={submitting}
         />
 
