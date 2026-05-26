@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, Plus, Filter } from "lucide-react";
+import { ArrowLeft, Plus, Filter, Settings2 } from "lucide-react";
 import { styles } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
 import { CategorySelect } from "@/components/common";
@@ -9,6 +9,8 @@ import type { CategoryOption } from "@/components/common";
 import { getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
 import type { PostDTO } from "@/types/post";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { isCommunityManager } from "@/utils/community";
+import type { MemberRank } from "@/types/community";
 
 export function BoardScreen() {
   const navigate = useNavigate();
@@ -24,13 +26,21 @@ export function BoardScreen() {
   const [categoryTags, setCategoryTags] = useState<string[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [filterCategoryId, setFilterCategoryId] = useState<number | null>(null);
+  const [myRank, setMyRank] = useState<MemberRank | null>(null);
+
+  const canManageCommunity = isCommunityManager(myRank);
 
   useEffect(() => {
     if (!boardId) return;
     const cid = Number(boardId);
     getCommunity(cid, { userId: getCurrentUserId() })
-      .then((res) => setCommunityName(res.data.communityName))
-      .catch(() => {});
+      .then((res) => {
+        setCommunityName(res.data.communityName);
+        setMyRank(res.data.myRank ?? null);
+      })
+      .catch(() => {
+        setMyRank(null);
+      });
     getCategoriesByCommunity(cid)
       .then((res) => {
         const rows = (res.data ?? []).map((c) => ({ id: c.id, name: c.name }));
@@ -75,6 +85,10 @@ export function BoardScreen() {
     navigate(`/board/${boardId}/create`);
   };
 
+  const handleNavigateToManage = () => {
+    navigate(`/board/${boardId}/manage`);
+  };
+
   const handleNavigateToPost = (postId: number) => {
     navigate(`/post/${postId}`);
   };
@@ -113,6 +127,18 @@ export function BoardScreen() {
             <Text style={styles.fireEmoji}>🔥</Text>
           </Text>
         </View>
+
+        {canManageCommunity ? (
+          <View style={styles.manageRow}>
+            <TouchableOpacity
+              style={styles.manageButton}
+              onPress={handleNavigateToManage}
+            >
+              <Settings2 size={18} color={colors.textPrimary} />
+              <Text style={styles.manageButtonText}>커뮤니티 관리</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         {/* Category and Write Button */}
         <View style={styles.actionsRow}>
