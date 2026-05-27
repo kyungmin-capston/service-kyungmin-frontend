@@ -28,6 +28,35 @@ export const styles = StyleSheet.create({
   headerSpacer: {
     width: 40,
   },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  headerActionButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  editButton: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  deletePostButton: {
+    marginTop: spacing.md,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.primaryLight,
+    alignItems: "center",
+  },
+  deletePostButtonText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.primary,
+  },
   content: {
     flex: 1,
   },
@@ -93,12 +122,15 @@ export const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
+  postImages: {
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
   postImage: {
     width: "100%",
     height: 200,
     backgroundColor: colors.gray200,
     borderRadius: borderRadius.lg,
-    marginBottom: spacing.md,
   },
   voteContainer: {
     flexDirection: "row",

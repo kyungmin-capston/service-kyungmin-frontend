@@ -1,12 +1,16 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, Plus, Filter } from "lucide-react";
+import { ArrowLeft, Plus, Filter, Settings2, Trash2 } from "lucide-react";
 import { styles } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
-import { getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
+import { CategorySelect } from "@/components/common";
+import type { CategoryOption } from "@/components/common";
+import { deletePost, getCategoriesByCommunity, getCommunity, getPosts } from "@/services";
 import type { PostDTO } from "@/types/post";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { canDeletePost, isCommunityManager } from "@/utils/community";
+import type { MemberRank } from "@/types/community";
 
 export function BoardScreen() {
   const navigate = useNavigate();
@@ -19,28 +23,39 @@ export function BoardScreen() {
   const [communityName, setCommunityName] = useState(
     "대형견 모임 (강남역 산책 모임)",
   );
-  const [categoryTags, setCategoryTags] = useState(["스포", "의상", "적극적 ~"]);
-  const [primaryCategoryId, setPrimaryCategoryId] = useState<number | null>(null);
+  const [categoryTags, setCategoryTags] = useState<string[]>([]);
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [filterCategoryId, setFilterCategoryId] = useState<number | null>(null);
+  const [myRank, setMyRank] = useState<MemberRank | null>(null);
+
+  const canManageCommunity = isCommunityManager(myRank);
 
   useEffect(() => {
     if (!boardId) return;
     const cid = Number(boardId);
     getCommunity(cid, { userId: getCurrentUserId() })
-      .then((res) => setCommunityName(res.data.communityName))
-      .catch(() => {});
+      .then((res) => {
+        setCommunityName(res.data.communityName);
+        setMyRank(res.data.myRank ?? null);
+      })
+      .catch(() => {
+        setMyRank(null);
+      });
     getCategoriesByCommunity(cid)
       .then((res) => {
-        const rows = res.data ?? [];
-        const labels = rows.map((c) => c.name).slice(0, 3);
-        if (labels.length > 0) setCategoryTags(labels);
-        if (rows[0]?.id != null) setPrimaryCategoryId(rows[0].id);
+        const rows = (res.data ?? []).map((c) => ({ id: c.id, name: c.name }));
+        setCategories(rows);
+        setCategoryTags(rows.map((c) => c.name));
       })
-      .catch(() => {});
+      .catch(() => {
+        setCategories([]);
+        setCategoryTags([]);
+      });
   }, [boardId]);
 
   useEffect(() => {
     loadPosts();
-  }, [sortBy, currentPage, boardId]);
+  }, [sortBy, currentPage, boardId, filterCategoryId]);
 
   const loadPosts = async () => {
     try {
@@ -48,6 +63,7 @@ export function BoardScreen() {
       const pageSize = 10;
       const res = await getPosts({
         communityId: boardId ? Number(boardId) : undefined,
+        categoryId: filterCategoryId ?? undefined,
         limit: pageSize,
         offset: (currentPage - 1) * pageSize,
       });
@@ -69,12 +85,33 @@ export function BoardScreen() {
     navigate(`/board/${boardId}/create`);
   };
 
+  const handleNavigateToManage = () => {
+    navigate(`/board/${boardId}/manage`);
+  };
+
   const handleNavigateToPost = (postId: number) => {
     navigate(`/post/${postId}`);
   };
 
   const handleToggleSortBy = () => {
     setSortBy(sortBy === "latest" ? "popular" : "latest");
+  };
+
+  const handleDeletePost = async (post: PostDTO) => {
+    const currentUserId = getCurrentUserId();
+    const isAuthor = post.userId === currentUserId;
+    const message = isAuthor
+      ? `"${post.title || post.content}" 게시글을 삭제하시겠습니까?`
+      : `관리자 권한으로 "${post.title || post.content}" 게시글을 삭제하시겠습니까?`;
+    if (!confirm(message)) return;
+
+    try {
+      await deletePost(post.id);
+      await loadPosts();
+    } catch (error) {
+      console.error("Failed to delete post:", error);
+      alert("게시글 삭제에 실패했습니다.");
+    }
   };
 
   return (
@@ -108,27 +145,33 @@ export function BoardScreen() {
           </Text>
         </View>
 
-        {/* Tags */}
-        <View style={styles.tagsContainer}>
-          {categoryTags.map((tag, i) => (
-            <View key={`${tag}-${i}`} style={styles.tag}>
-              <Text style={styles.tagText}>{tag}</Text>
-            </View>
-          ))}
-        </View>
+        {canManageCommunity ? (
+          <View style={styles.manageRow}>
+            <TouchableOpacity
+              style={styles.manageButton}
+              onPress={handleNavigateToManage}
+            >
+              <Settings2 size={18} color={colors.textPrimary} />
+              <Text style={styles.manageButtonText}>커뮤니티 관리</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         {/* Category and Write Button */}
         <View style={styles.actionsRow}>
-          <View style={styles.categoryContainer}>
-            <Text style={styles.categoryLabel}>카테고리</Text>
-            <Text style={styles.categoryValue}>
-              #{primaryCategoryId ?? "C"}
-            </Text>
-            <Text style={styles.arrow}>▸</Text>
-          </View>
-          <TouchableOpacity 
+          <CategorySelect
+            variant="inline"
+            includeAll
+            categories={categories}
+            value={filterCategoryId}
+            onChange={(id) => {
+              setFilterCategoryId(id);
+              setCurrentPage(1);
+            }}
+          />
+          <TouchableOpacity
             style={styles.writeButton}
-            onPress={() => navigate(`/board/${boardId}/create`)}
+            onPress={handleNavigateToCreatePost}
           >
             <Text style={styles.writeButtonText}>게시글 작성</Text>
             <Plus size={20} color={colors.textPrimary} />
@@ -164,21 +207,39 @@ export function BoardScreen() {
               <Text style={styles.tableCell}>로딩 중...</Text>
             </View>
           ) : posts.length > 0 ? (
-            posts.map((post) => (
-              <TouchableOpacity
-                key={post.id}
-                style={styles.tableRow}
-                onPress={() => navigate(`/post/${post.id}`)}
-              >
-                <Text style={[styles.tableCell, styles.col1]} numberOfLines={1}>
-                  {post.title || post.content}
-                </Text>
-                <Text style={[styles.tableCell, styles.col2]}>
-                  {post.createdAt ? post.createdAt.slice(0, 10) : ""}
-                </Text>
-                <Text style={[styles.tableCell, styles.col3]}>{post.viewCount}</Text>
-              </TouchableOpacity>
-            ))
+            posts.map((post) => {
+              const showDelete = canDeletePost(
+                post.userId,
+                getCurrentUserId(),
+                myRank,
+              );
+              return (
+                <View key={post.id} style={styles.tableRow}>
+                  <TouchableOpacity
+                    style={styles.tableRowMain}
+                    onPress={() => navigate(`/post/${post.id}`)}
+                  >
+                    <Text style={[styles.tableCell, styles.col1]} numberOfLines={1}>
+                      {post.title || post.content}
+                    </Text>
+                    <Text style={[styles.tableCell, styles.col2]}>
+                      {post.createdAt ? post.createdAt.slice(0, 10) : ""}
+                    </Text>
+                    <Text style={[styles.tableCell, styles.col3]}>
+                      {post.viewCount}
+                    </Text>
+                  </TouchableOpacity>
+                  {showDelete ? (
+                    <TouchableOpacity
+                      style={styles.rowDeleteButton}
+                      onPress={() => void handleDeletePost(post)}
+                    >
+                      <Trash2 size={18} color={colors.primary} />
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
+              );
+            })
           ) : (
             <View style={styles.tableRow}>
               <Text style={styles.tableCell}>게시글이 없습니다</Text>

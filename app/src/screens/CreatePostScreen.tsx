@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
 import { useNavigate, useParams } from "react-router";
-import { ChevronRight } from "lucide-react";
+import { CategorySelect, ImageUploader } from "@/components/common";
 import { createPost, getCategoriesByCommunity } from "@/services";
+import type { UploadedImage } from "@/types/storage";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { styles } from "@/styles/screens/CreatePostScreen.styles";
 import { colors } from "@/styles";
@@ -16,7 +17,7 @@ export function CreatePostScreen() {
   const [categoryId, setCategoryId] = useState(1);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
-  const [imageUrl, setImageUrl] = useState("");
+  const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
 
   useEffect(() => {
     const cid = boardId ? Number(boardId) : 1;
@@ -30,16 +31,6 @@ export function CreatePostScreen() {
         setCategories([]);
       });
   }, [boardId]);
-
-  const selectedCategoryName =
-    categories.find((c) => c.id === categoryId)?.name ?? `카테고리 #${categoryId}`;
-
-  const cycleCategory = () => {
-    if (categories.length === 0) return;
-    const idx = categories.findIndex((c) => c.id === categoryId);
-    const next = categories[(idx + 1) % categories.length];
-    setCategoryId(next.id);
-  };
 
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
@@ -55,7 +46,7 @@ export function CreatePostScreen() {
         userId: getCurrentUserId(),
         title,
         content,
-        image: imageUrl || undefined,
+        images: uploadedImages.map((img) => img.objectKey),
       });
       navigate(`/board/${boardId}`);
     } catch (error) {
@@ -80,14 +71,13 @@ export function CreatePostScreen() {
       </View>
 
       <ScrollView style={styles.scrollContainer}>
-        {/* Category Selection */}
-        <TouchableOpacity style={styles.categoryRow} onPress={cycleCategory}>
-          <Text style={styles.categoryLabel}>카테고리</Text>
-          <View style={styles.categoryValue}>
-            <Text style={styles.categoryText}>{selectedCategoryName}</Text>
-            <ChevronRight size={20} color={colors.textTertiary} />
-          </View>
-        </TouchableOpacity>
+        <CategorySelect
+          categories={categories}
+          value={categoryId}
+          onChange={(id) => {
+            if (id != null) setCategoryId(id);
+          }}
+        />
 
         {/* Title Input */}
         <View style={styles.inputSection}>
@@ -118,19 +108,7 @@ export function CreatePostScreen() {
         {/* Image Attachment */}
         <View style={styles.inputSection}>
           <Text style={styles.inputLabel}>사진 첨부</Text>
-          <View style={styles.imageSection}>
-            <Image
-              source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-              style={styles.attachedImage}
-            />
-            <TextInput
-              style={styles.imageUrlInput}
-              placeholder="https://m.blog.naver.com/pureljm108/1e020z02951"
-              placeholderTextColor={colors.textTertiary}
-              value={imageUrl}
-              onChangeText={setImageUrl}
-            />
-          </View>
+          <ImageUploader value={uploadedImages} onChange={setUploadedImages} />
         </View>
       </ScrollView>
 

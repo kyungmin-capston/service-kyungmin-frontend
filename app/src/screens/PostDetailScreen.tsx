@@ -8,16 +8,21 @@ import {
   TextInput,
 } from "react-native";
 import { useParams, useNavigate } from "react-router";
-import { ArrowLeft, Send, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ArrowLeft, Pencil, Send, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
 import {
   getPost,
   getComments,
   createComment,
   upsertPostReaction,
+  deletePost,
+  getCommunity,
 } from "@/services";
 import type { PostDTO } from "@/types/post";
+import type { MemberRank } from "@/types/community";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { canDeletePost } from "@/utils/community";
 import { nestComments, type CommentThread } from "@/utils/comments";
+import { getPostImageUrls } from "@/utils/imageUrl";
 import { styles } from "@/styles/screens/PostDetailScreen.styles";
 import { colors } from "@/styles";
 
@@ -35,6 +40,8 @@ export function PostDetailScreen() {
   const [dislikes, setDislikes] = useState(0);
   const [userVote, setUserVote] = useState<"like" | "dislike" | null>(null);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
 
   useEffect(() => {
     loadPost();
@@ -46,6 +53,14 @@ export function PostDetailScreen() {
       setLoading(true);
       const res = await getPost(Number(id));
       setPost(res.data);
+      try {
+        const communityRes = await getCommunity(res.data.communityId, {
+          userId: getCurrentUserId(),
+        });
+        setMyCommunityRank(communityRes.data.myRank ?? null);
+      } catch {
+        setMyCommunityRank(null);
+      }
     } catch (error) {
       console.error("Failed to load post:", error);
     } finally {
@@ -77,6 +92,29 @@ export function PostDetailScreen() {
       </View>
     );
   }
+
+  const postImageUrls = getPostImageUrls(post);
+  const currentUserId = getCurrentUserId();
+  const isAuthor = post.userId === currentUserId;
+  const canDelete = canDeletePost(post.userId, currentUserId, myCommunityRank);
+
+  const handleDeletePost = async () => {
+    const message = isAuthor
+      ? "이 게시글을 삭제하시겠습니까?"
+      : "관리자 권한으로 이 게시글을 삭제하시겠습니까?";
+    if (!confirm(message)) return;
+
+    try {
+      setDeleting(true);
+      await deletePost(post.id);
+      navigate(`/board/${post.communityId}`);
+    } catch (error) {
+      console.error("Failed to delete post:", error);
+      alert("게시글 삭제에 실패했습니다.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const submitReaction = async (type: "LIKE" | "DISLIKE") => {
     try {
@@ -158,7 +196,30 @@ export function PostDetailScreen() {
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>게시글</Text>
-        <View style={styles.headerSpacer} />
+        {isAuthor || canDelete ? (
+          <View style={styles.headerActions}>
+            {isAuthor ? (
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={() => navigate(`/post/${post.id}/edit`)}
+                disabled={deleting}
+              >
+                <Pencil size={22} color={colors.textPrimary} />
+              </TouchableOpacity>
+            ) : null}
+            {canDelete ? (
+              <TouchableOpacity
+                style={styles.headerActionButton}
+                onPress={() => void handleDeletePost()}
+                disabled={deleting}
+              >
+                <Trash2 size={22} color={colors.primary} />
+              </TouchableOpacity>
+            ) : null}
+          </View>
+        ) : (
+          <View style={styles.headerSpacer} />
+        )}
       </View>
 
       <ScrollView style={styles.content}>
@@ -193,8 +254,16 @@ export function PostDetailScreen() {
           ) : null}
           <Text style={styles.postContent}>{post.content}</Text>
 
-          {post.image ? (
-            <Image source={{ uri: post.image }} style={styles.postImage} />
+          {postImageUrls.length > 0 ? (
+            <View style={styles.postImages}>
+              {postImageUrls.map((url) => (
+                <Image
+                  key={url}
+                  source={{ uri: url }}
+                  style={styles.postImage}
+                />
+              ))}
+            </View>
           ) : null}
 
           <View style={styles.voteContainer}>

@@ -9,7 +9,9 @@ export interface PostDTO {
   userId: number;
   title: string;
   content: string;
+  /** 첫 번째 이미지 URL (하위 호환) */
   image: string | null;
+  images?: string[] | null;
   viewCount: number;
   createdAt: ISODateTimeString;
   updatedAt: ISODateTimeString;
@@ -30,6 +32,7 @@ export interface PostCreateDTO {
   title: string;
   content: string;
   image?: string | null;
+  images?: string[] | null;
 }
 
 /** PostController → PostUpdateDTO */
@@ -39,6 +42,7 @@ export interface PostUpdateDTO {
   title: string;
   content: string;
   image?: string | null;
+  images?: string[] | null;
 }
 
 export type PostReactionType = "LIKE" | "DISLIKE";
