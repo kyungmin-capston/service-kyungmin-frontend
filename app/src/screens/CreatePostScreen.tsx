@@ -1,6 +1,17 @@
 import { useState, useEffect } from "react";
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  TextInput,
+  Image,
+  Modal,
+  StyleSheet,
+} from "react-native";
 import { useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
+import { ChevronDown } from "lucide-react";
 import { CategorySelect, ImageUploader } from "@/components/common";
 import { createPost, getCategoriesByCommunity } from "@/services";
 import type { UploadedImage } from "@/types/storage";
@@ -17,10 +28,14 @@ export function CreatePostScreen() {
   const [categoryId, setCategoryId] = useState(1);
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [categoryPickerOpen, setCategoryPickerOpen] = useState(false);
+  const [categoriesFetched, setCategoriesFetched] = useState(false);
   const [uploadedImages, setUploadedImages] = useState<UploadedImage[]>([]);
 
   useEffect(() => {
     const cid = boardId ? Number(boardId) : 1;
+    setCategoriesFetched(false);
     getCategoriesByCommunity(cid)
       .then((res) => {
         const rows = (res.data ?? []).map((c) => ({ id: c.id, name: c.name }));
@@ -29,12 +44,28 @@ export function CreatePostScreen() {
       })
       .catch(() => {
         setCategories([]);
+      })
+      .finally(() => {
+        setCategoriesFetched(true);
       });
   }, [boardId]);
 
+  const selectedCategoryName =
+    categories.find((c) => c.id === categoryId)?.name ?? `카테고리 #${categoryId}`;
+
+  const handlePickCategory = (id: number) => {
+    setCategoryId(id);
+    setCategoryPickerOpen(false);
+  };
+
   const handleSubmit = async () => {
     if (!title.trim() || !content.trim()) {
-      alert("제목과 내용을 입력해주세요.");
+      toast.error("제목과 내용을 입력해주세요.");
+      return;
+    }
+
+    if (categoriesFetched && categories.length === 0) {
+      toast.error("게시할 카테고리가 없습니다.");
       return;
     }
 
@@ -48,10 +79,11 @@ export function CreatePostScreen() {
         content,
         images: uploadedImages.map((img) => img.objectKey),
       });
+      toast.success("게시글이 등록되었습니다.");
       navigate(`/board/${boardId}`);
     } catch (error) {
       console.error("Failed to create post:", error);
-      alert("게시글 작성에 실패했습니다.");
+      toast.error("게시글 작성에 실패했습니다.");
     }
   };
 
@@ -71,13 +103,42 @@ export function CreatePostScreen() {
       </View>
 
       <ScrollView style={styles.scrollContainer}>
-        <CategorySelect
-          categories={categories}
-          value={categoryId}
-          onChange={(id) => {
-            if (id != null) setCategoryId(id);
-          }}
-        />
+        {/* Category Selection — 드롭다운 */}
+        <View style={styles.categorySection}>
+          <Text style={styles.categorySectionLabel}>카테고리</Text>
+          <TouchableOpacity
+            style={[
+              styles.categorySelect,
+              (!categoriesFetched || categories.length === 0) && styles.categorySelectDisabled,
+            ]}
+            onPress={() => {
+              if (!categoriesFetched) return;
+              if (categories.length === 0) {
+                toast.error("등록된 카테고리가 없습니다.");
+                return;
+              }
+              setCategoryPickerOpen(true);
+            }}
+            activeOpacity={0.7}
+          >
+            <Text
+              style={[
+                styles.categorySelectText,
+                (!categoriesFetched ||
+                  (categoriesFetched && categories.length === 0)) &&
+                  styles.categorySelectTextMuted,
+              ]}
+              numberOfLines={1}
+            >
+              {!categoriesFetched
+                ? "카테고리를 불러오는 중..."
+                : categories.length === 0
+                  ? "등록된 카테고리가 없음"
+                  : selectedCategoryName}
+            </Text>
+            <ChevronDown size={20} color={colors.textTertiary} />
+          </TouchableOpacity>
+        </View>
 
         {/* Title Input */}
         <View style={styles.inputSection}>
@@ -111,6 +172,48 @@ export function CreatePostScreen() {
           <ImageUploader value={uploadedImages} onChange={setUploadedImages} />
         </View>
       </ScrollView>
+
+      <Modal
+        visible={categoryPickerOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCategoryPickerOpen(false)}
+      >
+        <View style={styles.categoryModalRoot}>
+          <TouchableOpacity
+            style={StyleSheet.absoluteFill}
+            activeOpacity={1}
+            onPress={() => setCategoryPickerOpen(false)}
+          />
+          <View style={styles.categoryModalSheet}>
+            <Text style={styles.categoryModalTitle}>카테고리 선택</Text>
+            <ScrollView
+              style={styles.categoryModalList}
+              keyboardShouldPersistTaps="handled"
+            >
+              {categories.map((cat) => {
+                const selected = cat.id === categoryId;
+                return (
+                  <TouchableOpacity
+                    key={cat.id}
+                    style={[styles.categoryOption, selected && styles.categoryOptionSelected]}
+                    onPress={() => handlePickCategory(cat.id)}
+                  >
+                    <Text
+                      style={[
+                        styles.categoryOptionText,
+                        selected && styles.categoryOptionTextSelected,
+                      ]}
+                    >
+                      {cat.name}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
 
       {/* Action Buttons */}
       <View style={styles.actionsContainer}>
