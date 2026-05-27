@@ -13,3 +13,7 @@ export const uploadImage = (file: File | Blob, filename = "image") => {
 /** 이미지 삭제 (DELETE /api/images?objectKey=...) */
 export const deleteImage = (objectKey: string) =>
   client.delete("/api/images", { params: { objectKey } });
+
+/** 이미지 조회 (GET /api/images/view?objectKey=...) */
+export const getImageUrl = (objectKey: string) =>
+  client.get<string>("/api/images/view", { params: { objectKey } });

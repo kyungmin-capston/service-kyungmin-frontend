@@ -541,4 +541,58 @@ export const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: 14,
   },
+  // floatingButton
+
+  floatingButton: {
+    position: "absolute",
+    bottom: spacing.xl,
+    right: spacing.xl,
+    backgroundColor: colors.accentYellow,
+    borderRadius: borderRadius.full,
+    width: 60,
+    height: 60,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  // 알러지 태그
+  allergyInputRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
+  },
+  allergyAddButton: {
+    backgroundColor: colors.primary,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.md,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  allergyTagsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  allergyTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.primaryLight,
+    borderRadius: borderRadius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    gap: 4,
+  },
+  allergyTagText: {
+    fontSize: 13,
+    color: colors.primary,
+  },
+  allergyHint: {
+    fontSize: 11,
+    color: colors.textTertiary,
+    marginTop: spacing.xs,
+  },  
 });
