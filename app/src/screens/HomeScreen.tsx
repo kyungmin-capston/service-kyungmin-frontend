@@ -22,8 +22,6 @@ import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 import { ImageUploader } from "@/components/common";
 import type { UploadedImage } from "@/types/storage";
 
-const PLACEHOLDER_IMG =
-  "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080";
 
 interface Community {
   id: number;
@@ -120,7 +118,7 @@ export function HomeScreen() {
         (res.data.content ?? []).map((c, i) => ({
           id: c.id,
           title: c.communityName ?? "모임",
-          image: PLACEHOLDER_IMG,
+          image: "",
           likes: Number(c.likeCount ?? 0),
           members: Number(c.memberCount ?? 0),
           liked: c.liked ?? false,
@@ -140,7 +138,7 @@ export function HomeScreen() {
           author: p.userNickname ?? "익명",
           likes: p.likeCount ?? 0,
           comments: p.commentCount ?? 0,
-          image: PLACEHOLDER_IMG,
+          image: "",
         }))
       );
     } catch {}
@@ -189,7 +187,7 @@ export function HomeScreen() {
         (res.data.content ?? []).map((c) => ({
           id: c.id,
           title: c.communityName ?? "모임",
-          image: PLACEHOLDER_IMG,
+          image: "",
           likes: Number(c.likeCount ?? 0),
           members: Number(c.memberCount ?? 0),
           liked: c.liked ?? false,
@@ -291,7 +289,7 @@ export function HomeScreen() {
           ) : (
             <View style={styles.dogCard}>
               <ImageWithFallback
-                src={petImageUrls[currentPet.id] ?? PLACEHOLDER_IMG}
+                src={petImageUrls[currentPet.id] ?? ""}
                 alt={currentPet.petName}
                 style={styles.dogImage}
               />
