@@ -50,7 +50,7 @@ export function KakaoMapView({ isTracking, onDistanceUpdate }: KakaoMapViewProps
 
   // 지도 초기화 (컨테이너 DOM이 있어야 함)
   useEffect(() => {
-    if (!isLoaded || !window.kakao?.maps) return;
+    if (!isLoaded || typeof window.kakao?.maps?.LatLng !== "function") return;
 
     const initMap = () => {
       const container = mapContainerRef.current;
@@ -73,8 +73,19 @@ export function KakaoMapView({ isTracking, onDistanceUpdate }: KakaoMapViewProps
     };
 
     const frame = requestAnimationFrame(initMap);
+
+    const container = mapContainerRef.current;
+    let resizeObserver: ResizeObserver | undefined;
+    if (container && typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        mapRef.current?.relayout();
+      });
+      resizeObserver.observe(container);
+    }
+
     return () => {
       cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
       markerRef.current = null;
       polylineRef.current = null;
       mapRef.current = null;
@@ -83,7 +94,7 @@ export function KakaoMapView({ isTracking, onDistanceUpdate }: KakaoMapViewProps
 
   // 마커·지도 중심·경로 갱신
   useEffect(() => {
-    if (!mapRef.current || !window.kakao?.maps) return;
+    if (!mapRef.current || typeof window.kakao?.maps?.LatLng !== "function") return;
 
     const latLng = new window.kakao.maps.LatLng(currentLocation.lat, currentLocation.lng);
     markerRef.current?.setPosition(latLng);
@@ -193,7 +204,13 @@ export function KakaoMapView({ isTracking, onDistanceUpdate }: KakaoMapViewProps
       )}
       <div
         ref={mapContainerRef}
-        style={{ width: "100%", height: "100%", minHeight: 200, visibility: isLoaded ? "visible" : "hidden" }}
+        style={{
+          width: "100%",
+          height: "100%",
+          minHeight: 240,
+          flex: 1,
+          visibility: isLoaded ? "visible" : "hidden",
+        }}
       />
     </View>
   );
