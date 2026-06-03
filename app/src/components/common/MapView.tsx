@@ -9,9 +9,15 @@ interface Location {
   lng: number;
 }
 
+export interface WalkPathPoint {
+  lat: number;
+  lng: number;
+  timestamp: number;
+}
+
 interface MapViewProps {
   isTracking: boolean;
-  onDistanceUpdate?: (distance: number, path?: Location[]) => void;
+  onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
 }
 
 const containerStyle = {

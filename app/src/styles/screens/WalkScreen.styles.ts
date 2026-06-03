@@ -20,11 +20,11 @@ export const styles = StyleSheet.create({
   },
   mapContainer: {
     flex: 1,
+    minHeight: 240,
     backgroundColor: colors.backgroundGreen,
-    justifyContent: "center",
-    alignItems: "center",
     margin: spacing.lg,
     borderRadius: borderRadius.xl,
+    overflow: "hidden",
   },
   mapText: {
     fontSize: 18,

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { Play, Pause } from "lucide-react";
 import { styles } from "@/styles/screens/WalkScreen.styles";
 import { colors } from "@/styles";
-import { MapView, StatCard } from "@/components/common";
+import { KakaoMapView, MapView, StatCard } from "@/components/common";
 
 export function WalkScreen() {
   const navigate = useNavigate();
@@ -89,16 +89,24 @@ export function WalkScreen() {
 
       {/* Map */}
       <View style={styles.mapContainer}>
-        {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+        {import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
+          <KakaoMapView
+            isTracking={isWalking && !isPaused}
+            onDistanceUpdate={handleDistanceUpdate}
+          />
+        ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
           <MapView isTracking={isWalking && !isPaused} onDistanceUpdate={handleDistanceUpdate} />
         ) : (
           <View style={styles.mapPlaceholder}>
             <Text style={styles.mapText}>🗺️ 지도 기능</Text>
             <Text style={styles.mapSubTextCentered}>
-              Google Maps API 키를 .env 파일에 설정하세요
+              app/.env에 카카오맵 API 키를 설정하세요
             </Text>
             <Text style={styles.mapSubTextSmall}>
-              📖 GOOGLE_MAPS_SETUP.md 참고
+              VITE_KAKAO_MAP_API_KEY=00b81a1311c71cc58fab5970162c516f
+            </Text>
+            <Text style={styles.mapSubTextSmall}>
+              📖 KAKAO_MAP_SETUP.md 참고
             </Text>
           </View>
         )}
