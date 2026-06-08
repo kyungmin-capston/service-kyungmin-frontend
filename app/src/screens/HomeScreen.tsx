@@ -19,8 +19,8 @@ import {
 import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
-import { ImageUploader } from "@/components/common";
 import type { UploadedImage } from "@/types/storage";
+import { ImageUploader, CategorySelect } from "@/components/common";
 
 
 interface Community {
@@ -42,9 +42,23 @@ interface PopularPost {
   image: string;
 }
 
+// 년/월/일 옵션 생성
+const currentYear = new Date().getFullYear();
+const YEAR_OPTIONS = Array.from({ length: 20 }, (_, i) => ({
+  id: currentYear - i,
+  name: `${currentYear - i}년`,
+}));
+const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => ({
+  id: i + 1,
+  name: `${i + 1}월`,
+}));
+const DAY_OPTIONS = Array.from({ length: 31 }, (_, i) => ({
+  id: i + 1,
+  name: `${i + 1}일`,
+}));
+
 const PET_FIELDS = [
   { label: "이름 *", key: "petName", placeholder: "예) 멍멍이" },
-  { label: "생년월일", key: "petBirth", placeholder: "예) 2020-01-01" },
   { label: "몸무게 (kg)", key: "petWeight", placeholder: "예) 5" },
 ] as const;
 
@@ -56,12 +70,15 @@ export function HomeScreen() {
   const [pets, setPets] = useState<PetDTO[]>([]);
   const [currentPetIndex, setCurrentPetIndex] = useState(0);
   const [showPetModal, setShowPetModal] = useState(false);
-  const [petForm, setPetForm] = useState({ petName: "", petBirth: "", petWeight: "" });
+  const [petForm, setPetForm] = useState({ petName: "", petWeight: "" });
   const [allergies, setAllergies] = useState<string[]>([]);
   const [allergyInput, setAllergyInput] = useState("");
   const [petSubmitting, setPetSubmitting] = useState(false);
   const [petImage, setPetImage] = useState<UploadedImage[]>([]);        // 추가
   const [petImageUrls, setPetImageUrls] = useState<Record<number, string>>({});  // 추가
+  const [petBirthYear, setPetBirthYear] = useState<number | null>(null);
+  const [petBirthMonth, setPetBirthMonth] = useState<number | null>(null);
+  const [petBirthDay, setPetBirthDay] = useState<number | null>(null);
 
   // 검색 오버레이
   const [showSearch, setShowSearch] = useState(false);
@@ -207,25 +224,34 @@ export function HomeScreen() {
   const handleRemoveAllergy = (item: string) => {
     setAllergies((prev) => prev.filter((a) => a !== item));
   };
-
   const handleAddPet = async () => {
   if (!petForm.petName.trim()) return;
   try {
     setPetSubmitting(true);
+
+    // 년/월/일 → "2020-01-15" 형식으로 조합
+    const petBirth =
+      petBirthYear && petBirthMonth && petBirthDay
+        ? `${petBirthYear}-${String(petBirthMonth).padStart(2, "0")}-${String(petBirthDay).padStart(2, "0")}`
+        : null;
+
     await createPet({
       userId,
       petName: petForm.petName.trim(),
-      petBirth: petForm.petBirth || null,
+      petBirth,
       petWeight: petForm.petWeight ? Number(petForm.petWeight) : null,
-      petImage: petImage[0]?.objectKey ?? null,  // 수정
+      petImage: petImage[0]?.objectKey ?? null,
       petAllergy: allergies.length > 0 ? allergies.join("|") : null,
     });
     await loadPets();
     setCurrentPetIndex(pets.length);
-    setPetForm({ petName: "", petBirth: "", petWeight: "" });
+    setPetForm({ petName: "", petWeight: "" });
     setAllergies([]);
     setAllergyInput("");
-    setPetImage([]);  // 추가
+    setPetImage([]);
+    setPetBirthYear(null);
+    setPetBirthMonth(null);
+    setPetBirthDay(null);
     setShowPetModal(false);
   } catch {
     alert("펫 등록에 실패했습니다.");
@@ -584,84 +610,120 @@ export function HomeScreen() {
             <View style={styles.petModalContent}>
               <Text style={styles.petModalTitle}>🐾 펫 등록</Text>
 
-              {PET_FIELDS.map((field) => (
-                <View key={field.key}>
-                  <Text style={styles.petModalLabel}>{field.label}</Text>
-                  <TextInput
-                    style={styles.petModalInput}
-                    placeholder={field.placeholder}
-                    placeholderTextColor={colors.placeholder}
-                    value={petForm[field.key]}
-                    onChangeText={(v) => setPetForm((prev) => ({ ...prev, [field.key]: v }))}
-                    keyboardType={field.key === "petWeight" ? "numeric" : "default"}
-                    editable={!petSubmitting}
-                  />
-                </View>
-              ))}
-              {/* 펫 사진 */}
-              <View>
-                <Text style={styles.petModalLabel}>펫 사진</Text>
-                <ImageUploader
-                  value={petImage}
-                  onChange={(imgs) => setPetImage(imgs.slice(0, 1))}
-                />
-              </View>
 
-              {/* 알러지 태그 입력 */}
-              <View>
-                <Text style={styles.petModalLabel}>알러지</Text>
-                <View style={styles.allergyInputRow}>
-                  <TextInput
-                    style={[styles.petModalInput, { flex: 1 }]}
-                    placeholder="예) 토마토"
-                    placeholderTextColor={colors.placeholder}
-                    value={allergyInput}
-                    onChangeText={setAllergyInput}
-                    onSubmitEditing={handleAddAllergy}
-                    returnKeyType="done"
-                    editable={!petSubmitting}
-                  />
-                  <TouchableOpacity
-                    style={styles.allergyAddButton}
-                    onPress={handleAddAllergy}
-                  >
-                    <Plus size={18} color={colors.white} />
-                  </TouchableOpacity>
-                </View>
+{/* 이름/몸무게 필드 */}
+{PET_FIELDS.map((field) => (
+  <View key={field.key}>
+    <Text style={styles.petModalLabel}>{field.label}</Text>
+    <TextInput
+      style={styles.petModalInput}
+      placeholder={field.placeholder}
+      placeholderTextColor={colors.placeholder}
+      value={petForm[field.key]}
+      onChangeText={(v) => setPetForm((prev) => ({ ...prev, [field.key]: v }))}
+      keyboardType={field.key === "petWeight" ? "numeric" : "default"}
+      editable={!petSubmitting}
+    />
+  </View>
+))}
 
-                {allergies.length > 0 && (
-                  <View style={styles.allergyTagsRow}>
-                    {allergies.map((item) => (
-                      <TouchableOpacity
-                        key={item}
-                        style={styles.allergyTag}
-                        onPress={() => handleRemoveAllergy(item)}
-                      >
-                        <Text style={styles.allergyTagText}>{item}</Text>
-                        <X size={12} color={colors.primary} />
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                )}
-                <Text style={styles.allergyHint}>태그를 누르면 삭제돼요</Text>
-              </View>
+{/* 생년월일 */}
+<View>
+  <Text style={styles.petModalLabel}>생년월일</Text>
+  <View style={{ flexDirection: "row", gap: 8 }}>
+    <View style={{ flex: 3 }}>
+      <CategorySelect
+        categories={YEAR_OPTIONS}
+        value={petBirthYear}
+        onChange={(id) => setPetBirthYear(id)}
+        label="년"
+        variant="inline"
+        disabled={petSubmitting}
+      />
+    </View>
+    <View style={{ flex: 2 }}>
+      <CategorySelect
+        categories={MONTH_OPTIONS}
+        value={petBirthMonth}
+        onChange={(id) => setPetBirthMonth(id)}
+        label="월"
+        variant="inline"
+        disabled={petSubmitting}
+      />
+    </View>
+    <View style={{ flex: 2 }}>
+      <CategorySelect
+        categories={DAY_OPTIONS}
+        value={petBirthDay}
+        onChange={(id) => setPetBirthDay(id)}
+        label="일"
+        variant="inline"
+        disabled={petSubmitting}
+      />
+    </View>
+  </View>
+</View>
 
-              <TouchableOpacity
-                style={styles.petModalSubmit}
-                onPress={handleAddPet}
-                disabled={petSubmitting}
-              >
-                <Text style={styles.petModalSubmitText}>
-                  {petSubmitting ? "등록 중..." : "등록하기"}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.petModalCancel}
-                onPress={() => setShowPetModal(false)}
-                disabled={petSubmitting}
-              >
-                <Text style={styles.petModalCancelText}>취소</Text>
-              </TouchableOpacity>
+{/* 펫 사진 */}
+<View>
+  <Text style={styles.petModalLabel}>펫 사진</Text>
+  <ImageUploader
+    value={petImage}
+    onChange={(imgs) => setPetImage(imgs.slice(0, 1))}
+  />
+</View>
+
+{/* 알러지 */}
+<View>
+  <Text style={styles.petModalLabel}>알러지</Text>
+  <View style={styles.allergyInputRow}>
+    <TextInput
+      style={[styles.petModalInput, { flex: 1 }]}
+      placeholder="예) 토마토"
+      placeholderTextColor={colors.placeholder}
+      value={allergyInput}
+      onChangeText={setAllergyInput}
+      onSubmitEditing={handleAddAllergy}
+      returnKeyType="done"
+      editable={!petSubmitting}
+    />
+    <TouchableOpacity style={styles.allergyAddButton} onPress={handleAddAllergy}>
+      <Plus size={18} color={colors.white} />
+    </TouchableOpacity>
+  </View>
+  {allergies.length > 0 && (
+    <View style={styles.allergyTagsRow}>
+      {allergies.map((item) => (
+        <TouchableOpacity
+          key={item}
+          style={styles.allergyTag}
+          onPress={() => handleRemoveAllergy(item)}
+        >
+          <Text style={styles.allergyTagText}>{item}</Text>
+          <X size={12} color={colors.primary} />
+        </TouchableOpacity>
+      ))}
+    </View>
+  )}
+  <Text style={styles.allergyHint}>태그를 누르면 삭제돼요</Text>
+</View>
+
+<TouchableOpacity
+  style={styles.petModalSubmit}
+  onPress={handleAddPet}
+  disabled={petSubmitting}
+>
+  <Text style={styles.petModalSubmitText}>
+    {petSubmitting ? "등록 중..." : "등록하기"}
+  </Text>
+</TouchableOpacity>
+<TouchableOpacity
+  style={styles.petModalCancel}
+  onPress={() => setShowPetModal(false)}
+  disabled={petSubmitting}
+>
+  <Text style={styles.petModalCancelText}>취소</Text>
+</TouchableOpacity>
             </View>
           </ScrollView>
         </View>
