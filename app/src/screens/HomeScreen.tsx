@@ -11,20 +11,17 @@ import { useNavigate } from "react-router";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { styles } from "@/styles/screens/HomeScreen.styles";
 import { colors } from "@/styles";
-import { searchCommunities, toggleCommunityLike, getPosts, getRegions, getRegionDetails } from "@/services";
+import {
+  searchCommunities, toggleCommunityLike, getPosts,
+  getRegions, getRegionDetails,
+  createPet, getUserPets, getImageUrl
+} from "@/services";
+import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
+import { ImageUploader } from "@/components/common";
+import type { UploadedImage } from "@/types/storage";
 
-const PLACEHOLDER_IMG =
-  "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080";
-
-interface Pet {
-  id: number;
-  name: string;
-  age: string;
-  breed: string;
-  image: string;
-}
 
 interface Community {
   id: number;
@@ -46,9 +43,9 @@ interface PopularPost {
 }
 
 const PET_FIELDS = [
-  { label: "이름 *", key: "name", placeholder: "예) 멍멍이" },
-  { label: "나이", key: "age", placeholder: "예) 3살" },
-  { label: "견종/묘종", key: "breed", placeholder: "예) 리트리버" },
+  { label: "이름 *", key: "petName", placeholder: "예) 멍멍이" },
+  { label: "생년월일", key: "petBirth", placeholder: "예) 2020-01-01" },
+  { label: "몸무게 (kg)", key: "petWeight", placeholder: "예) 5" },
 ] as const;
 
 export function HomeScreen() {
@@ -56,10 +53,15 @@ export function HomeScreen() {
   const userId = getCurrentUserId();
 
   // 펫
-  const [pets, setPets] = useState<Pet[]>([]);
+  const [pets, setPets] = useState<PetDTO[]>([]);
   const [currentPetIndex, setCurrentPetIndex] = useState(0);
   const [showPetModal, setShowPetModal] = useState(false);
-  const [petForm, setPetForm] = useState({ name: "", age: "", breed: "" });
+  const [petForm, setPetForm] = useState({ petName: "", petBirth: "", petWeight: "" });
+  const [allergies, setAllergies] = useState<string[]>([]);
+  const [allergyInput, setAllergyInput] = useState("");
+  const [petSubmitting, setPetSubmitting] = useState(false);
+  const [petImage, setPetImage] = useState<UploadedImage[]>([]);        // 추가
+  const [petImageUrls, setPetImageUrls] = useState<Record<number, string>>({});  // 추가
 
   // 검색 오버레이
   const [showSearch, setShowSearch] = useState(false);
@@ -78,6 +80,7 @@ export function HomeScreen() {
   const [communities, setCommunities] = useState<Community[]>([]);
   const [popularPosts, setPopularPosts] = useState<PopularPost[]>([]);
 
+  useEffect(() => { loadPets(); }, []);
   useEffect(() => { loadCommunities(); }, [sortType]);
   useEffect(() => { loadPopularPosts(); }, []);
   useEffect(() => {
@@ -85,8 +88,28 @@ export function HomeScreen() {
   }, []);
   useEffect(() => {
     if (!selectedRegion) { setDetails([]); return; }
-    getRegionDetails(selectedRegion.id).then((r) => setDetails(r.data ?? [])).catch(() => {});
+    getRegionDetails(selectedRegion.id!).then((r) => setDetails(r.data ?? [])).catch(() => {});
   }, [selectedRegion]);
+
+  const loadPets = async () => {
+  try {
+    const res = await getUserPets(userId);
+    const petList = res.data ?? [];
+    setPets(petList);
+    const urlMap: Record<number, string> = {};
+    await Promise.all(
+      petList.map(async (pet) => {
+        if (pet.petImage) {
+          try {
+            const imgRes = await getImageUrl(pet.petImage);
+            urlMap[pet.id] = imgRes.data;
+          } catch {}
+        }
+      })
+    );
+    setPetImageUrls(urlMap);
+  } catch {}
+};
 
   const loadCommunities = async () => {
     try {
@@ -95,7 +118,7 @@ export function HomeScreen() {
         (res.data.content ?? []).map((c, i) => ({
           id: c.id,
           title: c.communityName ?? "모임",
-          image: PLACEHOLDER_IMG,
+          image: "",
           likes: Number(c.likeCount ?? 0),
           members: Number(c.memberCount ?? 0),
           liked: c.liked ?? false,
@@ -115,7 +138,7 @@ export function HomeScreen() {
           author: p.userNickname ?? "익명",
           likes: p.likeCount ?? 0,
           comments: p.commentCount ?? 0,
-          image: PLACEHOLDER_IMG,
+          image: "",
         }))
       );
     } catch {}
@@ -164,7 +187,7 @@ export function HomeScreen() {
         (res.data.content ?? []).map((c) => ({
           id: c.id,
           title: c.communityName ?? "모임",
-          image: PLACEHOLDER_IMG,
+          image: "",
           likes: Number(c.likeCount ?? 0),
           members: Number(c.memberCount ?? 0),
           liked: c.liked ?? false,
@@ -174,20 +197,42 @@ export function HomeScreen() {
     } catch {} finally { setSearching(false); }
   };
 
-  const handleAddPet = () => {
-    if (!petForm.name.trim()) return;
-    const newPet: Pet = {
-      id: Date.now(),
-      name: petForm.name,
-      age: petForm.age,
-      breed: petForm.breed,
-      image: PLACEHOLDER_IMG,
-    };
-    setPets((prev) => [...prev, newPet]);
-    setCurrentPetIndex(pets.length);
-    setPetForm({ name: "", age: "", breed: "" });
-    setShowPetModal(false);
+  const handleAddAllergy = () => {
+    const trimmed = allergyInput.trim();
+    if (!trimmed || allergies.includes(trimmed)) return;
+    setAllergies((prev) => [...prev, trimmed]);
+    setAllergyInput("");
   };
+
+  const handleRemoveAllergy = (item: string) => {
+    setAllergies((prev) => prev.filter((a) => a !== item));
+  };
+
+  const handleAddPet = async () => {
+  if (!petForm.petName.trim()) return;
+  try {
+    setPetSubmitting(true);
+    await createPet({
+      userId,
+      petName: petForm.petName.trim(),
+      petBirth: petForm.petBirth || null,
+      petWeight: petForm.petWeight ? Number(petForm.petWeight) : null,
+      petImage: petImage[0]?.objectKey ?? null,  // 수정
+      petAllergy: allergies.length > 0 ? allergies.join("|") : null,
+    });
+    await loadPets();
+    setCurrentPetIndex(pets.length);
+    setPetForm({ petName: "", petBirth: "", petWeight: "" });
+    setAllergies([]);
+    setAllergyInput("");
+    setPetImage([]);  // 추가
+    setShowPetModal(false);
+  } catch {
+    alert("펫 등록에 실패했습니다.");
+  } finally {
+    setPetSubmitting(false);
+  }
+};
 
   const isAddSlide = pets.length > 0 && currentPetIndex === pets.length;
   const currentPet = pets[currentPetIndex];
@@ -244,14 +289,18 @@ export function HomeScreen() {
           ) : (
             <View style={styles.dogCard}>
               <ImageWithFallback
-                src={currentPet.image}
-                alt={currentPet.name}
+                src={petImageUrls[currentPet.id] ?? ""}
+                alt={currentPet.petName}
                 style={styles.dogImage}
               />
               <View style={styles.dogInfo}>
-                <Text style={styles.dogName}>{`이름 · ${currentPet.name}`}</Text>
-                <Text style={styles.dogDetails}>{`나이 · ${currentPet.age}`}</Text>
-                <Text style={styles.dogDetails}>{`견종 · ${currentPet.breed}`}</Text>
+                <Text style={styles.dogName}>{`이름 · ${currentPet.petName}`}</Text>
+                {currentPet.petBirth && (
+                  <Text style={styles.dogDetails}>{`생일 · ${currentPet.petBirth}`}</Text>
+                )}
+                {currentPet.petWeight && (
+                  <Text style={styles.dogDetails}>{`몸무게 · ${currentPet.petWeight}kg`}</Text>
+                )}
               </View>
               <TouchableOpacity style={styles.walkButton} onPress={() => navigate("/walk")}>
                 <Text style={styles.walkButtonText}>산책</Text>
@@ -385,6 +434,14 @@ export function HomeScreen() {
         )}
       </ScrollView>
 
+      {/* 모임 생성 플로팅 버튼 */}
+      <TouchableOpacity
+        style={styles.floatingButton}
+        onPress={() => navigate("/groups/create")}
+      >
+        <Plus size={24} color={colors.textPrimary} />
+      </TouchableOpacity>
+
       {/* 검색 오버레이 */}
       {showSearch && (
         <Animated.View
@@ -401,7 +458,6 @@ export function HomeScreen() {
             },
           ]}
         >
-          {/* 검색 헤더 */}
           <View style={styles.searchOverlayHeader}>
             <View style={styles.searchOverlayInput}>
               <Search size={18} color={colors.white} />
@@ -426,7 +482,6 @@ export function HomeScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* 지역 필터 */}
           <View style={styles.searchFilterRow}>
             <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               <View style={{ flexDirection: "row" }}>
@@ -454,7 +509,6 @@ export function HomeScreen() {
             </ScrollView>
           </View>
 
-          {/* 구/군 필터 */}
           {selectedRegion && details.length > 0 && (
             <View style={styles.searchFilterRow}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
@@ -481,12 +535,10 @@ export function HomeScreen() {
             </View>
           )}
 
-          {/* 검색 버튼 */}
           <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
             <Text style={styles.searchButtonText}>검색</Text>
           </TouchableOpacity>
 
-          {/* 검색 결과 */}
           <ScrollView style={{ flex: 1, marginTop: 8 }}>
             {searching && (
               <View style={styles.emptyState}>
@@ -528,27 +580,90 @@ export function HomeScreen() {
         onRequestClose={() => setShowPetModal(false)}
       >
         <View style={styles.petModalOverlay}>
-          <View style={styles.petModalContent}>
-            <Text style={styles.petModalTitle}>🐾 펫 등록</Text>
-            {PET_FIELDS.map((field) => (
-              <View key={field.key}>
-                <Text style={styles.petModalLabel}>{field.label}</Text>
-                <TextInput
-                  style={styles.petModalInput}
-                  placeholder={field.placeholder}
-                  placeholderTextColor={colors.placeholder}
-                  value={petForm[field.key]}
-                  onChangeText={(v) => setPetForm((prev) => ({ ...prev, [field.key]: v }))}
+          <ScrollView>
+            <View style={styles.petModalContent}>
+              <Text style={styles.petModalTitle}>🐾 펫 등록</Text>
+
+              {PET_FIELDS.map((field) => (
+                <View key={field.key}>
+                  <Text style={styles.petModalLabel}>{field.label}</Text>
+                  <TextInput
+                    style={styles.petModalInput}
+                    placeholder={field.placeholder}
+                    placeholderTextColor={colors.placeholder}
+                    value={petForm[field.key]}
+                    onChangeText={(v) => setPetForm((prev) => ({ ...prev, [field.key]: v }))}
+                    keyboardType={field.key === "petWeight" ? "numeric" : "default"}
+                    editable={!petSubmitting}
+                  />
+                </View>
+              ))}
+              {/* 펫 사진 */}
+              <View>
+                <Text style={styles.petModalLabel}>펫 사진</Text>
+                <ImageUploader
+                  value={petImage}
+                  onChange={(imgs) => setPetImage(imgs.slice(0, 1))}
                 />
               </View>
-            ))}
-            <TouchableOpacity style={styles.petModalSubmit} onPress={handleAddPet}>
-              <Text style={styles.petModalSubmitText}>등록하기</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.petModalCancel} onPress={() => setShowPetModal(false)}>
-              <Text style={styles.petModalCancelText}>취소</Text>
-            </TouchableOpacity>
-          </View>
+
+              {/* 알러지 태그 입력 */}
+              <View>
+                <Text style={styles.petModalLabel}>알러지</Text>
+                <View style={styles.allergyInputRow}>
+                  <TextInput
+                    style={[styles.petModalInput, { flex: 1 }]}
+                    placeholder="예) 토마토"
+                    placeholderTextColor={colors.placeholder}
+                    value={allergyInput}
+                    onChangeText={setAllergyInput}
+                    onSubmitEditing={handleAddAllergy}
+                    returnKeyType="done"
+                    editable={!petSubmitting}
+                  />
+                  <TouchableOpacity
+                    style={styles.allergyAddButton}
+                    onPress={handleAddAllergy}
+                  >
+                    <Plus size={18} color={colors.white} />
+                  </TouchableOpacity>
+                </View>
+
+                {allergies.length > 0 && (
+                  <View style={styles.allergyTagsRow}>
+                    {allergies.map((item) => (
+                      <TouchableOpacity
+                        key={item}
+                        style={styles.allergyTag}
+                        onPress={() => handleRemoveAllergy(item)}
+                      >
+                        <Text style={styles.allergyTagText}>{item}</Text>
+                        <X size={12} color={colors.primary} />
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
+                <Text style={styles.allergyHint}>태그를 누르면 삭제돼요</Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.petModalSubmit}
+                onPress={handleAddPet}
+                disabled={petSubmitting}
+              >
+                <Text style={styles.petModalSubmitText}>
+                  {petSubmitting ? "등록 중..." : "등록하기"}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.petModalCancel}
+                onPress={() => setShowPetModal(false)}
+                disabled={petSubmitting}
+              >
+                <Text style={styles.petModalCancelText}>취소</Text>
+              </TouchableOpacity>
+            </View>
+          </ScrollView>
         </View>
       </Modal>
     </View>

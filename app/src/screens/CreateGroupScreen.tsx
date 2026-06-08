@@ -1,127 +1,186 @@
-import { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Image } from "react-native";
+import { useState, useEffect } from "react";
+import { View, Text, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import { useNavigate } from "react-router";
-import { ChevronDown } from "lucide-react";
 import { styles } from "@/styles/screens/CreateGroupScreen.styles";
 import { colors } from "@/styles";
+import { createCommunity, getRegions, getRegionDetails } from "@/services";
+import { getCurrentUserId } from "@/utils/authStorage";
+import type { RegionDTO, RegionDetailDTO } from "@/types/region";
+import { CategorySelect, ImageUploader } from "@/components/common";
+import type { UploadedImage } from "@/types/storage";
 
 export function CreateGroupScreen() {
   const navigate = useNavigate();
-  const [city, setCity] = useState("서울");
-  const [district, setDistrict] = useState("강남구");
-  const [groupName, setGroupName] = useState("");
-  const [description1, setDescription1] = useState("");
-  const [description2, setDescription2] = useState("");
-  const [members, setMembers] = useState("");
 
-  const handleSubmit = () => {
-    // Handle group creation
-    navigate("/groups");
-  };
+  const [communityName, setCommunityName] = useState("");
+  const [simpleIntroduce, setSimpleIntroduce] = useState("");
+  const [introduce, setIntroduce] = useState("");
+  const [uploadedImage, setUploadedImage] = useState<UploadedImage[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleCancel = () => {
-    navigate("/groups");
+  // 지역
+  const [regions, setRegions] = useState<RegionDTO[]>([]);
+  const [details, setDetails] = useState<RegionDetailDTO[]>([]);
+  const [selectedRegionId, setSelectedRegionId] = useState<number | null>(null);
+  const [selectedDetailId, setSelectedDetailId] = useState<number | null>(null);
+
+  useEffect(() => {
+    getRegions().then((r) => setRegions(r.data ?? [])).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!selectedRegionId) { setDetails([]); setSelectedDetailId(null); return; }
+    getRegionDetails(selectedRegionId).then((r) => setDetails(r.data ?? [])).catch(() => {});
+  }, [selectedRegionId]);
+
+  // CategorySelect 형식에 맞게 변환
+  const regionOptions = regions
+    .filter((r) => r.id != null && r.regionName != null)
+    .map((r) => ({ id: r.id!, name: r.regionName! }));
+
+  const detailOptions = details
+    .filter((d) => d.id != null && d.regionDetailName != null)
+    .map((d) => ({ id: d.id!, name: d.regionDetailName! }));
+
+  const handleSubmit = async () => {
+    if (!communityName.trim()) {
+      alert("모임 이름을 입력해주세요.");
+      return;
+    }
+    if (!simpleIntroduce.trim()) {
+      alert("모임 간단 소개를 입력해주세요.");
+      return;
+    }
+    if (!selectedRegionId) {
+      alert("지역을 선택해주세요.");
+      return;
+    }
+    try {
+      setSubmitting(true);
+      await createCommunity({
+        communityName: communityName.trim(),
+        regionId: selectedRegionId,
+        regionDetailId: selectedDetailId ?? null,
+        simpleIntroduce: simpleIntroduce.trim(),
+        introduce: introduce.trim(),
+        userId: getCurrentUserId(),
+        imageUrl: uploadedImage[0]?.objectKey ?? null,
+      });
+      navigate("/groups");
+    } catch {
+      alert("모임 생성에 실패했습니다.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <View style={styles.container}>
-      {/* Header */}
+      {/* 헤더 */}
       <View style={styles.header}>
-        <Image
-          source={{ uri: "https://images.unsplash.com/photo-1741666033972-3e8b1f9fe6d7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwZXQlMjBwcm9maWxlJTIwcGljdHVyZXxlbnwxfHx8fDE3NzYzODg1MzJ8MA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-          style={styles.headerAvatar}
-        />
         <Text style={styles.headerTitle}>새로운 모임 만들기</Text>
       </View>
 
       <ScrollView style={styles.scrollContainer}>
-        {/* Location Selectors */}
+        {/* 지역 선택 - 처음부터 나란히 */}
         <View style={styles.locationRow}>
-          <TouchableOpacity style={styles.dropdown}>
-            <Text style={styles.dropdownText}>{city}</Text>
-            <ChevronDown size={16} color={colors.textSecondary} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.dropdown}>
-            <Text style={styles.dropdownText}>{district}</Text>
-            <ChevronDown size={16} color={colors.textSecondary} />
-          </TouchableOpacity>
-        </View>
-
-        {/* Profile Image */}
-        <View style={styles.imageSection}>
-          <Image
-            source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-            style={styles.profileImage}
-          />
-          <TextInput
-            style={styles.imageUrlInput}
-            placeholder="https://m.blog.naver.com/pureljm108/1e020z02951"
-            placeholderTextColor={colors.textTertiary}
+        <View style={{ flex: 1 }}>
+          <CategorySelect
+            categories={regionOptions}
+            value={selectedRegionId}
+            onChange={(id) => {
+              setSelectedRegionId(id);
+              setSelectedDetailId(null);
+            }}
+            label="지역"
+            disabled={submitting}
+            variant="inline"
           />
         </View>
-
-        {/* Group Name */}
+        <View style={{ flex: 1 }}>
+        <CategorySelect
+          categories={detailOptions}
+          value={selectedDetailId}
+          onChange={(id) => setSelectedDetailId(id)}
+          label="구/군"
+          includeAll
+          allLabel="전체"
+          disabled={submitting}
+          variant="inline"
+        />
+      </View>
+    </View>
+        {/* 모임 이미지 */}
         <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>모임 이름</Text>
+          <Text style={styles.inputLabel}>모임 이미지</Text>
+          <ImageUploader
+            value={uploadedImage}
+            onChange={(imgs) => setUploadedImage(imgs.slice(0, 1))}
+            maxCount={1}
+          />
+        </View>
+
+        {/* 모임 이름 */}
+        <View style={styles.inputSection}>
+          <Text style={styles.inputLabel}>모임 이름 *</Text>
           <TextInput
             style={styles.inputBox}
-            placeholder="강한공모"
+            placeholder="모임 이름을 입력하세요"
             placeholderTextColor={colors.placeholder}
-            value={groupName}
-            onChangeText={setGroupName}
+            value={communityName}
+            onChangeText={setCommunityName}
+            editable={!submitting}
           />
         </View>
 
-        {/* Description 1 */}
+        {/* 간단 소개 */}
         <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>모임 간단 소개</Text>
+          <Text style={styles.inputLabel}>모임 간단 소개 *</Text>
           <TextInput
             style={styles.inputBox}
-            placeholder="강남구에서 만나서 산책합시다! 진짜.. 강남시.."
+            placeholder="한 줄로 모임을 소개해주세요"
             placeholderTextColor={colors.placeholder}
-            value={description1}
-            onChangeText={setDescription1}
+            value={simpleIntroduce}
+            onChangeText={setSimpleIntroduce}
+            editable={!submitting}
           />
         </View>
 
-        {/* Description 2 */}
+        {/* 소개글 */}
         <View style={styles.inputSection}>
           <Text style={styles.inputLabel}>모임 소개글</Text>
           <TextInput
             style={styles.textArea}
-            placeholder="(선택사항)"
+            placeholder="모임을 자세히 소개해주세요 (선택사항)"
             placeholderTextColor={colors.placeholder}
-            value={description2}
-            onChangeText={setDescription2}
+            value={introduce}
+            onChangeText={setIntroduce}
             multiline
             textAlignVertical="top"
-          />
-        </View>
-
-        {/* Members */}
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>모임 수제한</Text>
-          <TextInput
-            style={styles.inputBox}
-            placeholder="(선택사항)"
-            placeholderTextColor={colors.placeholder}
-            value={members}
-            onChangeText={setMembers}
-            keyboardType="numeric"
+            editable={!submitting}
           />
         </View>
       </ScrollView>
 
-      {/* Action Buttons */}
+      {/* 하단 버튼 */}
       <View style={styles.actionsContainer}>
-        <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
+        <TouchableOpacity
+          style={styles.cancelButton}
+          onPress={() => navigate("/groups")}
+          disabled={submitting}
+        >
           <Text style={styles.cancelButtonText}>취소</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitButtonText}>확인</Text>
+        <TouchableOpacity
+          style={styles.submitButton}
+          onPress={handleSubmit}
+          disabled={submitting}
+        >
+          <Text style={styles.submitButtonText}>
+            {submitting ? "생성 중..." : "확인"}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
   );
 }
-
