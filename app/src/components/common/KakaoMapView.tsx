@@ -35,7 +35,8 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
 
   const [currentLocation, setCurrentLocation] = useState<Location>(defaultCenter);
   const [path, setPath] = useState<Location[]>([]);
-  const [, setTotalDistance] = useState(0);
+  const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
+  const [totalDistance, setTotalDistance] = useState(0);
 
   const calculateDistance = useCallback((lat1: number, lon1: number, lat2: number, lon2: number): number => {
     const R = 6371;
@@ -165,14 +166,9 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
     mapRef.current.panTo(lastLatLng);
   }, [initialPath]);
 
-  // If an initialPath is provided, populate the map with it
   useEffect(() => {
-    if (!initialPath || initialPath.length === 0) return;
-    const mapped = initialPath.map((p) => ({ lat: p.lat, lng: p.lng }));
-    setPath(mapped);
-    const last = initialPath[initialPath.length - 1];
-    setCurrentLocation({ lat: last.lat, lng: last.lng });
-  }, [initialPath]);
+    onDistanceUpdate?.(totalDistance, pathPoints);
+  }, [totalDistance, pathPoints, onDistanceUpdate]);
 
   // GPS 추적
   useEffect(() => {
@@ -189,6 +185,7 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
           };
           setCurrentLocation(newLocation);
           setPath([newLocation]);
+          setPathPoints([{ ...newLocation, timestamp: Date.now() }]);
         },
         (error) => console.error("Error getting location:", error)
       );
@@ -212,15 +209,12 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
                 newLocation.lng
               );
 
-              setTotalDistance((prev) => {
-                const newTotal = prev + distance;
-                const pathWithTimestamp = updatedPath.map((loc, idx) => ({
-                  ...loc,
-                  timestamp: Date.now() - (updatedPath.length - idx - 1) * 1000,
-                }));
-                onDistanceUpdate?.(newTotal, pathWithTimestamp);
-                return newTotal;
-              });
+              const pathWithTimestamp = updatedPath.map((loc, idx) => ({
+                ...loc,
+                timestamp: Date.now() - (updatedPath.length - idx - 1) * 1000,
+              }));
+              setPathPoints(pathWithTimestamp);
+              setTotalDistance((prevTotal) => prevTotal + distance);
             }
 
             return updatedPath;

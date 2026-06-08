@@ -34,7 +34,8 @@ const defaultCenter = {
 export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewProps) {
   const [currentLocation, setCurrentLocation] = useState<Location>(defaultCenter);
   const [path, setPath] = useState<Location[]>([]);
-  const [, setTotalDistance] = useState(0);
+  const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
+  const [totalDistance, setTotalDistance] = useState(0);
   const [map, setMap] = useState<google.maps.Map | null>(null);
 
   const { isLoaded, loadError } = useJsApiLoader({
@@ -73,6 +74,7 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
           };
           setCurrentLocation(newLocation);
           setPath([newLocation]);
+          setPathPoints([{ ...newLocation, timestamp: Date.now() }]);
 
           // 지도 중심 이동
           if (map) {
@@ -105,16 +107,12 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
                 newLocation.lng
               );
 
-              setTotalDistance((prev) => {
-                const newTotal = prev + distance;
-                // path에 timestamp 추가
-                const pathWithTimestamp = updatedPath.map((loc, idx) => ({
-                  ...loc,
-                  timestamp: Date.now() - (updatedPath.length - idx - 1) * 1000,
-                }));
-                onDistanceUpdate?.(newTotal, pathWithTimestamp);
-                return newTotal;
-              });
+              const pathWithTimestamp = updatedPath.map((loc, idx) => ({
+                ...loc,
+                timestamp: Date.now() - (updatedPath.length - idx - 1) * 1000,
+              }));
+              setPathPoints(pathWithTimestamp);
+              setTotalDistance((prevTotal) => prevTotal + distance);
             }
 
             return updatedPath;
@@ -151,12 +149,17 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
 
     const mapped = initialPath.map((p) => ({ lat: p.lat, lng: p.lng }));
     setPath(mapped);
+    setPathPoints(initialPath);
     const last = initialPath[initialPath.length - 1];
     setCurrentLocation({ lat: last.lat, lng: last.lng });
     if (map) {
       map.panTo({ lat: last.lat, lng: last.lng });
     }
   }, [initialPath, map]);
+
+  useEffect(() => {
+    onDistanceUpdate?.(totalDistance, pathPoints);
+  }, [totalDistance, pathPoints, onDistanceUpdate]);
 
   const onLoad = useCallback((map: google.maps.Map) => {
     setMap(map);
