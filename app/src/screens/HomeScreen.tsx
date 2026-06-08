@@ -302,7 +302,7 @@ export function HomeScreen() {
                   <Text style={styles.dogDetails}>{`몸무게 · ${currentPet.petWeight}kg`}</Text>
                 )}
               </View>
-              <TouchableOpacity style={styles.walkButton} onPress={() => navigate("/walk")}>
+              <TouchableOpacity style={styles.walkButton} onPress={() => navigate("/walk", { state: { pet: currentPet } })}>
                 <Text style={styles.walkButtonText}>산책</Text>
                 <Text style={styles.walkButtonText}>하기</Text>
               </TouchableOpacity>
