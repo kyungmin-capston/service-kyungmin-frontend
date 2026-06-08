@@ -6,6 +6,7 @@ import { createUserPetWalk } from "@/services";
 import constants from "@/constants";
 import { styles } from "@/styles/screens/WalkResultScreen.styles";
 import { colors } from "@/styles";
+import { KakaoMapView, MapView } from "@/components/common";
 
 export function WalkResultScreen() {
   const location = useLocation();
@@ -41,6 +42,7 @@ export function WalkResultScreen() {
           averageSpeed: Math.max(0, Math.round(parseFloat(String(avgSpeed)))),
           startAt: start,
           endAt: end,
+            path: path,
         });
       } catch (error) {
         console.error("Failed to save walk:", error);
@@ -132,6 +134,15 @@ export function WalkResultScreen() {
             <Text style={styles.summaryLabel}>이동 거리</Text>
             <Text style={styles.summaryValue}>{`${distance} km`}</Text>
           </View>
+        </View>
+
+        {/* Recorded path map */}
+        <View style={{ height: 260, width: "100%", marginTop: 12 }}>
+          {import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
+            <KakaoMapView isTracking={false} initialPath={path} />
+          ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+            <MapView isTracking={false} initialPath={path} />
+          ) : null}
         </View>
       </ScrollView>
 

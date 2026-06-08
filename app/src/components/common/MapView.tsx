@@ -18,6 +18,7 @@ export interface WalkPathPoint {
 interface MapViewProps {
   isTracking: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
+  initialPath?: WalkPathPoint[];
 }
 
 const containerStyle = {
@@ -30,10 +31,10 @@ const defaultCenter = {
   lng: 126.9780, // 서울시청 기본 위치
 };
 
-export function MapView({ isTracking, onDistanceUpdate }: MapViewProps) {
+export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewProps) {
   const [currentLocation, setCurrentLocation] = useState<Location>(defaultCenter);
   const [path, setPath] = useState<Location[]>([]);
-  const [totalDistance, setTotalDistance] = useState(0);
+  const [, setTotalDistance] = useState(0);
   const [map, setMap] = useState<google.maps.Map | null>(null);
 
   const { isLoaded, loadError } = useJsApiLoader({
@@ -144,6 +145,19 @@ export function MapView({ isTracking, onDistanceUpdate }: MapViewProps) {
     };
   }, [isTracking, map, calculateDistance, onDistanceUpdate]);
 
+  // If an initialPath is provided (e.g., when viewing a saved walk), populate the map
+  useEffect(() => {
+    if (!initialPath || initialPath.length === 0) return;
+
+    const mapped = initialPath.map((p) => ({ lat: p.lat, lng: p.lng }));
+    setPath(mapped);
+    const last = initialPath[initialPath.length - 1];
+    setCurrentLocation({ lat: last.lat, lng: last.lng });
+    if (map) {
+      map.panTo({ lat: last.lat, lng: last.lng });
+    }
+  }, [initialPath, map]);
+
   const onLoad = useCallback((map: google.maps.Map) => {
     setMap(map);
   }, []);
@@ -184,6 +198,24 @@ export function MapView({ isTracking, onDistanceUpdate }: MapViewProps) {
     >
       {/* 현재 위치 마커 */}
       <Marker position={currentLocation} />
+
+      {/* 시작/종료 마커 (initialPath가 있을 때) */}
+      {initialPath && initialPath.length > 0 && (
+        <>
+          <Marker
+            position={{ lat: initialPath[0].lat, lng: initialPath[0].lng }}
+            title="출발"
+            label={{ text: "S", color: colors.white }}
+            options={{ zIndex: 2 }}
+          />
+          <Marker
+            position={{ lat: initialPath[initialPath.length - 1].lat, lng: initialPath[initialPath.length - 1].lng }}
+            title="도착"
+            label={{ text: "E", color: colors.white }}
+            options={{ zIndex: 2 }}
+          />
+        </>
+      )}
 
       {/* 이동 경로 */}
       {path.length > 1 && (

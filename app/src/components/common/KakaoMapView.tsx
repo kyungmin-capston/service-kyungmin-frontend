@@ -14,6 +14,7 @@ interface Location {
 interface KakaoMapViewProps {
   isTracking: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
+  initialPath?: WalkPathPoint[];
 }
 
 const defaultCenter = {
@@ -21,13 +22,15 @@ const defaultCenter = {
   lng: 126.978,
 };
 
-export function KakaoMapView({ isTracking, onDistanceUpdate }: KakaoMapViewProps) {
+export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: KakaoMapViewProps) {
   const appKey = import.meta.env.VITE_KAKAO_MAP_API_KEY || "";
   const { isLoaded, loadError } = useKakaoMaps(appKey);
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<kakao.maps.Map | null>(null);
   const markerRef = useRef<kakao.maps.Marker | null>(null);
+  const startMarkerRef = useRef<kakao.maps.Marker | null>(null);
+  const endMarkerRef = useRef<kakao.maps.Marker | null>(null);
   const polylineRef = useRef<kakao.maps.Polyline | null>(null);
 
   const [currentLocation, setCurrentLocation] = useState<Location>(defaultCenter);
@@ -117,6 +120,59 @@ export function KakaoMapView({ isTracking, onDistanceUpdate }: KakaoMapViewProps
       }
     }
   }, [currentLocation, path]);
+
+  // If an initialPath is provided, populate the map with it and add start/end markers
+  useEffect(() => {
+    if (!mapRef.current || !initialPath || initialPath.length === 0) return;
+
+    const linePath = initialPath.map((p) => new window.kakao.maps.LatLng(p.lat, p.lng));
+
+    // polyline
+    if (polylineRef.current) {
+      polylineRef.current.setPath(linePath);
+    } else {
+      const polyline = new window.kakao.maps.Polyline({
+        path: linePath,
+        strokeWeight: 4,
+        strokeColor: colors.primary,
+        strokeOpacity: 0.8,
+        strokeStyle: "solid",
+      });
+      polyline.setMap(mapRef.current);
+      polylineRef.current = polyline;
+    }
+
+    const first = initialPath[0];
+    const last = initialPath[initialPath.length - 1];
+
+    const firstLatLng = new window.kakao.maps.LatLng(first.lat, first.lng);
+    const lastLatLng = new window.kakao.maps.LatLng(last.lat, last.lng);
+
+    if (startMarkerRef.current) {
+      startMarkerRef.current.setPosition(firstLatLng);
+    } else {
+      startMarkerRef.current = new window.kakao.maps.Marker({ position: firstLatLng, title: "출발" });
+      startMarkerRef.current.setMap(mapRef.current);
+    }
+
+    if (endMarkerRef.current) {
+      endMarkerRef.current.setPosition(lastLatLng);
+    } else {
+      endMarkerRef.current = new window.kakao.maps.Marker({ position: lastLatLng, title: "도착" });
+      endMarkerRef.current.setMap(mapRef.current);
+    }
+
+    mapRef.current.panTo(lastLatLng);
+  }, [initialPath]);
+
+  // If an initialPath is provided, populate the map with it
+  useEffect(() => {
+    if (!initialPath || initialPath.length === 0) return;
+    const mapped = initialPath.map((p) => ({ lat: p.lat, lng: p.lng }));
+    setPath(mapped);
+    const last = initialPath[initialPath.length - 1];
+    setCurrentLocation({ lat: last.lat, lng: last.lng });
+  }, [initialPath]);
 
   // GPS 추적
   useEffect(() => {
