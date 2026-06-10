@@ -14,10 +14,11 @@ import { colors } from "@/styles";
 import {
   searchCommunities, toggleCommunityLike, getPosts,
   getRegions, getRegionDetails,
-  createPet, getUserPets, getImageUrl
+  createPet, getUserPets
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { toImageDisplayUrl } from "@/utils/imageUrl";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 import type { UploadedImage } from "@/types/storage";
 import { ImageUploader, CategorySelect } from "@/components/common";
@@ -114,16 +115,10 @@ export function HomeScreen() {
     const petList = res.data ?? [];
     setPets(petList);
     const urlMap: Record<number, string> = {};
-    await Promise.all(
-      petList.map(async (pet) => {
-        if (pet.petImage) {
-          try {
-            const imgRes = await getImageUrl(pet.petImage);
-            urlMap[pet.id] = imgRes.data;
-          } catch {}
-        }
-      })
-    );
+    for (const pet of petList) {
+      const url = toImageDisplayUrl(pet.petImage);
+      if (url) urlMap[pet.id] = url;
+    }
     setPetImageUrls(urlMap);
   } catch {}
 };
