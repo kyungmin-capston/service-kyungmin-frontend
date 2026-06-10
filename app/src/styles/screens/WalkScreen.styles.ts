@@ -18,6 +18,12 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.textPrimary,
   },
+  mockBadge: {
+    marginTop: spacing.xs,
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.warning,
+  },
   mapContainer: {
     flex: 1,
     minHeight: 240,

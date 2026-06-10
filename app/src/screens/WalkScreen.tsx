@@ -11,6 +11,7 @@ import { getUserPets } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
 import type { WalkPathPoint } from "@/types/walk";
 import { calcAverageSpeedKmh } from "@/utils/geo";
+import { isWalkMockEnabled } from "@/utils/mockWalk";
 
 export function WalkScreen() {
   const navigate = useNavigate();
@@ -128,6 +129,9 @@ export function WalkScreen() {
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>산책</Text>
+        {isWalkMockEnabled() && (
+          <Text style={styles.mockBadge}>시뮬레이션 모드 (VITE_WALK_MOCK)</Text>
+        )}
       </View>
 
       <View style={styles.statsContainer}>

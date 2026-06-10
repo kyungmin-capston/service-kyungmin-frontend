@@ -5,6 +5,8 @@ import { styles } from "@/styles/components/MapView.styles";
 import { useKakaoMaps } from "@/hooks/useKakaoMaps";
 import type { WalkPathPoint } from "@/types/walk";
 import { haversineKm, shouldAccumulateDistance } from "@/utils/geo";
+import { useWalkGpsTracking } from "@/hooks/useWalkGpsTracking";
+import { isWalkMockEnabled } from "@/utils/mockWalk";
 
 interface MapCoord {
   lat: number;
@@ -206,31 +208,7 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
     onDistanceUpdate?.(totalDistance, pathPoints);
   }, [totalDistance, pathPoints, onDistanceUpdate]);
 
-  // GPS 추적
-  useEffect(() => {
-    if (!isTracking) return;
-
-    let watchId: number;
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        handleGpsPosition,
-        (error) => console.error("Error getting location:", error)
-      );
-
-      watchId = navigator.geolocation.watchPosition(
-        handleGpsPosition,
-        (error) => console.error("Error watching location:", error),
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
-      );
-    }
-
-    return () => {
-      if (watchId !== undefined) {
-        navigator.geolocation.clearWatch(watchId);
-      }
-    };
-  }, [isTracking]);
+  useWalkGpsTracking(isTracking, handleGpsPosition);
 
   if (loadError) {
     return (
@@ -248,6 +226,24 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
       {!isLoaded && (
         <View style={[styles.loadingContainer, { position: "absolute", inset: 0, zIndex: 1 }]}>
           <Text style={styles.loadingText}>지도 로딩 중...</Text>
+        </View>
+      )}
+      {isWalkMockEnabled() && isTracking && (
+        <View
+          style={{
+            position: "absolute",
+            top: 8,
+            left: 8,
+            zIndex: 2,
+            backgroundColor: colors.warning,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 8,
+          }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: "600", color: colors.white }}>
+            시뮬레이션 GPS
+          </Text>
         </View>
       )}
       <div

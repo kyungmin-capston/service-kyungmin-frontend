@@ -5,6 +5,8 @@ import { colors } from "@/styles";
 import { styles } from "@/styles/components/MapView.styles";
 import type { WalkPathPoint } from "@/types/walk";
 import { haversineKm, shouldAccumulateDistance } from "@/utils/geo";
+import { useWalkGpsTracking } from "@/hooks/useWalkGpsTracking";
+import { isWalkMockEnabled } from "@/utils/mockWalk";
 
 interface MapCoord {
   lat: number;
@@ -95,31 +97,7 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
     wasTrackingRef.current = isTracking;
   }, [isTracking]);
 
-  // GPS 추적
-  useEffect(() => {
-    if (!isTracking) return;
-
-    let watchId: number;
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        handleGpsPosition,
-        (error) => console.error("Error getting location:", error)
-      );
-
-      watchId = navigator.geolocation.watchPosition(
-        handleGpsPosition,
-        (error) => console.error("Error watching location:", error),
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
-      );
-    }
-
-    return () => {
-      if (watchId !== undefined) {
-        navigator.geolocation.clearWatch(watchId);
-      }
-    };
-  }, [isTracking, handleGpsPosition]);
+  useWalkGpsTracking(isTracking, handleGpsPosition);
 
   // initialPath로 저장된 경로 표시
   useEffect(() => {
@@ -164,6 +142,25 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
   }
 
   return (
+    <View style={{ flex: 1, width: "100%", height: "100%" }}>
+      {isWalkMockEnabled() && isTracking && (
+        <View
+          style={{
+            position: "absolute",
+            top: 8,
+            left: 8,
+            zIndex: 2,
+            backgroundColor: colors.warning,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 8,
+          }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: "600", color: colors.white }}>
+            시뮬레이션 GPS
+          </Text>
+        </View>
+      )}
     <GoogleMap
       mapContainerStyle={containerStyle}
       center={currentLocation}
@@ -210,5 +207,6 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
         />
       )}
     </GoogleMap>
+    </View>
   );
 }
