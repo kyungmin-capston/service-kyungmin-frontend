@@ -1,3 +1,5 @@
+import type { PetDTO } from "@/services/petServices";
+
 /** UserPetWalk DTO (service-kyungmin-backend) */
 export interface UserPetWalkDTO {
   id: number;
@@ -24,6 +26,13 @@ export interface WalkPathPoint {
   lng: number;
   timestamp: number;
   accuracy?: number;
+}
+
+/** 산책 펫 선택 모달 — 카드 index 기준 (동일 petId 중복 방지) */
+export interface SelectedWalkPet {
+  entryId: string;
+  petIndex: number;
+  pet: PetDTO;
 }
 
 /** 포인트 저장 요청 — PetWalkSavePointRequestDTO */
@@ -59,4 +68,16 @@ export interface DailyWalkSummary {
   totalDistance: number;
   totalDuration: number;
   totalCalories?: number;
+}
+
+export function createSelectedWalkPet(petIndex: number, pet: PetDTO): SelectedWalkPet {
+  return {
+    entryId: `walk-pet-${petIndex}-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    petIndex,
+    pet,
+  };
+}
+
+export function isPetIndexSelected(selectedPets: SelectedWalkPet[], petIndex: number): boolean {
+  return selectedPets.some((entry) => entry.petIndex === petIndex);
 }

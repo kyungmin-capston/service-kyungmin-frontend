@@ -19,6 +19,7 @@ export function WalkResultScreen() {
     path?: WalkPathPoint[];
     startTime?: string;
     pet?: PetDTO;
+    pets?: PetDTO[];
     saved?: boolean;
   };
   const {
@@ -27,8 +28,11 @@ export function WalkResultScreen() {
     path = [],
     startTime = new Date().toISOString(),
     pet,
+    pets: petsFromState,
   } = locationState;
-  const petId = pet?.id;
+  const selectedPets =
+    petsFromState && petsFromState.length > 0 ? petsFromState : pet ? [pet] : [];
+  const petNamesLabel = selectedPets.map((p) => p.petName).join(", ");
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -48,24 +52,28 @@ export function WalkResultScreen() {
 
     const saveWalkData = async () => {
       try {
-        if (!petId) {
-          console.warn("WalkResultScreen: missing petId, skipping save.");
+        if (selectedPets.length === 0) {
+          console.warn("WalkResultScreen: missing pets, skipping save.");
           return;
         }
 
         const start = startTime || new Date(Date.now() - duration * 1000).toISOString();
         const end = new Date().toISOString();
-        const res = await createUserPetWalk({
-          petId,
+        const body = {
           distance: Math.max(0, Math.round(distanceKm * 1000)),
           averageSpeed: Math.max(0, Math.round(parseFloat(avgSpeed))),
           startAt: start,
           endAt: end,
-        });
+        };
 
-        if (path.length > 0 && res.data?.id) {
-          await savePetWalkPoints(res.data.id, path);
-        }
+        await Promise.all(
+          selectedPets.map(async (selectedPet) => {
+            const res = await createUserPetWalk({ petId: selectedPet.id, ...body });
+            if (path.length > 0 && res.data?.id) {
+              await savePetWalkPoints(res.data.id, path);
+            }
+          })
+        );
       } catch (error) {
         console.error("Failed to save walk:", error);
       }
@@ -79,7 +87,7 @@ export function WalkResultScreen() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigate("/walk", { state: { pet } })}
+          onPress={() => navigate("/walk", { state: { pet: selectedPets[0] } })}
         >
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
@@ -134,10 +142,10 @@ export function WalkResultScreen() {
 
         <View style={styles.summaryCard}>
           <Text style={styles.summaryTitle}>산책 요약</Text>
-          {pet ? (
+          {selectedPets.length > 0 ? (
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>산책 펫</Text>
-              <Text style={styles.summaryValue}>{pet.petName}</Text>
+              <Text style={styles.summaryValue}>{petNamesLabel}</Text>
             </View>
           ) : (
             <View style={styles.summaryRow}>
@@ -177,13 +185,13 @@ export function WalkResultScreen() {
       <View style={styles.actionsContainer}>
         <TouchableOpacity
           style={styles.historyButton}
-          onPress={() => navigate("/walk-history", { state: { pet } })}
+          onPress={() => navigate("/walk-history", { state: { pet: selectedPets[0] } })}
         >
           <Text style={styles.historyButtonText}>산책 기록 보기</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.doneButton}
-          onPress={() => navigate("/walk", { state: { pet } })}
+          onPress={() => navigate("/walk", { state: { pet: selectedPets[0] } })}
         >
           <Text style={styles.doneButtonText}>완료</Text>
         </TouchableOpacity>

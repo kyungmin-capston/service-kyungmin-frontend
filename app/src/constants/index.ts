@@ -13,6 +13,10 @@ const constants = {
   URLS: {
     AGW: rawBase,
   },
+  /** 로그인 전 로컬 개발용 기본 사용자 id */
+  DEV: {
+    USER_ID: 1,
+  },
 } as const;
 
 export default constants;
