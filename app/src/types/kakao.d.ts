@@ -17,6 +17,7 @@ declare namespace kakao.maps {
 
   interface MarkerOptions {
     position: LatLng;
+    title?: string;
   }
 
   class Marker {
