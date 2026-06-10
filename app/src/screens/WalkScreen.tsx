@@ -3,12 +3,14 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { Play, Pause } from "lucide-react";
 import type { PetDTO } from "@/services/petServices";
-import { createUserPetWalk } from "@/services";
+import { createUserPetWalk, savePetWalkPoints } from "@/services";
 import { styles } from "@/styles/screens/WalkScreen.styles";
 import { colors } from "@/styles";
 import { KakaoMapView, MapView, StatCard } from "@/components/common";
 import { getUserPets } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
+import type { WalkPathPoint } from "@/types/walk";
+import { calcAverageSpeedKmh } from "@/utils/geo";
 
 export function WalkScreen() {
   const navigate = useNavigate();
@@ -19,7 +21,7 @@ export function WalkScreen() {
   const [duration, setDuration] = useState(0);
   const [distance, setDistance] = useState(0);
   const [startTime, setStartTime] = useState<string>("");
-  const [path, setPath] = useState<Array<{ lat: number; lng: number; timestamp: number }>>([]);
+  const [path, setPath] = useState<WalkPathPoint[]>([]);
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -31,7 +33,7 @@ export function WalkScreen() {
     return () => clearInterval(interval);
   }, [isWalking, isPaused]);
 
-  const handleDistanceUpdate = useCallback((newDistance: number, newPath?: Array<{ lat: number; lng: number; timestamp: number }>) => {
+  const handleDistanceUpdate = useCallback((newDistance: number, newPath?: WalkPathPoint[]) => {
     setDistance(newDistance);
     if (newPath) {
       setPath(newPath);
@@ -47,6 +49,18 @@ export function WalkScreen() {
       .padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
+  const resolvePet = async (): Promise<PetDTO | undefined> => {
+    if (pet?.id) return pet;
+    try {
+      const userId = getCurrentUserId();
+      const res = await getUserPets(userId);
+      const petList = res.data ?? [];
+      return petList.length > 0 ? petList[0] : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+
   const handleStop = async () => {
     setIsWalking(false);
     setIsPaused(false);
@@ -54,35 +68,24 @@ export function WalkScreen() {
     const start = startTime || new Date(Date.now() - duration * 1000).toISOString();
     const end = new Date().toISOString();
     const distanceMeters = Math.max(0, Math.round(distance * 1000));
-    const averageSpeed =
-      duration > 0 ? Math.max(0, Math.round(distance / (duration / 3600))) : 0;
+    const averageSpeed = Math.max(0, Math.round(calcAverageSpeedKmh(distance, duration)));
 
     let saved = false;
     try {
-      let petToUse = pet;
-      if (!petToUse?.id) {
-        // Try to fallback to user's first pet
-        try {
-          const userId = getCurrentUserId();
-          const res = await getUserPets(userId);
-          const petList = res.data ?? [];
-          if (petList.length > 0) {
-            petToUse = petList[0];
-          }
-        } catch (err) {
-          // ignore fallback errors
-        }
-      }
+      const petToUse = await resolvePet();
 
       if (petToUse?.id) {
-        await createUserPetWalk({
+        const res = await createUserPetWalk({
           petId: petToUse.id,
           distance: distanceMeters,
           averageSpeed,
           startAt: start,
           endAt: end,
-          path,
         });
+
+        if (path.length > 0 && res.data?.id) {
+          await savePetWalkPoints(res.data.id, path);
+        }
         saved = true;
       } else {
         console.warn("handleStop: no pet available, skipping save.");
@@ -116,27 +119,26 @@ export function WalkScreen() {
   };
 
   const handleNavigateToHistory = () => {
-    navigate("/walk-history");
+    navigate("/walk-history", { state: { pet } });
   };
+
+  const avgSpeedDisplay = calcAverageSpeedKmh(distance, duration).toFixed(1);
 
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>산책</Text>
       </View>
 
-      {/* Stats - Moved to top */}
       <View style={styles.statsContainer}>
         <StatCard label="시간" value={formatTime(duration)} />
         <StatCard label="거리" value={`${distance.toFixed(2)} km`} />
         <StatCard
           label="속도"
-          value={duration > 0 ? `${(distance / (duration / 3600)).toFixed(1)} km/h` : "0.0 km/h"}
+          value={duration > 0 ? `${avgSpeedDisplay} km/h` : "0.0 km/h"}
         />
       </View>
 
-      {/* Map */}
       <View style={styles.mapContainer}>
         {import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
           <KakaoMapView
@@ -161,7 +163,6 @@ export function WalkScreen() {
         )}
       </View>
 
-      {/* Controls */}
       <View style={styles.controlsContainer}>
         {!isWalking ? (
           <TouchableOpacity
@@ -192,7 +193,6 @@ export function WalkScreen() {
           </View>
         )}
 
-        {/* Walk History Button */}
         {!isWalking && duration === 0 && (
           <TouchableOpacity
             style={styles.historyButton}
