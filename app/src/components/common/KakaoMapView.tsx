@@ -1,12 +1,14 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { View, Text } from "react-native";
 import { colors } from "@/styles";
 import { styles } from "@/styles/components/MapView.styles";
 import { useKakaoMaps } from "@/hooks/useKakaoMaps";
+import type { WalkPathPoint } from "@/types/walk";
+import { haversineKm, shouldAccumulateDistance } from "@/utils/geo";
+import { useWalkGpsTracking } from "@/hooks/useWalkGpsTracking";
+import { isWalkMockEnabled } from "@/utils/mockWalk";
 
-import type { WalkPathPoint } from "./MapView";
-
-interface Location {
+interface MapCoord {
   lat: number;
   lng: number;
 }
@@ -22,6 +24,15 @@ const defaultCenter = {
   lng: 126.978,
 };
 
+function toWalkPathPoint(position: GeolocationPosition): WalkPathPoint {
+  return {
+    lat: position.coords.latitude,
+    lng: position.coords.longitude,
+    timestamp: position.timestamp || Date.now(),
+    accuracy: position.coords.accuracy ?? undefined,
+  };
+}
+
 export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: KakaoMapViewProps) {
   const appKey = import.meta.env.VITE_KAKAO_MAP_API_KEY || "";
   const { isLoaded, loadError } = useKakaoMaps(appKey);
@@ -32,27 +43,57 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
   const startMarkerRef = useRef<kakao.maps.Marker | null>(null);
   const endMarkerRef = useRef<kakao.maps.Marker | null>(null);
   const polylineRef = useRef<kakao.maps.Polyline | null>(null);
+  const wasTrackingRef = useRef(false);
 
-  const [currentLocation, setCurrentLocation] = useState<Location>(defaultCenter);
-  const [path, setPath] = useState<Location[]>([]);
+  const [currentLocation, setCurrentLocation] = useState<MapCoord>(defaultCenter);
+  const [path, setPath] = useState<MapCoord[]>([]);
   const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
   const [totalDistance, setTotalDistance] = useState(0);
 
-  const calculateDistance = useCallback((lat1: number, lon1: number, lat2: number, lon2: number): number => {
-    const R = 6371;
-    const dLat = ((lat2 - lat1) * Math.PI) / 180;
-    const dLon = ((lon2 - lon1) * Math.PI) / 180;
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos((lat1 * Math.PI) / 180) *
-        Math.cos((lat2 * Math.PI) / 180) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
-  }, []);
+  const resetTrackingState = () => {
+    setTotalDistance(0);
+    setPath([]);
+    setPathPoints([]);
+    if (polylineRef.current) {
+      polylineRef.current.setMap(null);
+      polylineRef.current = null;
+    }
+  };
 
-  // 지도 초기화 (컨테이너 DOM이 있어야 함)
+  const handleGpsPosition = (position: GeolocationPosition) => {
+    const newPoint = toWalkPathPoint(position);
+    setCurrentLocation({ lat: newPoint.lat, lng: newPoint.lng });
+
+    setPathPoints((prev) => {
+      if (prev.length === 0) {
+        setPath([{ lat: newPoint.lat, lng: newPoint.lng }]);
+        return [newPoint];
+      }
+
+      const last = prev[prev.length - 1];
+      const segmentKm = haversineKm(last.lat, last.lng, newPoint.lat, newPoint.lng);
+      const elapsedMs = Math.max(newPoint.timestamp - last.timestamp, 1);
+
+      if (!shouldAccumulateDistance(segmentKm, elapsedMs, newPoint.accuracy)) {
+        return prev;
+      }
+
+      setTotalDistance((d) => d + segmentKm);
+      const updated = [...prev, newPoint];
+      setPath(updated.map((p) => ({ lat: p.lat, lng: p.lng })));
+      return updated;
+    });
+  };
+
+  // 산책 시작 시 추적 state 초기화
+  useEffect(() => {
+    if (isTracking && !wasTrackingRef.current) {
+      resetTrackingState();
+    }
+    wasTrackingRef.current = isTracking;
+  }, [isTracking]);
+
+  // 지도 초기화
   useEffect(() => {
     if (!isLoaded || typeof window.kakao?.maps?.LatLng !== "function") return;
 
@@ -71,8 +112,6 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
 
       mapRef.current = map;
       markerRef.current = marker;
-
-      // 숨겨진 상태에서 생성됐을 때 크기 보정
       map.relayout();
     };
 
@@ -122,13 +161,12 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
     }
   }, [currentLocation, path]);
 
-  // If an initialPath is provided, populate the map with it and add start/end markers
+  // initialPath로 저장된 경로 표시
   useEffect(() => {
     if (!mapRef.current || !initialPath || initialPath.length === 0) return;
 
     const linePath = initialPath.map((p) => new window.kakao.maps.LatLng(p.lat, p.lng));
 
-    // polyline
     if (polylineRef.current) {
       polylineRef.current.setPath(linePath);
     } else {
@@ -170,69 +208,7 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
     onDistanceUpdate?.(totalDistance, pathPoints);
   }, [totalDistance, pathPoints, onDistanceUpdate]);
 
-  // GPS 추적
-  useEffect(() => {
-    if (!isTracking) return;
-
-    let watchId: number;
-
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const newLocation = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          };
-          setCurrentLocation(newLocation);
-          setPath([newLocation]);
-          setPathPoints([{ ...newLocation, timestamp: Date.now() }]);
-        },
-        (error) => console.error("Error getting location:", error)
-      );
-
-      watchId = navigator.geolocation.watchPosition(
-        (position) => {
-          const newLocation = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          };
-
-          setPath((prevPath) => {
-            const updatedPath = [...prevPath, newLocation];
-
-            if (prevPath.length > 0) {
-              const lastLocation = prevPath[prevPath.length - 1];
-              const distance = calculateDistance(
-                lastLocation.lat,
-                lastLocation.lng,
-                newLocation.lat,
-                newLocation.lng
-              );
-
-              const pathWithTimestamp = updatedPath.map((loc, idx) => ({
-                ...loc,
-                timestamp: Date.now() - (updatedPath.length - idx - 1) * 1000,
-              }));
-              setPathPoints(pathWithTimestamp);
-              setTotalDistance((prevTotal) => prevTotal + distance);
-            }
-
-            return updatedPath;
-          });
-
-          setCurrentLocation(newLocation);
-        },
-        (error) => console.error("Error watching location:", error),
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
-      );
-    }
-
-    return () => {
-      if (watchId !== undefined) {
-        navigator.geolocation.clearWatch(watchId);
-      }
-    };
-  }, [isTracking, calculateDistance, onDistanceUpdate]);
+  useWalkGpsTracking(isTracking, handleGpsPosition);
 
   if (loadError) {
     return (
@@ -250,6 +226,24 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
       {!isLoaded && (
         <View style={[styles.loadingContainer, { position: "absolute", inset: 0, zIndex: 1 }]}>
           <Text style={styles.loadingText}>지도 로딩 중...</Text>
+        </View>
+      )}
+      {isWalkMockEnabled() && isTracking && (
+        <View
+          style={{
+            position: "absolute",
+            top: 8,
+            left: 8,
+            zIndex: 2,
+            backgroundColor: colors.warning,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 8,
+          }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: "600", color: colors.white }}>
+            시뮬레이션 GPS
+          </Text>
         </View>
       )}
       <div

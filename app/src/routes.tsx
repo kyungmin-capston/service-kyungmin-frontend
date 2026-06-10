@@ -46,13 +46,6 @@ export const router = createBrowserRouter([
       { index: true, loader: redirectIndex },
       { path: "home", loader: requireAuthForHome, Component: HomeScreen },
       { path: "login", loader: redirectIfLoggedIn, Component: LoginScreen },
-      { path: "signup", loader: redirectIfLoggedIn, Component: SignupScreen },
-      { path: "find-id", loader: redirectIfLoggedIn, Component: FindIdScreen },
-      {
-        path: "reset-password",
-        loader: redirectIfLoggedIn,
-        Component: ResetPasswordScreen,
-      },
       { path: "walk", Component: WalkScreen },
       { path: "ai", Component: AIScreen },
       { path: "settings", Component: SettingsScreen },
@@ -80,4 +73,11 @@ export const router = createBrowserRouter([
       { path: "groups/create", Component: CreateGroupScreen },
     ],
   },
+ { path: "signup", loader: redirectIfLoggedIn, Component: SignupScreen },
+ {
+        path: "reset-password",
+        loader: redirectIfLoggedIn,
+        Component: ResetPasswordScreen,
+      },
+  { path: "find-id", loader: redirectIfLoggedIn, Component: FindIdScreen },
 ]);
