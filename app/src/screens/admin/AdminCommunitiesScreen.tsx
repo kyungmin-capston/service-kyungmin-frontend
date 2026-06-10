@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator 
 import { Trash2, Search, RefreshCw } from "lucide-react";
 import { searchCommunities, deleteCommunity } from "@/services";
 import type { CommunityDTO } from "@/types/community";
-import { colors, spacing, borderRadius } from "@/styles";
+import { styles } from "@/styles/screens/admin/AdminScreen.styles";
 
 export function AdminCommunitiesScreen() {
   const [communities, setCommunities] = useState<CommunityDTO[]>([]);
@@ -39,125 +39,78 @@ export function AdminCommunitiesScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.backgroundCream }}>
-      <View style={{
-        backgroundColor: colors.white, paddingHorizontal: spacing.xl,
-        paddingTop: spacing.xl, paddingBottom: spacing.lg,
-        borderBottomWidth: 1, borderBottomColor: colors.gray200,
-      }}>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: colors.textPrimary, marginBottom: spacing.md }}>
-          커뮤니티 관리
-        </Text>
-        <View style={{ flexDirection: "row", gap: spacing.md }}>
-          <View style={{
-            flex: 1, flexDirection: "row", alignItems: "center",
-            backgroundColor: colors.gray100, borderRadius: borderRadius.md,
-            paddingHorizontal: spacing.md, gap: spacing.sm,
-          }}>
-            <Search size={16} color={colors.textTertiary} />
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>커뮤니티 관리</Text>
+        <View style={styles.searchRow}>
+          <View style={styles.searchBox}>
+            <Search size={16} />
             <TextInput
-              style={{ flex: 1, fontSize: 14, color: colors.textPrimary, paddingVertical: spacing.sm }}
+              style={styles.searchInput}
               placeholder="커뮤니티 이름 검색"
-              placeholderTextColor={colors.placeholder}
               value={keyword}
               onChangeText={setKeyword}
               onSubmitEditing={() => loadCommunities(0)}
               returnKeyType="search"
             />
           </View>
-          <TouchableOpacity
-            onPress={() => loadCommunities(0)}
-            style={{
-              backgroundColor: colors.primary, borderRadius: borderRadius.md,
-              paddingHorizontal: spacing.lg, justifyContent: "center",
-            }}
-          >
-            <Text style={{ color: colors.white, fontWeight: "600" }}>검색</Text>
+          <TouchableOpacity style={styles.searchButton} onPress={() => loadCommunities(0)}>
+            <Text style={styles.searchButtonText}>검색</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => { setKeyword(""); loadCommunities(0); }}
-            style={{
-              borderRadius: borderRadius.md, paddingHorizontal: spacing.md,
-              justifyContent: "center", borderWidth: 1, borderColor: colors.gray200,
-            }}
-          >
-            <RefreshCw size={16} color={colors.textSecondary} />
+          <TouchableOpacity style={styles.resetButton} onPress={() => { setKeyword(""); loadCommunities(0); }}>
+            <RefreshCw size={16} />
           </TouchableOpacity>
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
-        <View style={{
-          flexDirection: "row", backgroundColor: colors.gray100,
-          paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
-          borderBottomWidth: 1, borderBottomColor: colors.gray200,
-        }}>
-          {["ID", "커뮤니티명", "소개", "좋아요", "멤버", ""].map((h, i) => (
-            <Text key={i} style={{
-              flex: i === 0 ? 0.5 : i === 5 ? 0.5 : 1,
-              fontSize: 12, fontWeight: "600", color: colors.textSecondary,
-            }}>{h}</Text>
-          ))}
-        </View>
+      <View style={styles.tableHeader}>
+        <Text style={[styles.tableHeaderText, styles.colNarrow]}>ID</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>커뮤니티명</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>소개</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>좋아요</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>멤버</Text>
+        <Text style={[styles.tableHeaderText, styles.colNarrow]}></Text>
+      </View>
 
+      <ScrollView style={{ flex: 1 }}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+          <ActivityIndicator style={{ marginTop: 40 }} />
         ) : communities.length === 0 ? (
-          <View style={{ padding: 40, alignItems: "center" }}>
-            <Text style={{ color: colors.textSecondary }}>커뮤니티가 없어요</Text>
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>커뮤니티가 없어요</Text>
           </View>
         ) : (
           communities.map((c) => (
-            <View key={c.id} style={{
-              flexDirection: "row", alignItems: "center",
-              paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
-              borderBottomWidth: 1, borderBottomColor: colors.gray200,
-              backgroundColor: colors.white,
-            }}>
-              <Text style={{ flex: 0.5, fontSize: 13, color: colors.textSecondary }}>{c.id}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textPrimary }} numberOfLines={1}>{c.communityName}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textSecondary }} numberOfLines={1}>{c.simpleIntroduce}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textSecondary }}>{String(c.likeCount)}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textSecondary }}>{String(c.memberCount)}</Text>
-              <TouchableOpacity
-                style={{ flex: 0.5, alignItems: "center" }}
-                onPress={() => handleDelete(c.id, c.communityName)}
-              >
-                <Trash2 size={16} color={colors.error} />
+            <View key={c.id} style={styles.tableRow}>
+              <Text style={[styles.tableCellSub, styles.colNarrow]}>{c.id}</Text>
+              <Text style={[styles.tableCell, styles.colNormal]} numberOfLines={1}>{c.communityName}</Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]} numberOfLines={1}>{c.simpleIntroduce}</Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>{String(c.likeCount)}</Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>{String(c.memberCount)}</Text>
+              <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(c.id, c.communityName)}>
+                <Trash2 size={16} color="#F44336" />
               </TouchableOpacity>
             </View>
           ))
         )}
       </ScrollView>
 
-      <View style={{
-        flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-        padding: spacing.lg, backgroundColor: colors.white,
-        borderTopWidth: 1, borderTopColor: colors.gray200,
-      }}>
-        <Text style={{ fontSize: 13, color: colors.textSecondary }}>총 {totalCount}개</Text>
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+      <View style={styles.pagination}>
+        <Text style={styles.paginationText}>총 {totalCount}개</Text>
+        <View style={styles.paginationButtons}>
           <TouchableOpacity
             onPress={() => loadCommunities(Math.max(0, page - 1))}
             disabled={page === 0}
-            style={{
-              paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-              borderRadius: borderRadius.md, borderWidth: 1,
-              borderColor: page === 0 ? colors.gray200 : colors.primary,
-            }}
+            style={[styles.pageButton, page === 0 ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
-            <Text style={{ color: page === 0 ? colors.textTertiary : colors.primary, fontSize: 13 }}>이전</Text>
+            <Text style={page === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText}>이전</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => loadCommunities(page + 1)}
             disabled={(page + 1) * SIZE >= totalCount}
-            style={{
-              paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-              borderRadius: borderRadius.md, borderWidth: 1,
-              borderColor: (page + 1) * SIZE >= totalCount ? colors.gray200 : colors.primary,
-            }}
+            style={[styles.pageButton, (page + 1) * SIZE >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
-            <Text style={{ color: (page + 1) * SIZE >= totalCount ? colors.textTertiary : colors.primary, fontSize: 13 }}>다음</Text>
+            <Text style={(page + 1) * SIZE >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
           </TouchableOpacity>
         </View>
       </View>

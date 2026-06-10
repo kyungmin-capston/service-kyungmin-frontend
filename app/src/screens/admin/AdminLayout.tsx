@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Outlet, useNavigate, useLocation } from "react-router";
-import {
-  Users, Building2, FileText, MapPin, Tag, Menu, X, ChevronRight,
-} from "lucide-react";
-import { colors, spacing, borderRadius } from "@/styles";
+import { Users, Building2, FileText, MapPin, Tag, Menu, X, ChevronRight } from "lucide-react";
+import { colors } from "@/styles";
+import { styles } from "@/styles/screens/admin/AdminLayout.styles";
 
 const NAV_ITEMS = [
   { path: "/admin/users", label: "회원 관리", icon: Users },
@@ -20,28 +19,13 @@ export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <View style={{ flex: 1, flexDirection: "row", backgroundColor: colors.background }}>
+    <View style={styles.container}>
       {/* 사이드바 */}
-      <View style={{
-        width: sidebarOpen ? 220 : 60,
-        backgroundColor: colors.dark,
-        paddingTop: spacing.xxxl,
-      }}>
+      <View style={[styles.sidebar, { width: sidebarOpen ? 220 : 60 }]}>
         {/* 헤더 */}
-        <View style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: sidebarOpen ? "space-between" : "center",
-          paddingHorizontal: spacing.md,
-          paddingBottom: spacing.xl,
-          borderBottomWidth: 1,
-          borderBottomColor: "rgba(255,255,255,0.1)",
-          marginBottom: spacing.md,
-        }}>
+        <View style={sidebarOpen ? styles.sidebarHeader : styles.sidebarHeaderCenter}>
           {sidebarOpen && (
-            <Text style={{ color: colors.white, fontSize: 16, fontWeight: "700" }}>
-              🐾 관리자
-            </Text>
+            <Text style={styles.sidebarTitle}>🐾 관리자</Text>
           )}
           <TouchableOpacity onPress={() => setSidebarOpen(!sidebarOpen)}>
             {sidebarOpen
@@ -51,7 +35,7 @@ export function AdminLayout() {
           </TouchableOpacity>
         </View>
 
-        {/* 메뉴 아이템 */}
+        {/* 메뉴 */}
         <ScrollView>
           {NAV_ITEMS.map((item) => {
             const isActive = location.pathname === item.path;
@@ -60,26 +44,11 @@ export function AdminLayout() {
               <TouchableOpacity
                 key={item.path}
                 onPress={() => navigate(item.path)}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingHorizontal: spacing.md,
-                  paddingVertical: spacing.md,
-                  marginHorizontal: spacing.sm,
-                  marginBottom: spacing.xs,
-                  borderRadius: borderRadius.md,
-                  backgroundColor: isActive ? colors.primary : "transparent",
-                  gap: spacing.md,
-                }}
+                style={[styles.navItem, isActive ? styles.navItemActive : styles.navItemInactive]}
               >
                 <Icon size={20} color={isActive ? colors.white : colors.textTertiary} />
                 {sidebarOpen && (
-                  <Text style={{
-                    flex: 1,
-                    fontSize: 14,
-                    color: isActive ? colors.white : colors.textTertiary,
-                    fontWeight: isActive ? "600" : "400",
-                  }}>
+                  <Text style={[styles.navItemText, isActive ? styles.navItemTextActive : styles.navItemTextInactive]}>
                     {item.label}
                   </Text>
                 )}
@@ -92,32 +61,14 @@ export function AdminLayout() {
         </ScrollView>
 
         {/* 홈으로 */}
-        <TouchableOpacity
-          onPress={() => navigate("/home")}
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.md,
-            marginHorizontal: spacing.sm,
-            marginBottom: spacing.xl,
-            borderRadius: borderRadius.md,
-            borderWidth: 1,
-            borderColor: "rgba(255,255,255,0.2)",
-            gap: spacing.md,
-          }}
-        >
+        <TouchableOpacity style={styles.homeButton} onPress={() => navigate("/home")}>
           <Text style={{ fontSize: 16 }}>🏠</Text>
-          {sidebarOpen && (
-            <Text style={{ fontSize: 14, color: colors.textTertiary }}>
-              홈으로
-            </Text>
-          )}
+          {sidebarOpen && <Text style={styles.homeButtonText}>홈으로</Text>}
         </TouchableOpacity>
       </View>
 
       {/* 메인 콘텐츠 */}
-      <View style={{ flex: 1 }}>
+      <View style={styles.content}>
         <Outlet />
       </View>
     </View>

@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator 
 import { Trash2, Search, RefreshCw } from "lucide-react";
 import { getUsers, deleteUser } from "@/services";
 import type { UserDTO } from "@/types/user";
-import { colors, spacing, borderRadius } from "@/styles";
+import { styles } from "@/styles/screens/admin/AdminScreen.styles";
 
 export function AdminUsersScreen() {
   const [users, setUsers] = useState<UserDTO[]>([]);
@@ -38,98 +38,60 @@ export function AdminUsersScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.backgroundCream }}>
+    <View style={styles.container}>
       {/* 헤더 */}
-      <View style={{
-        backgroundColor: colors.white,
-        paddingHorizontal: spacing.xl,
-        paddingTop: spacing.xl,
-        paddingBottom: spacing.lg,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.gray200,
-      }}>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: colors.textPrimary, marginBottom: spacing.md }}>
-          회원 관리
-        </Text>
-        <View style={{ flexDirection: "row", gap: spacing.md }}>
-          <View style={{
-            flex: 1, flexDirection: "row", alignItems: "center",
-            backgroundColor: colors.gray100, borderRadius: borderRadius.md,
-            paddingHorizontal: spacing.md, gap: spacing.sm,
-          }}>
-            <Search size={16} color={colors.textTertiary} />
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>회원 관리</Text>
+        <View style={styles.searchRow}>
+          <View style={styles.searchBox}>
+            <Search size={16} />
             <TextInput
-              style={{ flex: 1, fontSize: 14, color: colors.textPrimary, paddingVertical: spacing.sm }}
+              style={styles.searchInput}
               placeholder="아이디, 닉네임, 이메일 검색"
-              placeholderTextColor={colors.placeholder}
               value={searchValue}
               onChangeText={setSearchValue}
               onSubmitEditing={() => loadUsers(0)}
               returnKeyType="search"
             />
           </View>
-          <TouchableOpacity
-            onPress={() => loadUsers(0)}
-            style={{
-              backgroundColor: colors.primary, borderRadius: borderRadius.md,
-              paddingHorizontal: spacing.lg, justifyContent: "center",
-            }}
-          >
-            <Text style={{ color: colors.white, fontWeight: "600" }}>검색</Text>
+          <TouchableOpacity style={styles.searchButton} onPress={() => loadUsers(0)}>
+            <Text style={styles.searchButtonText}>검색</Text>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => { setSearchValue(""); loadUsers(0); }}
-            style={{
-              borderRadius: borderRadius.md, paddingHorizontal: spacing.md,
-              justifyContent: "center", borderWidth: 1, borderColor: colors.gray200,
-            }}
-          >
-            <RefreshCw size={16} color={colors.textSecondary} />
+          <TouchableOpacity style={styles.resetButton} onPress={() => { setSearchValue(""); loadUsers(0); }}>
+            <RefreshCw size={16} />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* 테이블 */}
-      <ScrollView style={{ flex: 1 }}>
-        {/* 테이블 헤더 */}
-        <View style={{
-          flexDirection: "row", backgroundColor: colors.gray100,
-          paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
-          borderBottomWidth: 1, borderBottomColor: colors.gray200,
-        }}>
-          {["ID", "아이디", "닉네임", "이메일", "지역", "가입일", ""].map((h, i) => (
-            <Text key={i} style={{
-              flex: i === 0 ? 0.5 : i === 6 ? 0.5 : 1,
-              fontSize: 12, fontWeight: "600", color: colors.textSecondary,
-            }}>{h}</Text>
-          ))}
-        </View>
+      {/* 테이블 헤더 */}
+      <View style={styles.tableHeader}>
+        <Text style={[styles.tableHeaderText, styles.colNarrow]}>ID</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>아이디</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>닉네임</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>이메일</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>지역</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>가입일</Text>
+        <Text style={[styles.tableHeaderText, styles.colNarrow]}></Text>
+      </View>
 
+      <ScrollView style={{ flex: 1 }}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+          <ActivityIndicator style={{ marginTop: 40 }} />
         ) : users.length === 0 ? (
-          <View style={{ padding: 40, alignItems: "center" }}>
-            <Text style={{ color: colors.textSecondary }}>회원이 없어요</Text>
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>회원이 없어요</Text>
           </View>
         ) : (
           users.map((user) => (
-            <View key={user.id} style={{
-              flexDirection: "row", alignItems: "center",
-              paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
-              borderBottomWidth: 1, borderBottomColor: colors.gray200,
-              backgroundColor: colors.white,
-            }}>
-              <Text style={{ flex: 0.5, fontSize: 13, color: colors.textSecondary }}>{user.id}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textPrimary }}>{user.userName}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textPrimary }}>{user.userNickname}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textSecondary }} numberOfLines={1}>{user.userEmail ?? "-"}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textSecondary }}>{user.region ?? "-"}</Text>
-              <Text style={{ flex: 1, fontSize: 12, color: colors.textSecondary }}>{user.createdAt?.slice(0, 10) ?? "-"}</Text>
-              <TouchableOpacity
-                style={{ flex: 0.5, alignItems: "center" }}
-                onPress={() => handleDelete(user.id, user.userName)}
-              >
-                <Trash2 size={16} color={colors.error} />
+            <View key={user.id} style={styles.tableRow}>
+              <Text style={[styles.tableCellSub, styles.colNarrow]}>{user.id}</Text>
+              <Text style={[styles.tableCell, styles.colNormal]}>{user.userName}</Text>
+              <Text style={[styles.tableCell, styles.colNormal]}>{user.userNickname}</Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]} numberOfLines={1}>{user.userEmail ?? "-"}</Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>{user.region ?? "-"}</Text>
+              <Text style={[styles.tableCellSmall, styles.colNormal]}>{user.createdAt?.slice(0, 10) ?? "-"}</Text>
+              <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(user.id, user.userName)}>
+                <Trash2 size={16} color="#F44336" />
               </TouchableOpacity>
             </View>
           ))
@@ -137,36 +99,22 @@ export function AdminUsersScreen() {
       </ScrollView>
 
       {/* 페이지네이션 */}
-      <View style={{
-        flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-        padding: spacing.lg, backgroundColor: colors.white,
-        borderTopWidth: 1, borderTopColor: colors.gray200,
-      }}>
-        <Text style={{ fontSize: 13, color: colors.textSecondary }}>
-          총 {totalCount}명
-        </Text>
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+      <View style={styles.pagination}>
+        <Text style={styles.paginationText}>총 {totalCount}명</Text>
+        <View style={styles.paginationButtons}>
           <TouchableOpacity
             onPress={() => loadUsers(Math.max(0, offset - LIMIT))}
             disabled={offset === 0}
-            style={{
-              paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-              borderRadius: borderRadius.md, borderWidth: 1,
-              borderColor: offset === 0 ? colors.gray200 : colors.primary,
-            }}
+            style={[styles.pageButton, offset === 0 ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
-            <Text style={{ color: offset === 0 ? colors.textTertiary : colors.primary, fontSize: 13 }}>이전</Text>
+            <Text style={offset === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText}>이전</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => loadUsers(offset + LIMIT)}
             disabled={offset + LIMIT >= totalCount}
-            style={{
-              paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-              borderRadius: borderRadius.md, borderWidth: 1,
-              borderColor: offset + LIMIT >= totalCount ? colors.gray200 : colors.primary,
-            }}
+            style={[styles.pageButton, offset + LIMIT >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
-            <Text style={{ color: offset + LIMIT >= totalCount ? colors.textTertiary : colors.primary, fontSize: 13 }}>다음</Text>
+            <Text style={offset + LIMIT >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
           </TouchableOpacity>
         </View>
       </View>

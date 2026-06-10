@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from "rea
 import { Trash2, RefreshCw } from "lucide-react";
 import { getPosts, deletePost } from "@/services";
 import type { PostDTO } from "@/types/post";
-import { colors, spacing, borderRadius } from "@/styles";
+import { styles } from "@/styles/screens/admin/AdminScreen.styles";
 
 export function AdminPostsScreen() {
   const [posts, setPosts] = useState<PostDTO[]>([]);
@@ -33,93 +33,62 @@ export function AdminPostsScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.backgroundCream }}>
-      <View style={{
-        backgroundColor: colors.white, paddingHorizontal: spacing.xl,
-        paddingTop: spacing.xl, paddingBottom: spacing.lg,
-        borderBottomWidth: 1, borderBottomColor: colors.gray200,
-        flexDirection: "row", alignItems: "center", justifyContent: "space-between",
-      }}>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: colors.textPrimary }}>
-          게시글 관리
-        </Text>
+    <View style={styles.container}>
+      <View style={[styles.header, styles.headerRow]}>
+        <Text style={styles.headerTitleNoMargin}>게시글 관리</Text>
         <TouchableOpacity onPress={() => loadPosts(0)}>
-          <RefreshCw size={18} color={colors.textSecondary} />
+          <RefreshCw size={18} />
         </TouchableOpacity>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
-        <View style={{
-          flexDirection: "row", backgroundColor: colors.gray100,
-          paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
-          borderBottomWidth: 1, borderBottomColor: colors.gray200,
-        }}>
-          {["ID", "제목", "작성자", "조회수", "작성일", ""].map((h, i) => (
-            <Text key={i} style={{
-              flex: i === 0 ? 0.5 : i === 5 ? 0.5 : 1,
-              fontSize: 12, fontWeight: "600", color: colors.textSecondary,
-            }}>{h}</Text>
-          ))}
-        </View>
+      <View style={styles.tableHeader}>
+        <Text style={[styles.tableHeaderText, styles.colNarrow]}>ID</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>제목</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>작성자</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>조회수</Text>
+        <Text style={[styles.tableHeaderText, styles.colNormal]}>작성일</Text>
+        <Text style={[styles.tableHeaderText, styles.colNarrow]}></Text>
+      </View>
 
+      <ScrollView style={{ flex: 1 }}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+          <ActivityIndicator style={{ marginTop: 40 }} />
         ) : posts.length === 0 ? (
-          <View style={{ padding: 40, alignItems: "center" }}>
-            <Text style={{ color: colors.textSecondary }}>게시글이 없어요</Text>
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>게시글이 없어요</Text>
           </View>
         ) : (
           posts.map((post) => (
-            <View key={post.id} style={{
-              flexDirection: "row", alignItems: "center",
-              paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
-              borderBottomWidth: 1, borderBottomColor: colors.gray200,
-              backgroundColor: colors.white,
-            }}>
-              <Text style={{ flex: 0.5, fontSize: 13, color: colors.textSecondary }}>{post.id}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textPrimary }} numberOfLines={1}>{post.title ?? post.content}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textSecondary }}>{post.userNickname ?? "-"}</Text>
-              <Text style={{ flex: 1, fontSize: 13, color: colors.textSecondary }}>{post.viewCount ?? 0}</Text>
-              <Text style={{ flex: 1, fontSize: 12, color: colors.textSecondary }}>{post.createdAt?.slice(0, 10) ?? "-"}</Text>
-              <TouchableOpacity
-                style={{ flex: 0.5, alignItems: "center" }}
-                onPress={() => handleDelete(post.id, post.title ?? post.content ?? "")}
-              >
-                <Trash2 size={16} color={colors.error} />
+            <View key={post.id} style={styles.tableRow}>
+              <Text style={[styles.tableCellSub, styles.colNarrow]}>{post.id}</Text>
+              <Text style={[styles.tableCell, styles.colNormal]} numberOfLines={1}>{post.title ?? post.content}</Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>{post.userId ?? "-"}</Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>{post.viewCount ?? 0}</Text>
+              <Text style={[styles.tableCellSmall, styles.colNormal]}>{post.createdAt?.slice(0, 10) ?? "-"}</Text>
+              <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(post.id, post.title ?? post.content ?? "")}>
+                <Trash2 size={16} color="#F44336" />
               </TouchableOpacity>
             </View>
           ))
         )}
       </ScrollView>
 
-      <View style={{
-        flexDirection: "row", justifyContent: "space-between", alignItems: "center",
-        padding: spacing.lg, backgroundColor: colors.white,
-        borderTopWidth: 1, borderTopColor: colors.gray200,
-      }}>
-        <Text style={{ fontSize: 13, color: colors.textSecondary }}>총 {totalCount}개</Text>
-        <View style={{ flexDirection: "row", gap: spacing.sm }}>
+      <View style={styles.pagination}>
+        <Text style={styles.paginationText}>총 {totalCount}개</Text>
+        <View style={styles.paginationButtons}>
           <TouchableOpacity
             onPress={() => loadPosts(Math.max(0, offset - LIMIT))}
             disabled={offset === 0}
-            style={{
-              paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-              borderRadius: borderRadius.md, borderWidth: 1,
-              borderColor: offset === 0 ? colors.gray200 : colors.primary,
-            }}
+            style={[styles.pageButton, offset === 0 ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
-            <Text style={{ color: offset === 0 ? colors.textTertiary : colors.primary, fontSize: 13 }}>이전</Text>
+            <Text style={offset === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText}>이전</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => loadPosts(offset + LIMIT)}
             disabled={offset + LIMIT >= totalCount}
-            style={{
-              paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-              borderRadius: borderRadius.md, borderWidth: 1,
-              borderColor: offset + LIMIT >= totalCount ? colors.gray200 : colors.primary,
-            }}
+            style={[styles.pageButton, offset + LIMIT >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
-            <Text style={{ color: offset + LIMIT >= totalCount ? colors.textTertiary : colors.primary, fontSize: 13 }}>다음</Text>
+            <Text style={offset + LIMIT >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
           </TouchableOpacity>
         </View>
       </View>

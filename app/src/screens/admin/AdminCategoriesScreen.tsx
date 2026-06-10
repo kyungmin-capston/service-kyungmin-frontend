@@ -1,11 +1,15 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Modal } from "react-native";
 import { Trash2, Plus, Edit2 } from "lucide-react";
-import { getCategoriesByCommunity, createCategory, updateCategory, deleteCategory, searchCommunities } from "@/services";
+import {
+  getCategoriesByCommunity, createCategory,
+  updateCategory, deleteCategory, searchCommunities,
+} from "@/services";
 import type { CategoryDTO } from "@/types/category";
 import type { CommunityDTO } from "@/types/community";
 import { CategorySelect } from "@/components/common";
-import { colors, spacing, borderRadius } from "@/styles";
+import { colors } from "@/styles";
+import { styles } from "@/styles/screens/admin/AdminScreen.styles";
 
 export function AdminCategoriesScreen() {
   const [communities, setCommunities] = useState<CommunityDTO[]>([]);
@@ -63,15 +67,9 @@ export function AdminCategoriesScreen() {
     .map((c) => ({ id: c.id, name: c.communityName }));
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.backgroundCream }}>
-      <View style={{
-        backgroundColor: colors.white, paddingHorizontal: spacing.xl,
-        paddingTop: spacing.xl, paddingBottom: spacing.lg,
-        borderBottomWidth: 1, borderBottomColor: colors.gray200,
-      }}>
-        <Text style={{ fontSize: 22, fontWeight: "700", color: colors.textPrimary, marginBottom: spacing.md }}>
-          카테고리 관리
-        </Text>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>카테고리 관리</Text>
         <CategorySelect
           categories={communityOptions}
           value={selectedCommunityId}
@@ -81,47 +79,35 @@ export function AdminCategoriesScreen() {
       </View>
 
       {!selectedCommunityId ? (
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-          <Text style={{ color: colors.textSecondary }}>커뮤니티를 선택해주세요</Text>
+        <View style={styles.categorySelectHint}>
+          <Text style={styles.categoryEmptyText}>커뮤니티를 선택해주세요</Text>
         </View>
       ) : (
         <>
-          <View style={{
-            flexDirection: "row", justifyContent: "flex-end",
-            paddingHorizontal: spacing.xl, paddingVertical: spacing.md,
-          }}>
+          <View style={styles.addButtonRow}>
             <TouchableOpacity
+              style={styles.addButton}
               onPress={() => { setModalType("create"); setModalValue(""); setShowModal(true); }}
-              style={{
-                flexDirection: "row", alignItems: "center", gap: spacing.xs,
-                backgroundColor: colors.primary, borderRadius: borderRadius.md,
-                paddingHorizontal: spacing.md, paddingVertical: spacing.sm,
-              }}
             >
               <Plus size={16} color={colors.white} />
-              <Text style={{ color: colors.white, fontWeight: "600", fontSize: 13 }}>카테고리 추가</Text>
+              <Text style={styles.addButtonText}>카테고리 추가</Text>
             </TouchableOpacity>
           </View>
 
-          <ScrollView style={{ flex: 1, paddingHorizontal: spacing.lg }}>
+          <ScrollView style={{ flex: 1, paddingHorizontal: 16 }}>
             {loading ? (
-              <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} />
+              <ActivityIndicator style={{ marginTop: 40 }} />
             ) : categories.length === 0 ? (
-              <View style={{ padding: 40, alignItems: "center" }}>
-                <Text style={{ color: colors.textSecondary }}>카테고리가 없어요</Text>
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>카테고리가 없어요</Text>
               </View>
             ) : (
               categories.map((cat) => (
-                <View key={cat.id} style={{
-                  flexDirection: "row", alignItems: "center",
-                  backgroundColor: colors.white, borderRadius: borderRadius.md,
-                  paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-                  marginBottom: spacing.sm, borderWidth: 1, borderColor: colors.gray200,
-                }}>
-                  <Text style={{ flex: 1, fontSize: 14, color: colors.textPrimary }}>{cat.name}</Text>
+                <View key={cat.id} style={styles.categoryCard}>
+                  <Text style={styles.categoryName}>{cat.name}</Text>
                   <TouchableOpacity
+                    style={styles.editButton}
                     onPress={() => { setModalType("edit"); setModalValue(cat.name); setEditingId(cat.id); setShowModal(true); }}
-                    style={{ padding: spacing.xs, marginRight: spacing.sm }}
                   >
                     <Edit2 size={15} color={colors.info} />
                   </TouchableOpacity>
@@ -136,45 +122,24 @@ export function AdminCategoriesScreen() {
       )}
 
       <Modal visible={showModal} transparent animationType="fade" onRequestClose={() => setShowModal(false)}>
-        <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", alignItems: "center" }}>
-          <View style={{
-            backgroundColor: colors.white, borderRadius: borderRadius.xl,
-            padding: spacing.xl, width: "80%", gap: spacing.md,
-          }}>
-            <Text style={{ fontSize: 16, fontWeight: "700", color: colors.textPrimary }}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>
               카테고리 {modalType === "create" ? "추가" : "수정"}
             </Text>
             <TextInput
-              style={{
-                backgroundColor: colors.backgroundCream, borderRadius: borderRadius.md,
-                paddingHorizontal: spacing.md, paddingVertical: spacing.md,
-                fontSize: 15, color: colors.textPrimary,
-                borderWidth: 1, borderColor: colors.gray200,
-              }}
+              style={styles.modalInput}
               placeholder="카테고리 이름"
-              placeholderTextColor={colors.placeholder}
               value={modalValue}
               onChangeText={setModalValue}
               autoFocus
             />
-            <View style={{ flexDirection: "row", gap: spacing.md }}>
-              <TouchableOpacity
-                onPress={() => setShowModal(false)}
-                style={{
-                  flex: 1, paddingVertical: spacing.md, alignItems: "center",
-                  borderRadius: borderRadius.md, borderWidth: 1, borderColor: colors.gray200,
-                }}
-              >
-                <Text style={{ color: colors.textSecondary }}>취소</Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity style={styles.modalCancelButton} onPress={() => setShowModal(false)}>
+                <Text style={styles.modalCancelText}>취소</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleSubmit}
-                style={{
-                  flex: 1, paddingVertical: spacing.md, alignItems: "center",
-                  borderRadius: borderRadius.md, backgroundColor: colors.primary,
-                }}
-              >
-                <Text style={{ color: colors.white, fontWeight: "600" }}>저장</Text>
+              <TouchableOpacity style={styles.modalSubmitButton} onPress={handleSubmit}>
+                <Text style={styles.modalSubmitText}>저장</Text>
               </TouchableOpacity>
             </View>
           </View>
