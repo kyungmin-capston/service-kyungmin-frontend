@@ -17,6 +17,7 @@ export interface UserPetWalkCreateDTO {
   averageSpeed: number;
   startAt: string;
   endAt: string;
+  path?: Location[];
 }
 
 /** 지도/산책 화면 로컬 상태용 (프론트 전용) */

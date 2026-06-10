@@ -1,6 +1,15 @@
 import { StyleSheet } from "react-native";
+import type { Insets } from "react-native";
 import { colors } from "@/styles";
 import { spacing, borderRadius } from "@/styles";
+
+/** 검색 지우기 버튼 터치 영역 확대 (RN `hitSlop`, StyleSheet 밖 공통값) */
+export const SEARCH_CLEAR_HIT_SLOP: Insets = {
+  top: 8,
+  bottom: 8,
+  left: 8,
+  right: 8,
+};
 
 export const styles = StyleSheet.create({
   container: {
@@ -20,9 +29,17 @@ export const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   headerContent: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
+    minHeight: 32,
+  },
+  headerTitleWrap: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "flex-start",
+    minHeight: 32,
   },
   headerAvatar: {
     width: 32,
@@ -37,6 +54,27 @@ export const styles = StyleSheet.create({
   },
   scrollContainer: {
     flex: 1,
+  },
+  scrollContent: {
+    paddingBottom: 120,
+  },
+  scrollContentCompact: {
+    paddingBottom: spacing.xl,
+  },
+  membersOnlyBanner: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+    padding: spacing.md,
+    backgroundColor: colors.gray100,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+  },
+  membersOnlyBannerText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    lineHeight: 20,
+    textAlign: "center",
   },
   titleSection: {
     flexDirection: "row",
@@ -67,21 +105,79 @@ export const styles = StyleSheet.create({
   fireEmoji: {
     fontSize: 16,
   },
+  membershipRow: {
+    flexShrink: 0,
+    justifyContent: "center",
+    alignItems: "flex-end",
+  },
+  joinCommunityButton: {
+    backgroundColor: colors.primary,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: borderRadius.lg,
+  },
+  joinCommunityButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.white,
+  },
+  leaveCommunityButton: {
+    backgroundColor: colors.white,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+  },
+  leaveCommunityButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.textSecondary,
+  },
+  joinPendingPill: {
+    backgroundColor: colors.gray100,
+    height: 32,
+    paddingHorizontal: spacing.md,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: borderRadius.lg,
+  },
+  joinPendingText: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.textSecondary,
+  },
+  tagsScroll: {
+    flexGrow: 0,
+    marginBottom: spacing.lg,
+  },
   tagsContainer: {
     flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.lg,
     gap: spacing.sm,
   },
   tag: {
+    flexShrink: 0,
     paddingHorizontal: spacing.md,
     paddingVertical: 6,
     backgroundColor: colors.gray100,
     borderRadius: borderRadius.lg,
   },
+  tagActive: {
+    backgroundColor: colors.primary,
+  },
   tagText: {
     fontSize: 12,
     color: colors.textSecondary,
+  },
+  tagTextActive: {
+    color: colors.white,
+    fontWeight: "600",
   },
   manageRow: {
     paddingHorizontal: spacing.lg,
@@ -151,16 +247,33 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     gap: spacing.sm,
   },
-  searchButton: {
+  searchInputWrap: {
     flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.gray100,
     borderRadius: borderRadius.md,
-    paddingVertical: 10,
     paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    gap: spacing.sm,
   },
-  searchButtonText: {
+  searchInput: {
+    flex: 1,
     fontSize: 14,
+    color: colors.textPrimary,
+    paddingVertical: 6,
+    minHeight: 36,
+  },
+  searchSubmit: {
+    padding: spacing.xs,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  searchClearSymbol: {
+    fontSize: 20,
+    lineHeight: 22,
     color: colors.textTertiary,
+    paddingHorizontal: spacing.xs,
   },
   filterButton: {
     flexDirection: "row",
@@ -228,28 +341,71 @@ export const styles = StyleSheet.create({
     width: 50,
     textAlign: "center",
   },
-  pagination: {
+  floatingButton: {
+    position: "absolute",
+    bottom: spacing.xl,
+    right: spacing.xl,
+    zIndex: 20,
+    elevation: 8,
+    backgroundColor: colors.accentYellow,
+    borderRadius: 30,
+    width: 60,
+    height: 60,
+    alignItems: "center",
+    justifyContent: "center",
+    boxShadow: "0 4px 8px rgba(0,0,0,0.2)",
+  },
+  leaveModalRoot: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.45)",
+    paddingHorizontal: spacing.lg,
+  },
+  leaveModalCard: {
+    width: "100%",
+    maxWidth: 340,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.xl,
+    padding: spacing.xl,
+  },
+  leaveModalTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  leaveModalMessage: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    lineHeight: 22,
+    marginBottom: spacing.xl,
+  },
+  leaveModalActions: {
     flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingVertical: spacing.xl,
-    gap: spacing.sm,
+    justifyContent: "flex-end",
+    gap: spacing.md,
   },
-  pageButton: {
-    width: 32,
-    height: 32,
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: borderRadius.sm,
-    backgroundColor: colors.textPrimary,
+  leaveModalCancel: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.gray100,
   },
-  pageButtonText: {
+  leaveModalCancelText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textSecondary,
+  },
+  leaveModalConfirm: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: borderRadius.lg,
+    backgroundColor: colors.primary,
+  },
+  leaveModalConfirmText: {
     fontSize: 14,
     fontWeight: "600",
     color: colors.white,
-  },
-  pageText: {
-    fontSize: 14,
-    color: colors.textSecondary,
   },
 });

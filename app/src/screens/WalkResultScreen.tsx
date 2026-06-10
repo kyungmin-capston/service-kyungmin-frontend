@@ -3,19 +3,30 @@ import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, Clock, MapPin, TrendingUp, Award } from "lucide-react";
 import { createUserPetWalk } from "@/services";
-import constants from "@/constants";
+import type { PetDTO } from "@/services/petServices";
 import { styles } from "@/styles/screens/WalkResultScreen.styles";
 import { colors } from "@/styles";
+import { KakaoMapView, MapView } from "@/components/common";
 
 export function WalkResultScreen() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { duration, distance, path, startTime } = location.state || {
-    duration: 0,
-    distance: "0.00",
-    path: [],
-    startTime: new Date().toISOString(),
+  const locationState = (location.state ?? {}) as {
+    duration?: number;
+    distance?: string;
+    path?: Array<{ lat: number; lng: number; timestamp: number }>;
+    startTime?: string;
+    pet?: PetDTO;
+    saved?: boolean;
   };
+  const {
+    duration = 0,
+    distance = "0.00",
+    path = [],
+    startTime = new Date().toISOString(),
+    pet,
+  } = locationState;
+  const petId = pet?.id;
 
   const formatTime = (seconds: number) => {
     const hrs = Math.floor(seconds / 3600);
@@ -31,16 +42,25 @@ export function WalkResultScreen() {
 
   // 산책 기록 저장
   useEffect(() => {
+    // If the walk was already saved by the caller (WalkScreen), skip saving again.
+    if (locationState.saved) return;
+
     const saveWalkData = async () => {
       try {
+        if (!petId) {
+          console.warn("WalkResultScreen: missing petId, skipping save.");
+          return;
+        }
+
         const start = startTime || new Date(Date.now() - duration * 1000).toISOString();
         const end = new Date().toISOString();
         await createUserPetWalk({
-          petId: constants.DEV.PET_ID,
+          petId,
           distance: Math.max(0, Math.round(parseFloat(String(distance)) * 1000)),
           averageSpeed: Math.max(0, Math.round(parseFloat(String(avgSpeed)))),
           startAt: start,
           endAt: end,
+          path,
         });
       } catch (error) {
         console.error("Failed to save walk:", error);
@@ -56,7 +76,7 @@ export function WalkResultScreen() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigate("/walk")}
+          onPress={() => navigate("/walk", { state: { pet } })}
         >
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
@@ -114,6 +134,20 @@ export function WalkResultScreen() {
         {/* Summary */}
         <View style={styles.summaryCard}>
           <Text style={styles.summaryTitle}>산책 요약</Text>
+          {pet ? (
+            <>
+              <View style={styles.summaryRow}>
+                <Text style={styles.summaryLabel}>산책 펫</Text>
+                <Text style={styles.summaryValue}>{pet.petName}</Text>
+              </View>
+             
+            </>
+          ) : (
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>펫 정보</Text>
+              <Text style={styles.summaryValue}>등록된 펫이 없습니다</Text>
+            </View>
+          )}
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>산책 날짜</Text>
             <Text style={styles.summaryValue}>
@@ -133,6 +167,15 @@ export function WalkResultScreen() {
             <Text style={styles.summaryValue}>{`${distance} km`}</Text>
           </View>
         </View>
+
+        {/* Recorded path map */}
+        <View style={{ height: 260, width: "100%", marginTop: 12 }}>
+          {import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
+            <KakaoMapView isTracking={false} initialPath={path} />
+          ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+            <MapView isTracking={false} initialPath={path} />
+          ) : null}
+        </View>
       </ScrollView>
 
       {/* Actions */}
@@ -145,7 +188,7 @@ export function WalkResultScreen() {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.doneButton}
-          onPress={() => navigate("/walk")}
+          onPress={() => navigate("/walk", { state: { pet } })}
         >
           <Text style={styles.doneButtonText}>완료</Text>
         </TouchableOpacity>

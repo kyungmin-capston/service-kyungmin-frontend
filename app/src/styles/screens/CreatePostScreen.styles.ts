@@ -32,30 +32,79 @@ export const styles = StyleSheet.create({
   scrollContainer: {
     flex: 1,
   },
-  categoryRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
-    backgroundColor: colors.white,
+  categorySection: {
     marginTop: spacing.lg,
     marginHorizontal: spacing.lg,
-    borderRadius: borderRadius.lg,
   },
-  categoryLabel: {
+  categorySectionLabel: {
     fontSize: 14,
-    color: colors.textSecondary,
+    color: colors.textTertiary,
+    marginBottom: spacing.sm,
   },
-  categoryValue: {
+  categorySelect: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.xs,
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 14,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    gap: spacing.sm,
   },
-  categoryText: {
+  categorySelectDisabled: {
+    opacity: 0.7,
+  },
+  categorySelectText: {
+    flex: 1,
     fontSize: 14,
     fontWeight: "600",
     color: colors.textPrimary,
+  },
+  categorySelectTextMuted: {
+    fontWeight: "500",
+    color: colors.textTertiary,
+  },
+  categoryModalRoot: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.45)",
+  },
+  categoryModalSheet: {
+    width: "88%",
+    maxWidth: 360,
+    maxHeight: "55%",
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.xl,
+    padding: spacing.lg,
+    zIndex: 1,
+  },
+  categoryModalTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
+  },
+  categoryModalList: {
+    maxHeight: 280,
+  },
+  categoryOption: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    borderRadius: borderRadius.md,
+  },
+  categoryOptionSelected: {
+    backgroundColor: colors.primaryLight,
+  },
+  categoryOptionText: {
+    fontSize: 15,
+    color: colors.textPrimary,
+  },
+  categoryOptionTextSelected: {
+    fontWeight: "600",
+    color: colors.primary,
   },
   inputSection: {
     marginTop: spacing.lg,

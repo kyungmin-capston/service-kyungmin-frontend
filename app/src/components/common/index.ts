@@ -4,6 +4,8 @@ export { Button } from "./Button";
 export { StatCard } from "./StatCard";
 export { Card } from "./Card";
 export { MapView } from "./MapView";
+export { KakaoMapView } from "./KakaoMapView";
+export { Pagination } from "./Pagination";
 export { ImageUploader } from "./ImageUploader";
 export { CategorySelect } from "./CategorySelect";
 export type { CategoryOption } from "./CategorySelect";

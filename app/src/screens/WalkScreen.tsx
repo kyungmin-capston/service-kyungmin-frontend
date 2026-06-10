@@ -1,13 +1,19 @@
 import { useState, useEffect, useCallback } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { Play, Pause } from "lucide-react";
+import type { PetDTO } from "@/services/petServices";
+import { createUserPetWalk } from "@/services";
 import { styles } from "@/styles/screens/WalkScreen.styles";
 import { colors } from "@/styles";
-import { MapView, StatCard } from "@/components/common";
+import { KakaoMapView, MapView, StatCard } from "@/components/common";
+import { getUserPets } from "@/services/petServices";
+import { getCurrentUserId } from "@/utils/authStorage";
 
 export function WalkScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { pet } = (location.state ?? {}) as { pet?: PetDTO };
   const [isWalking, setIsWalking] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [duration, setDuration] = useState(0);
@@ -16,7 +22,7 @@ export function WalkScreen() {
   const [path, setPath] = useState<Array<{ lat: number; lng: number; timestamp: number }>>([]);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval>;
     if (isWalking && !isPaused) {
       interval = setInterval(() => {
         setDuration((prev) => prev + 1);
@@ -41,15 +47,58 @@ export function WalkScreen() {
       .padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  const handleStop = () => {
+  const handleStop = async () => {
     setIsWalking(false);
     setIsPaused(false);
+
+    const start = startTime || new Date(Date.now() - duration * 1000).toISOString();
+    const end = new Date().toISOString();
+    const distanceMeters = Math.max(0, Math.round(distance * 1000));
+    const averageSpeed =
+      duration > 0 ? Math.max(0, Math.round(distance / (duration / 3600))) : 0;
+
+    let saved = false;
+    try {
+      let petToUse = pet;
+      if (!petToUse?.id) {
+        // Try to fallback to user's first pet
+        try {
+          const userId = getCurrentUserId();
+          const res = await getUserPets(userId);
+          const petList = res.data ?? [];
+          if (petList.length > 0) {
+            petToUse = petList[0];
+          }
+        } catch (err) {
+          // ignore fallback errors
+        }
+      }
+
+      if (petToUse?.id) {
+        await createUserPetWalk({
+          petId: petToUse.id,
+          distance: distanceMeters,
+          averageSpeed,
+          startAt: start,
+          endAt: end,
+          path,
+        });
+        saved = true;
+      } else {
+        console.warn("handleStop: no pet available, skipping save.");
+      }
+    } catch (err) {
+      console.error("Failed to save walk on stop:", err);
+    }
+
     navigate("/walk-result", {
       state: {
         duration,
         distance: distance.toFixed(2),
         path,
         startTime,
+        pet,
+        saved,
       },
     });
   };
@@ -89,16 +138,24 @@ export function WalkScreen() {
 
       {/* Map */}
       <View style={styles.mapContainer}>
-        {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+        {import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
+          <KakaoMapView
+            isTracking={isWalking && !isPaused}
+            onDistanceUpdate={handleDistanceUpdate}
+          />
+        ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
           <MapView isTracking={isWalking && !isPaused} onDistanceUpdate={handleDistanceUpdate} />
         ) : (
           <View style={styles.mapPlaceholder}>
             <Text style={styles.mapText}>🗺️ 지도 기능</Text>
             <Text style={styles.mapSubTextCentered}>
-              Google Maps API 키를 .env 파일에 설정하세요
+              app/.env에 카카오맵 API 키를 설정하세요
             </Text>
             <Text style={styles.mapSubTextSmall}>
-              📖 GOOGLE_MAPS_SETUP.md 참고
+              VITE_KAKAO_MAP_API_KEY=00b81a1311c71cc58fab5970162c516f
+            </Text>
+            <Text style={styles.mapSubTextSmall}>
+              📖 KAKAO_MAP_SETUP.md 참고
             </Text>
           </View>
         )}

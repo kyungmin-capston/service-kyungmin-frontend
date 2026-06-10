@@ -149,7 +149,6 @@ export function SignupScreen() {
 
         {/* 필수 항목 카드 */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>필수 정보</Text>
           <Field label="아이디" required value={userName} onChangeText={setUserName}
             placeholder="아이디" placeholderTextColor={colors.placeholder}
             autoCapitalize="none" autoCorrect={false} editable={!submitting} />
@@ -162,21 +161,56 @@ export function SignupScreen() {
           <Field label="닉네임" required value={userNickname} onChangeText={setUserNickname}
             placeholder="닉네임" placeholderTextColor={colors.placeholder}
             editable={!submitting} />
-        </View>
-
-        {/* 선택 항목 카드 */}
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>선택 정보</Text>
-          <Field label="이메일" value={userEmail} onChangeText={setUserEmail}
+          <Field label="이메일" required value={userEmail} onChangeText={setUserEmail}
             placeholder="example@email.com" placeholderTextColor={colors.placeholder}
             autoCapitalize="none" keyboardType="email-address" editable={!submitting} />
-          <Field label="지역" value={region} onChangeText={setRegion}
-            placeholder="예) 서울" placeholderTextColor={colors.placeholder}
-            editable={!submitting} />
-          <Field label="상세 지역" value={regionDetail} onChangeText={setRegionDetail}
-            placeholder="예) 강남구" placeholderTextColor={colors.placeholder}
-            editable={!submitting} />
+          <View style={styles.labelRow}>
+            <Text style={styles.label}>지역</Text>
+          </View>
+          <select
+            style={{ 
+              ...(styles.input as any), 
+              ...(selectWeb as any), 
+              width: '100%', 
+              outline: 'none',
+              backgroundColor: colors.backgroundCream,
+              color: region ? '#000' : colors.placeholder 
+            }}
+            value={region}
+            onChange={(e) => handleRegionChange(e.target.value)}
+            disabled={submitting}
+          >
+            <option value="" disabled hidden>예) 서울</option>
+            {regionData.map((r) => (
+              <option key={r.id} value={r.regionName} style={{ backgroundColor: '#ffffff', color: '#000000' }} >{r.regionName}</option>
+            ))}
+          </select>
+          <View style={styles.labelRow}>
+            <Text style={styles.label}>상세 지역</Text>
+          </View>
+          <select
+            style={{ 
+              ...(styles.input as any), 
+              ...(selectWeb as any), 
+              width: '100%', 
+              outline: 'none',
+              backgroundColor: colors.backgroundCream,
+              color: regionDetail ? '#000' : colors.placeholder 
+            }}
+            value={regionDetail}
+            onChange={(e) => setRegionDetail(e.target.value)}
+            disabled={submitting || !region}
+          >
+            <option value="" disabled hidden>
+              {region ? "예) 강남구" : "지역을 먼저 선택하세요"}
+            </option>
+            {availableDetails.map((d) => (
+              <option key={d.id} value={d.regionDetailName} style={{ backgroundColor: '#ffffff', color: '#000000' }} >{d.regionDetailName}</option>
+            ))}
+          </select>
         </View>
+
+
 
         {errorMsg ? <Text style={styles.error}>{errorMsg}</Text> : null}
 
