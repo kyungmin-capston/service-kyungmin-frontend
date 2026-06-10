@@ -199,23 +199,6 @@ export function BoardScreen() {
     }
   };
 
-  const handleDeletePost = async (post: PostDTO) => {
-    const currentUserId = getCurrentUserId();
-    const isAuthor = post.userId === currentUserId;
-    const message = isAuthor
-      ? `"${post.title || post.content}" 게시글을 삭제하시겠습니까?`
-      : `관리자 권한으로 "${post.title || post.content}" 게시글을 삭제하시겠습니까?`;
-    if (!confirm(message)) return;
-
-    try {
-      await deletePost(post.id);
-      await loadPosts();
-    } catch (error) {
-      console.error("Failed to delete post:", error);
-      alert("게시글 삭제에 실패했습니다.");
-    }
-  };
-
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -359,11 +342,6 @@ export function BoardScreen() {
             </View>
           ) : posts.length > 0 ? (
             posts.map((post) => {
-              const showDelete = canDeletePost(
-                post.userId,
-                getCurrentUserId(),
-                myRank,
-              );
               return (
                 <View key={post.id} style={styles.tableRow}>
                   <TouchableOpacity
@@ -380,14 +358,6 @@ export function BoardScreen() {
                       {post.viewCount}
                     </Text>
                   </TouchableOpacity>
-                  {showDelete ? (
-                    <TouchableOpacity
-                      style={styles.rowDeleteButton}
-                      onPress={() => void handleDeletePost(post)}
-                    >
-                      <Trash2 size={18} color={colors.primary} />
-                    </TouchableOpacity>
-                  ) : null}
                 </View>
               );
             })
