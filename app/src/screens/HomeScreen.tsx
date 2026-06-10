@@ -434,7 +434,6 @@ export function HomeScreen() {
                 style={styles.postCard}
                 onPress={() => navigate(`/post/${post.id}`)}
               >
-                <ImageWithFallback src={post.image} alt={post.title} style={styles.postImage} />
                 <View style={styles.postInfo}>
                   <Text style={styles.postTitle} numberOfLines={2}>{post.title}</Text>
                   <Text style={styles.postAuthor}>{post.author}</Text>
