@@ -1,14 +1,13 @@
-import { useEffect } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, Clock, MapPin, TrendingUp, Award } from "lucide-react";
-import { createUserPetWalk, savePetWalkPoints } from "@/services";
 import type { PetDTO } from "@/services/petServices";
 import type { WalkPathPoint } from "@/types/walk";
 import { styles } from "@/styles/screens/WalkResultScreen.styles";
 import { colors } from "@/styles";
 import { KakaoMapView, MapView } from "@/components/common";
 import { calcAverageSpeedKmh } from "@/utils/geo";
+import { formatWalkDistanceKm, formatWalkDuration } from "@/utils/walkHistory";
 
 export function WalkResultScreen() {
   const location = useLocation();
@@ -17,16 +16,13 @@ export function WalkResultScreen() {
     duration?: number;
     distance?: string;
     path?: WalkPathPoint[];
-    startTime?: string;
     pet?: PetDTO;
     pets?: PetDTO[];
-    saved?: boolean;
   };
   const {
     duration = 0,
     distance = "0.00",
     path = [],
-    startTime = new Date().toISOString(),
     pet,
     pets: petsFromState,
   } = locationState;
@@ -34,53 +30,11 @@ export function WalkResultScreen() {
     petsFromState && petsFromState.length > 0 ? petsFromState : pet ? [pet] : [];
   const petNamesLabel = selectedPets.map((p) => p.petName).join(", ");
 
-  const formatTime = (seconds: number) => {
-    const hrs = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    return `${hrs.toString().padStart(2, "0")}:${mins
-      .toString()
-      .padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
+  const formatTime = formatWalkDuration;
 
   const distanceKm = parseFloat(distance);
   const avgSpeed = calcAverageSpeedKmh(distanceKm, duration).toFixed(1);
   const calories = Math.floor(distanceKm * 50);
-
-  useEffect(() => {
-    if (locationState.saved) return;
-
-    const saveWalkData = async () => {
-      try {
-        if (selectedPets.length === 0) {
-          console.warn("WalkResultScreen: missing pets, skipping save.");
-          return;
-        }
-
-        const start = startTime || new Date(Date.now() - duration * 1000).toISOString();
-        const end = new Date().toISOString();
-        const body = {
-          distance: Math.max(0, Math.round(distanceKm * 1000)),
-          averageSpeed: Math.max(0, Math.round(parseFloat(avgSpeed))),
-          startAt: start,
-          endAt: end,
-        };
-
-        await Promise.all(
-          selectedPets.map(async (selectedPet) => {
-            const res = await createUserPetWalk({ petId: selectedPet.id, ...body });
-            if (path.length > 0 && res.data?.id) {
-              await savePetWalkPoints(res.data.id, path);
-            }
-          })
-        );
-      } catch (error) {
-        console.error("Failed to save walk:", error);
-      }
-    };
-
-    saveWalkData();
-  }, []);
 
   return (
     <View style={styles.container}>
@@ -169,7 +123,7 @@ export function WalkResultScreen() {
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>이동 거리</Text>
-            <Text style={styles.summaryValue}>{`${distance} km`}</Text>
+            <Text style={styles.summaryValue}>{formatWalkDistanceKm(distanceKm)}</Text>
           </View>
         </View>
 

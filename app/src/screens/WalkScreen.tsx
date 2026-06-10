@@ -47,6 +47,12 @@ async function saveWalkForPet(
 
 ) {
 
+  if (pet.id == null) {
+
+    throw new Error(`펫 "${pet.petName}"의 id가 없습니다. 펫 목록을 다시 불러와 주세요.`);
+
+  }
+
   const res = await createUserPetWalk({
 
     petId: pet.id,

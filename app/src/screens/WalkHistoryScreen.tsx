@@ -7,7 +7,7 @@ import type { PetDTO } from "@/services/petServices";
 import { getUserPetWalksByPetId } from "@/services/walkServices";
 import { getUserPets } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
-import { aggregateWalksByDate, filterWalksByMonth } from "@/utils/walkHistory";
+import { aggregateWalksByDate, filterWalksByMonth, formatWalkDistanceKm, formatWalkDuration, toLocalDateKey } from "@/utils/walkHistory";
 import { styles } from "@/styles/screens/WalkHistoryScreen.styles";
 import { colors } from "@/styles";
 
@@ -61,16 +61,16 @@ export function WalkHistoryScreen() {
   const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
 
   const calendarDays = Array.from({ length: daysInMonth }, (_, i) => {
-    const date = new Date(currentYear, currentMonth - 1, i + 1);
-    const dateStr = date.toISOString().split("T")[0];
+    const dayNum = i + 1;
+    const dateStr = toLocalDateKey(currentYear, currentMonth, dayNum);
     const walkData = walkDays.find((d) => d.date === dateStr);
 
     return {
-      day: i === today.getDate() - 1 && currentMonth === today.getMonth() + 1 ? `${currentMonth}/${i + 1}` : "",
-      date: i + 1,
+      day: dayNum === today.getDate() && currentMonth === today.getMonth() + 1 ? `${currentMonth}/${dayNum}` : "",
+      date: dayNum,
       month: currentMonth,
       walkDistance: walkData?.totalDistance || 0,
-      isToday: i === today.getDate() - 1 && currentMonth === today.getMonth() + 1,
+      isToday: dayNum === today.getDate() && currentMonth === today.getMonth() + 1,
       walkData,
     };
   });
@@ -166,14 +166,14 @@ export function WalkHistoryScreen() {
           <View style={styles.statsCard}>
             <View style={styles.statItem}>
               <Text style={styles.statValue}>
-                {selectedDistance > 0 ? `${selectedDistance.toFixed(1)}km` : "0.0km"}
+                {formatWalkDistanceKm(selectedDistance)}
               </Text>
               <Text style={styles.statLabel}>이동 거리</Text>
             </View>
             <View style={styles.divider} />
             <View style={styles.statItem}>
               <Text style={styles.statValue}>
-                {selectedTime > 0 ? `${Math.floor(selectedTime / 60)}분` : "0분"}
+                {formatWalkDuration(selectedTime)}
               </Text>
               <Text style={styles.statLabel}>산책 시간</Text>
             </View>
