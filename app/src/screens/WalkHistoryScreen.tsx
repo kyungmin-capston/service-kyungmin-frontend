@@ -1,13 +1,20 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, MessageCircle } from "lucide-react";
 import type { DailyWalkSummary } from "@/types/walk";
+import type { PetDTO } from "@/services/petServices";
+import { getUserPetWalksByPetId } from "@/services/walkServices";
+import { getUserPets } from "@/services/petServices";
+import { getCurrentUserId } from "@/utils/authStorage";
+import { aggregateWalksByDate, filterWalksByMonth, formatWalkDistanceKm, formatWalkDuration, toLocalDateKey } from "@/utils/walkHistory";
 import { styles } from "@/styles/screens/WalkHistoryScreen.styles";
 import { colors } from "@/styles";
 
 export function WalkHistoryScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { pet: routePet } = (location.state ?? {}) as { pet?: PetDTO };
   const today = new Date();
   const [selectedDate, setSelectedDate] = useState(today.getDate());
   const [currentYear] = useState(today.getFullYear());
@@ -17,27 +24,53 @@ export function WalkHistoryScreen() {
 
   useEffect(() => {
     loadMonthlyData();
-  }, [currentYear, currentMonth]);
+  }, [currentYear, currentMonth, routePet?.id]);
+
+  const resolvePetId = async (): Promise<number | undefined> => {
+    if (routePet?.id) return routePet.id;
+    try {
+      const userId = getCurrentUserId();
+      const res = await getUserPets(userId);
+      const petList = res.data ?? [];
+      return petList.length > 0 ? petList[0].id : undefined;
+    } catch {
+      return undefined;
+    }
+  };
 
   const loadMonthlyData = async () => {
     setLoading(true);
-    // 월별 산책 집계 API 미구현 — UserPetWalk 목록/통계 엔드포인트 추가 후 연동
-    setWalkDays([]);
-    setLoading(false);
+    try {
+      const petId = await resolvePetId();
+      if (!petId) {
+        setWalkDays([]);
+        return;
+      }
+
+      const res = await getUserPetWalksByPetId(petId);
+      const monthWalks = filterWalksByMonth(res.data ?? [], currentYear, currentMonth);
+      setWalkDays(aggregateWalksByDate(monthWalks));
+    } catch (err) {
+      console.error("Failed to load walk history:", err);
+      setWalkDays([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // 30일치 데이터 생성 (빈 날짜 포함)
-  const calendarDays = Array.from({ length: 30 }, (_, i) => {
-    const date = new Date(currentYear, currentMonth - 1, i + 1);
-    const dateStr = date.toISOString().split("T")[0];
+  const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+
+  const calendarDays = Array.from({ length: daysInMonth }, (_, i) => {
+    const dayNum = i + 1;
+    const dateStr = toLocalDateKey(currentYear, currentMonth, dayNum);
     const walkData = walkDays.find((d) => d.date === dateStr);
 
     return {
-      day: i === today.getDate() - 1 ? `${currentMonth}/${i + 1}` : "",
-      date: i + 1,
+      day: dayNum === today.getDate() && currentMonth === today.getMonth() + 1 ? `${currentMonth}/${dayNum}` : "",
+      date: dayNum,
       month: currentMonth,
       walkDistance: walkData?.totalDistance || 0,
-      isToday: i === today.getDate() - 1,
+      isToday: dayNum === today.getDate() && currentMonth === today.getMonth() + 1,
       walkData,
     };
   });
@@ -63,11 +96,10 @@ export function WalkHistoryScreen() {
 
   return (
     <View style={styles.container}>
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigate("/walk")}
+          onPress={() => navigate("/walk", { state: { pet: routePet } })}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
@@ -81,7 +113,6 @@ export function WalkHistoryScreen() {
       </View>
 
       <ScrollView style={styles.scrollContainer}>
-        {/* Week Calendar */}
         <View style={styles.calendarSection}>
           <Text style={styles.sectionTitle}>산책 기록</Text>
           <ScrollView
@@ -94,65 +125,61 @@ export function WalkHistoryScreen() {
             ) : (
               calendarDays.map((item, index) => (
                 <TouchableOpacity
-                key={index}
-                style={[
-                  styles.dayBox,
-                  selectedDate === item.date && styles.dayBoxActive,
-                ]}
-                onPress={() => setSelectedDate(item.date)}
-              >
-                {/* Walk distance bar */}
-                <View style={styles.barContainer}>
-                  {item.walkDistance > 0 ? (
-                    <View
-                      style={[
-                        styles.walkBar,
-                        {
-                          height: Math.max((item.walkDistance / maxDistance) * 40, 8),
-                        },
-                        selectedDate === item.date ? styles.walkBarActive : null,
-                      ]}
-                    />
-                  ) : null}
-                </View>
-                {/* Date info */}
-                <View style={styles.dateInfo}>
-                  {item.day ? (
-                    <Text style={[styles.dayText, selectedDate === item.date ? styles.dayTextActive : null]}>
-                      {item.day}
+                  key={index}
+                  style={[
+                    styles.dayBox,
+                    selectedDate === item.date && styles.dayBoxActive,
+                  ]}
+                  onPress={() => setSelectedDate(item.date)}
+                >
+                  <View style={styles.barContainer}>
+                    {item.walkDistance > 0 ? (
+                      <View
+                        style={[
+                          styles.walkBar,
+                          {
+                            height: Math.max((item.walkDistance / maxDistance) * 40, 8),
+                          },
+                          selectedDate === item.date ? styles.walkBarActive : null,
+                        ]}
+                      />
+                    ) : null}
+                  </View>
+                  <View style={styles.dateInfo}>
+                    {item.day ? (
+                      <Text style={[styles.dayText, selectedDate === item.date ? styles.dayTextActive : null]}>
+                        {item.day}
+                      </Text>
+                    ) : null}
+                    <Text style={[styles.dateText, selectedDate === item.date ? styles.dateTextActive : null]}>
+                      {item.date}
                     </Text>
-                  ) : null}
-                  <Text style={[styles.dateText, selectedDate === item.date ? styles.dateTextActive : null]}>
-                    {item.date}
-                  </Text>
-                </View>
-              </TouchableOpacity>
+                  </View>
+                </TouchableOpacity>
               ))
             )}
           </ScrollView>
         </View>
 
-        {/* Stats Summary */}
         <View style={styles.summarySection}>
           <Text style={styles.sectionTitle}>산책 요약</Text>
           <View style={styles.statsCard}>
             <View style={styles.statItem}>
               <Text style={styles.statValue}>
-                {selectedDistance > 0 ? `${selectedDistance.toFixed(1)}km` : "0.0km"}
+                {formatWalkDistanceKm(selectedDistance)}
               </Text>
               <Text style={styles.statLabel}>이동 거리</Text>
             </View>
             <View style={styles.divider} />
             <View style={styles.statItem}>
               <Text style={styles.statValue}>
-                {selectedTime > 0 ? `${Math.floor(selectedTime / 60)}분` : "0분"}
+                {formatWalkDuration(selectedTime)}
               </Text>
               <Text style={styles.statLabel}>산책 시간</Text>
             </View>
           </View>
         </View>
 
-        {/* AI Analysis */}
         <View style={styles.aiSection}>
           <View style={styles.aiHeader}>
             <MessageCircle size={24} color={colors.textPrimary} />
@@ -166,4 +193,3 @@ export function WalkHistoryScreen() {
     </View>
   );
 }
-
