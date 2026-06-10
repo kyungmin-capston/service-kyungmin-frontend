@@ -37,6 +37,7 @@ export const styles = StyleSheet.create({
   searchRow: {
     flexDirection: "row",
     gap: spacing.md,
+    flexWrap: "wrap",
   },
   searchBox: {
     flex: 1,
@@ -46,6 +47,7 @@ export const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
     gap: spacing.sm,
+    minWidth: 150,
   },
   searchInput: {
     flex: 1,
