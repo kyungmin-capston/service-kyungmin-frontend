@@ -8,9 +8,10 @@ import {
 } from "react-native";
 import { useNavigate } from "react-router";
 import axios from "axios";
-import { updateUser } from "@/services";
+import { updateUser, getRegions, getRegionDetails } from "@/services";
 import { getStoredUser, setStoredUser } from "@/utils/authStorage";
 import type { UserUpdateDTO } from "@/types/user";
+import type { RegionDetailDTO, RegionDTO } from "@/types/region";
 import { styles } from "@/styles/screens/ProfileSettingsScreen.styles";
 import { colors } from "@/styles";
 
@@ -41,11 +42,26 @@ export function ProfileSettingsScreen() {
   const [userPasswordConfirm, setUserPasswordConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [regionData, setRegionData] = useState<RegionDTO[]>([]);
+  const [availableDetails, setAvailableDetails] = useState<RegionDetailDTO[]>([]);
 
   useEffect(() => {
     if (!stored) {
       navigate("/login", { replace: true });
+      return;
     }
+
+    getRegions()
+    .then((res) => {
+      setRegionData(res.data);
+      const selected = res.data.find((r) => r.regionName === stored.region);
+      if (selected?.id) {
+        getRegionDetails(selected.id)
+          .then((detailRes) => setAvailableDetails(detailRes.data))
+          .catch((err) => console.error("상세 지역 로딩 실패", err));
+      }
+    })
+    .catch((err) => console.error("지역 로딩 실패", err));
   }, [navigate, stored]);
 
   const canSubmit = useMemo(() => {
@@ -58,6 +74,22 @@ export function ProfileSettingsScreen() {
     }
     return true;
   }, [stored?.id, submitting, userNickname, userPassword, userPasswordConfirm]);
+
+  const handleRegionChange = (regionName: string) => {
+    setRegion(regionName);
+    setRegionDetail(""); 
+
+    const selected = regionData.find((r) => r.regionName === regionName);
+    const targetId = selected?.id;
+
+    if (targetId) {
+      getRegionDetails(targetId)
+        .then((res) => setAvailableDetails(res.data))
+        .catch((err) => console.error("상세 지역 요청 실패", err));
+    } else {
+      setAvailableDetails([]);
+    }
+  };
 
   const handleSubmit = async () => {
     if (!stored?.id) {
@@ -119,24 +151,61 @@ export function ProfileSettingsScreen() {
       />
 
       <Text style={styles.label}>지역</Text>
-      <TextInput
-        style={styles.input}
+      <select
+        style={{ 
+          ...(styles.input as any), 
+          width: '100%', 
+          height: '49px', 
+          outline: 'none',
+          appearance: 'none', 
+          WebkitAppearance: 'none',
+          MozAppearance: 'none',
+          backgroundColor: '#FFFFFF', 
+          color: region ? '#000' : colors.placeholder,
+          cursor: 'pointer'
+        }}
         value={region}
-        onChangeText={setRegion}
-        placeholder="예) 서울"
-        placeholderTextColor={colors.placeholder}
-        editable={!submitting}
-      />
+        onChange={(e) => handleRegionChange(e.target.value)}
+        disabled={submitting}
+      >
+        <option value="" disabled hidden style={{ backgroundColor: '#ffffff', color: colors.placeholder }}>예) 서울</option>
+        {regionData.map((r) => (
+          //
+          <option key={r.id} value={r.regionName} style={{ backgroundColor: '#ffffff', color: '#000000' }}>
+            {r.regionName}
+          </option>
+        ))}
+      </select>
 
       <Text style={styles.label}>상세 지역</Text>
-      <TextInput
-        style={styles.input}
+      <select
+        style={{ 
+          ...(styles.input as any), 
+          width: '100%', 
+          height: '48px', 
+          boxSizing: 'border-box', 
+          padding: '0 12px', 
+          outline: 'none',
+          appearance: 'none',
+          WebkitAppearance: 'none',
+          MozAppearance: 'none',
+          backgroundColor: '#ffffff', 
+          color: regionDetail ? '#000' : colors.placeholder,
+          cursor: 'pointer'
+        }}
         value={regionDetail}
-        onChangeText={setRegionDetail}
-        placeholder="예) 강남구"
-        placeholderTextColor={colors.placeholder}
-        editable={!submitting}
-      />
+        onChange={(e) => setRegionDetail(e.target.value)}
+        disabled={submitting || !region}
+      >
+        <option value="" disabled hidden style={{ backgroundColor: '#ffffff', color: colors.placeholder }}>
+          {region ? "예) 강남구" : "지역을 먼저 선택하세요"}
+        </option>
+        {availableDetails.map((d) => (
+          <option key={d.id} value={d.regionDetailName} style={{ backgroundColor: '#ffffff', color: '#000000' }}>
+            {d.regionDetailName}
+          </option>
+        ))}
+      </select>
 
       <Text style={styles.label}>비밀번호 변경 (선택)</Text>
       <TextInput
