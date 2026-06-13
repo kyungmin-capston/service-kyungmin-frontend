@@ -276,17 +276,10 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: borderRadius.lg,
     padding: spacing.md,
-    flexDirection: "row",
-    gap: spacing.md,
-  },
-  postImage: {
-    width: 80,
-    height: 80,
-    borderRadius: borderRadius.md,
-    backgroundColor: colors.gray200,
+    flexDirection: "column",
+    gap: spacing.sm,
   },
   postInfo: {
-    flex: 1,
     justifyContent: "space-between",
   },
   postTitle: {
