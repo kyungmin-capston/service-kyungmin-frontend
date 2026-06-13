@@ -14,7 +14,7 @@ import { colors } from "@/styles";
 import {
   searchCommunities, toggleCommunityLike, getPosts,
   getRegions, getRegionDetails,
-  createPet, getUserPets
+  createPet, updatePet, getUserPets
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
@@ -48,6 +48,13 @@ const PET_FIELDS = [
   { label: "몸무게 (kg)", key: "petWeight", placeholder: "예) 5" },
 ] as const;
 
+function parsePetBirth(dateStr?: string | null): Date | null {
+  if (!dateStr) return null;
+  const [y, m, d] = dateStr.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(y, m - 1, d);
+}
+
 export function HomeScreen() {
   const navigate = useNavigate();
   const userId = getCurrentUserId();
@@ -56,6 +63,7 @@ export function HomeScreen() {
   const [pets, setPets] = useState<PetDTO[]>([]);
   const [currentPetIndex, setCurrentPetIndex] = useState(0);
   const [showPetModal, setShowPetModal] = useState(false);
+  const [editingPetId, setEditingPetId] = useState<number | null>(null);
   const [petForm, setPetForm] = useState({ petName: "", petWeight: "" });
   const [allergies, setAllergies] = useState<string[]>([]);
   const [allergyInput, setAllergyInput] = useState("");
@@ -202,31 +210,70 @@ export function HomeScreen() {
   const handleRemoveAllergy = (item: string) => {
     setAllergies((prev) => prev.filter((a) => a !== item));
   };
-  const handleAddPet = async () => {
-  if (!petForm.petName.trim()) return;
-  try {
-    setPetSubmitting(true);
-
-    const petBirth = petBirthDate ? formatPetBirthDate(petBirthDate) : null;
-
-    await createPet({
-      userId,
-      petName: petForm.petName.trim(),
-      petBirth,
-      petWeight: petForm.petWeight ? Number(petForm.petWeight) : null,
-      petImage: petImage[0]?.objectKey ?? null,
-      petAllergy: allergies.length > 0 ? allergies.join("|") : null,
-    });
-    await loadPets();
-    setCurrentPetIndex(pets.length);
+  const resetPetForm = () => {
+    setEditingPetId(null);
     setPetForm({ petName: "", petWeight: "" });
     setAllergies([]);
     setAllergyInput("");
     setPetImage([]);
     setPetBirthDate(null);
+  };
+
+  const openCreatePetModal = () => {
+    resetPetForm();
+    setShowPetModal(true);
+  };
+
+  const openEditPetModal = (pet: PetDTO) => {
+    setEditingPetId(pet.id);
+    setPetForm({
+      petName: pet.petName,
+      petWeight: pet.petWeight != null ? String(pet.petWeight) : "",
+    });
+    setPetBirthDate(parsePetBirth(pet.petBirth));
+    setAllergies(pet.petAllergy ? pet.petAllergy.split("|").filter(Boolean) : []);
+    setPetImage(
+      pet.petImage
+        ? [{
+            objectKey: pet.petImage,
+            previewUrl: petImageUrls[pet.id] ?? toImageDisplayUrl(pet.petImage) ?? "",
+          }]
+        : []
+    );
+    setAllergyInput("");
+    setShowPetModal(true);
+  };
+
+  const closePetModal = () => {
     setShowPetModal(false);
+    resetPetForm();
+  };
+
+  const handleSubmitPet = async () => {
+  if (!petForm.petName.trim()) return;
+  try {
+    setPetSubmitting(true);
+
+    const petBirth = petBirthDate ? formatPetBirthDate(petBirthDate) : null;
+    const payload = {
+      petName: petForm.petName.trim(),
+      petBirth,
+      petWeight: petForm.petWeight ? Number(petForm.petWeight) : null,
+      petImage: petImage[0]?.objectKey ?? null,
+      petAllergy: allergies.length > 0 ? allergies.join("|") : null,
+    };
+
+    if (editingPetId != null) {
+      await updatePet(editingPetId, payload);
+    } else {
+      await createPet({ userId, ...payload });
+      setCurrentPetIndex(pets.length);
+    }
+
+    await loadPets();
+    closePetModal();
   } catch {
-    alert("펫 등록에 실패했습니다.");
+    alert(editingPetId != null ? "펫 수정에 실패했습니다." : "펫 등록에 실패했습니다.");
   } finally {
     setPetSubmitting(false);
   }
@@ -275,32 +322,41 @@ export function HomeScreen() {
           )}
 
           {pets.length === 0 ? (
-            <TouchableOpacity style={styles.emptyPetCard} onPress={() => setShowPetModal(true)}>
+            <TouchableOpacity style={styles.emptyPetCard} onPress={openCreatePetModal}>
               <Text style={styles.emptyPetText}>펫이 없습니다</Text>
               <Text style={styles.emptyPetSubText}>펫을 등록해주세요</Text>
             </TouchableOpacity>
           ) : isAddSlide ? (
-            <TouchableOpacity style={styles.emptyPetCard} onPress={() => setShowPetModal(true)}>
+            <TouchableOpacity style={styles.emptyPetCard} onPress={openCreatePetModal}>
               <Plus size={28} color={colors.textPrimary} />
               <Text style={styles.emptyPetText}>펫 추가</Text>
             </TouchableOpacity>
           ) : (
             <View style={styles.dogCard}>
-              <ImageWithFallback
-                src={petImageUrls[currentPet.id] ?? ""}
-                alt={currentPet.petName}
-                style={styles.dogImage}
-              />
-              <View style={styles.dogInfo}>
-                <Text style={styles.dogName}>{`이름 · ${currentPet.petName}`}</Text>
-                {currentPet.petBirth && (
-                  <Text style={styles.dogDetails}>{`생일 · ${currentPet.petBirth}`}</Text>
-                )}
-                {currentPet.petWeight && (
-                  <Text style={styles.dogDetails}>{`몸무게 · ${currentPet.petWeight}kg`}</Text>
-                )}
-              </View>
-              <TouchableOpacity style={styles.walkButton} onPress={() => navigate("/walk", { state: { pet: currentPet } })}>
+              <TouchableOpacity
+                style={styles.dogCardMain}
+                onPress={() => openEditPetModal(currentPet)}
+                activeOpacity={0.85}
+              >
+                <ImageWithFallback
+                  src={petImageUrls[currentPet.id] ?? ""}
+                  alt={currentPet.petName}
+                  style={styles.dogImage}
+                />
+                <View style={styles.dogInfo}>
+                  <Text style={styles.dogName}>{`이름 · ${currentPet.petName}`}</Text>
+                  {currentPet.petBirth && (
+                    <Text style={styles.dogDetails}>{`생일 · ${currentPet.petBirth}`}</Text>
+                  )}
+                  {currentPet.petWeight && (
+                    <Text style={styles.dogDetails}>{`몸무게 · ${currentPet.petWeight}kg`}</Text>
+                  )}
+                </View>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.walkButton}
+                onPress={() => navigate("/walk", { state: { pet: currentPet } })}
+              >
                 <Text style={styles.walkButtonText}>산책</Text>
                 <Text style={styles.walkButtonText}>하기</Text>
               </TouchableOpacity>
@@ -574,12 +630,14 @@ export function HomeScreen() {
         visible={showPetModal}
         transparent
         animationType="slide"
-        onRequestClose={() => setShowPetModal(false)}
+        onRequestClose={closePetModal}
       >
         <View style={styles.petModalOverlay}>
           <ScrollView>
             <View style={styles.petModalContent}>
-              <Text style={styles.petModalTitle}>🐾 펫 등록</Text>
+              <Text style={styles.petModalTitle}>
+                {editingPetId != null ? "🐾 펫 수정" : "🐾 펫 등록"}
+              </Text>
 
 
 {/* 이름/몸무게 필드 */}
@@ -613,7 +671,9 @@ export function HomeScreen() {
   <Text style={styles.petModalLabel}>펫 사진</Text>
   <ImageUploader
     value={petImage}
-    onChange={(imgs) => setPetImage(imgs.slice(0, 1))}
+    onChange={setPetImage}
+    maxCount={1}
+    disabled={petSubmitting}
   />
 </View>
 
@@ -654,16 +714,22 @@ export function HomeScreen() {
 
 <TouchableOpacity
   style={styles.petModalSubmit}
-  onPress={handleAddPet}
+  onPress={handleSubmitPet}
   disabled={petSubmitting}
 >
   <Text style={styles.petModalSubmitText}>
-    {petSubmitting ? "등록 중..." : "등록하기"}
+    {petSubmitting
+      ? editingPetId != null
+        ? "수정 중..."
+        : "등록 중..."
+      : editingPetId != null
+        ? "수정하기"
+        : "등록하기"}
   </Text>
 </TouchableOpacity>
 <TouchableOpacity
   style={styles.petModalCancel}
-  onPress={() => setShowPetModal(false)}
+  onPress={closePetModal}
   disabled={petSubmitting}
 >
   <Text style={styles.petModalCancelText}>취소</Text>
