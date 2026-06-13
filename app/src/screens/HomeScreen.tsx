@@ -17,7 +17,7 @@ import {
   createPet, updatePet, getUserPets
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
-import { getCurrentUserId } from "@/utils/authStorage";
+import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
 import { toImageDisplayUrl } from "@/utils/imageUrl";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 import type { UploadedImage } from "@/types/storage";
@@ -47,6 +47,11 @@ const PET_FIELDS = [
   { label: "이름 *", key: "petName", placeholder: "예) 멍멍이" },
   { label: "몸무게 (kg)", key: "petWeight", placeholder: "예) 5" },
 ] as const;
+
+function formatProfileLocation(region?: string | null, regionDetail?: string | null): string {
+  const parts = [regionDetail, region].filter((v): v is string => Boolean(v?.trim()));
+  return parts.length > 0 ? parts.join(", ") : "지역 미설정";
+}
 
 function parsePetBirth(dateStr?: string | null): Date | null {
   if (!dateStr) return null;
@@ -281,6 +286,8 @@ export function HomeScreen() {
 
   const isAddSlide = pets.length > 0 && currentPetIndex === pets.length;
   const currentPet = pets[currentPetIndex];
+  const storedUser = getStoredUser();
+  const profileLocationText = formatProfileLocation(storedUser?.region, storedUser?.regionDetail);
 
   return (
     <View style={styles.container}>
@@ -289,7 +296,7 @@ export function HomeScreen() {
         <View style={styles.headerContent}>
           <Text style={styles.headerLabel}>Location</Text>
           <View style={styles.locationRow}>
-            <Text style={styles.locationText}>{ selectedRegion?.regionName ?? "서울" }</Text>
+            <Text style={styles.locationText}>{profileLocationText}</Text>
             <MapPin size={16} color={colors.white} />
           </View>
         </View>
