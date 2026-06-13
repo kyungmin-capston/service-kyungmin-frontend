@@ -289,7 +289,7 @@ export function HomeScreen() {
         <View style={styles.headerContent}>
           <Text style={styles.headerLabel}>Location</Text>
           <View style={styles.locationRow}>
-            <Text style={styles.locationText}>강북구, 서울동부시 ~</Text>
+            <Text style={styles.locationText}>{ selectedRegion?.regionName ?? "서울" }</Text>
             <MapPin size={16} color={colors.white} />
           </View>
         </View>

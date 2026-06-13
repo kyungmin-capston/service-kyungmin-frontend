@@ -46,23 +46,24 @@ export function ProfileSettingsScreen() {
   const [availableDetails, setAvailableDetails] = useState<RegionDetailDTO[]>([]);
 
   useEffect(() => {
-    if (!stored) {
+    const user = getStoredUser();
+    if (!user?.id) {
       navigate("/login", { replace: true });
       return;
     }
 
     getRegions()
-    .then((res) => {
-      setRegionData(res.data);
-      const selected = res.data.find((r) => r.regionName === stored.region);
-      if (selected?.id) {
-        getRegionDetails(selected.id)
-          .then((detailRes) => setAvailableDetails(detailRes.data))
-          .catch((err) => console.error("상세 지역 로딩 실패", err));
-      }
-    })
-    .catch((err) => console.error("지역 로딩 실패", err));
-  }, [navigate, stored]);
+      .then((res) => {
+        setRegionData(res.data);
+        const selected = res.data.find((r) => r.regionName === user.region);
+        if (selected?.id) {
+          getRegionDetails(selected.id)
+            .then((detailRes) => setAvailableDetails(detailRes.data))
+            .catch((err) => console.error("상세 지역 로딩 실패", err));
+        }
+      })
+      .catch((err) => console.error("지역 로딩 실패", err));
+  }, [navigate]);
 
   const canSubmit = useMemo(() => {
     if (!stored?.id) return false;
