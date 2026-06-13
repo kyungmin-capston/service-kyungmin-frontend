@@ -368,7 +368,6 @@ export function HomeScreen() {
           {[
             { key: "hot", label: "🔥 hot 모임" },
             { key: "posts", label: "인기있는 게시물" },
-            { key: "answers", label: "인기있는 답변" },
           ].map((tab) => (
             <TouchableOpacity
               key={tab.key}
