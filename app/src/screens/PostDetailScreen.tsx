@@ -44,15 +44,31 @@ export function PostDetailScreen() {
   const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
 
   useEffect(() => {
+    setLikes(0);
+    setDislikes(0);
+    setUserVote(null);
     loadPost();
     loadComments();
   }, [id]);
 
+  const applyReactionState = (data: PostDTO) => {
+    setLikes(data.likeCount ?? 0);
+    setDislikes(data.dislikeCount ?? 0);
+    if (data.myReactionType === "LIKE") {
+      setUserVote("like");
+    } else if (data.myReactionType === "DISLIKE") {
+      setUserVote("dislike");
+    } else {
+      setUserVote(null);
+    }
+  };
+
   const loadPost = async () => {
     try {
       setLoading(true);
-      const res = await getPost(Number(id));
+      const res = await getPost(Number(id), getCurrentUserId());
       setPost(res.data);
+      applyReactionState(res.data);
       try {
         const communityRes = await getCommunity(res.data.communityId, {
           userId: getCurrentUserId(),
@@ -118,13 +134,15 @@ export function PostDetailScreen() {
 
   const submitReaction = async (type: "LIKE" | "DISLIKE") => {
     try {
-      await upsertPostReaction(post.id, {
+      const res = await upsertPostReaction(post.id, {
         type,
         userId: getCurrentUserId(),
       });
+      return res.data.type;
     } catch (e) {
       console.error("reaction failed", e);
       alert("반응 저장에 실패했습니다.");
+      return null;
     }
   };
 
@@ -146,17 +164,27 @@ export function PostDetailScreen() {
     }
   };
 
-  const handleLike = () => {
+  const handleLike = async () => {
     if (userVote === "like") {
       setLikes(likes - 1);
       setUserVote(null);
-    } else {
-      setLikes(likes + 1);
-      if (userVote === "dislike") {
-        setDislikes(dislikes - 1);
+      return;
+    }
+
+    const prevVote = userVote;
+    setLikes(likes + 1);
+    if (userVote === "dislike") {
+      setDislikes(dislikes - 1);
+    }
+    setUserVote("like");
+
+    const saved = await submitReaction("LIKE");
+    if (saved === null) {
+      setLikes(likes);
+      setUserVote(prevVote);
+      if (prevVote === "dislike") {
+        setDislikes(dislikes);
       }
-      setUserVote("like");
-      void submitReaction("LIKE");
     }
   };
 
@@ -172,17 +200,27 @@ export function PostDetailScreen() {
     return walk(comments);
   };
 
-  const handleDislike = () => {
+  const handleDislike = async () => {
     if (userVote === "dislike") {
       setDislikes(dislikes - 1);
       setUserVote(null);
-    } else {
-      setDislikes(dislikes + 1);
-      if (userVote === "like") {
-        setLikes(likes - 1);
+      return;
+    }
+
+    const prevVote = userVote;
+    setDislikes(dislikes + 1);
+    if (userVote === "like") {
+      setLikes(likes - 1);
+    }
+    setUserVote("dislike");
+
+    const saved = await submitReaction("DISLIKE");
+    if (saved === null) {
+      setDislikes(dislikes);
+      setUserVote(prevVote);
+      if (prevVote === "like") {
+        setLikes(likes);
       }
-      setUserVote("dislike");
-      void submitReaction("DISLIKE");
     }
   };
 

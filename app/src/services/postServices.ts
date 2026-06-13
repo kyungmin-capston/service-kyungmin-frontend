@@ -14,7 +14,10 @@ export const getPosts = (params?: PostSearchParams) =>
   client.get<PostSearchResultDTO>("/api/posts", { params });
 
 /** 게시글 단건 (GET /api/posts/:id) */
-export const getPost = (id: number) => client.get<PostDTO>(`/api/posts/${id}`);
+export const getPost = (id: number, userId?: number) =>
+  client.get<PostDTO>(`/api/posts/${id}`, {
+    params: userId != null ? { userId } : undefined,
+  });
 
 /** 게시글 생성 (POST /api/posts) */
 export const createPost = (body: PostCreateDTO) =>

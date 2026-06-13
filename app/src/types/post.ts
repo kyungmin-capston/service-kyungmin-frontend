@@ -1,6 +1,9 @@
 /** ISO-8601 (Spring LocalDateTime 직렬화) */
 export type ISODateTimeString = string;
 
+/** PostController sortType — SortTypeEnum (LATEST, OLDEST, MOST_LIKED) */
+export type PostSortType = "LATEST" | "OLDEST" | "MOST_LIKED";
+
 /** PostController → PostDTO */
 export interface PostDTO {
   id: number;
@@ -14,6 +17,9 @@ export interface PostDTO {
   images?: string[] | null;
   viewCount: number;
   likeCount?: number | null;
+  dislikeCount?: number | null;
+  /** userId 쿼리 전달 시 현재 사용자 반응 */
+  myReactionType?: PostReactionType | null;
   createdAt: ISODateTimeString;
   updatedAt: ISODateTimeString;
   deletedAt: ISODateTimeString | null;
@@ -93,6 +99,7 @@ export interface PostSearchParams {
   categoryId?: number;
   userId?: number;
   searchValue?: string;
+  sortType?: PostSortType;
   limit?: number;
   offset?: number;
 }

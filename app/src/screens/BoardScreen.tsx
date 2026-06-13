@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, ActivityIndicator, Modal } from "react-native";
 import { toast } from "sonner";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useNavigationType } from "react-router";
 import { ArrowLeft, Plus, Filter, Search, Trash2 } from "lucide-react";
 import { styles, SEARCH_CLEAR_HIT_SLOP } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
@@ -15,6 +15,7 @@ import type { MemberRank } from "@/types/community";
 
 export function BoardScreen() {
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
   const { boardId } = useParams();
   const [sortBy, setSortBy] = useState<"latest" | "popular">("latest");
   const [posts, setPosts] = useState<PostDTO[]>([]);
@@ -77,7 +78,7 @@ export function BoardScreen() {
   useEffect(() => {
     if (!boardId) return;
     void loadPosts();
-  }, [sortBy, currentPage, boardId, selectedCategoryId]);
+  }, [sortBy, currentPage, boardId, selectedCategoryId, navigationType]);
 
   const loadPosts = async (pageOverride?: number) => {
     if (!boardId) return;
@@ -89,6 +90,7 @@ export function BoardScreen() {
       const res = await getPosts({
         communityId: boardId ? Number(boardId) : undefined,
         categoryId: selectedCategoryId ?? undefined,
+        sortType: sortBy === "popular" ? "MOST_LIKED" : "LATEST",
         limit: pageSize,
         offset: (page - 1) * pageSize,
         ...(trimmed ? { searchValue: trimmed } : {}),
@@ -115,7 +117,8 @@ export function BoardScreen() {
   };
 
   const handleToggleSortBy = () => {
-    setSortBy(sortBy === "latest" ? "popular" : "latest");
+    setSortBy((prev) => (prev === "latest" ? "popular" : "latest"));
+    setCurrentPage(1);
   };
 
   const handleSelectCategory = (categoryId: number | null) => {
