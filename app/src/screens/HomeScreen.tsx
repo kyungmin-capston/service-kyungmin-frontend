@@ -20,28 +20,9 @@ import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
 import { toImageDisplayUrl } from "@/utils/imageUrl";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
+import type { Community, PopularPost } from "@/types/home";
 import type { UploadedImage } from "@/types/storage";
 import { ImageUploader, BirthDateCalendar, formatPetBirthDate } from "@/components/common";
-
-
-interface Community {
-  id: number;
-  title: string;
-  image: string;
-  likes: number;
-  members: number;
-  liked: boolean;
-  isHot: boolean;
-}
-
-interface PopularPost {
-  id: number;
-  title: string;
-  author: string;
-  likes: number;
-  comments: number;
-  image: string;
-}
 
 const PET_FIELDS = [
   { label: "이름 *", key: "petName", placeholder: "예) 멍멍이" },
@@ -143,10 +124,10 @@ export function HomeScreen() {
         (res.data.items ?? []).map((p) => ({
           id: p.id,
           title: p.title ?? p.content ?? "",
-          author: p.userNickname ?? "익명",
+          author: `사용자 ${p.userId}`,
           likes: p.likeCount ?? 0,
-          comments: p.commentCount ?? 0,
-          image: "",
+          views: p.viewCount ?? 0,
+          image: p.image ?? p.images?.[0] ?? "",
         }))
       );
     } catch {}
@@ -477,7 +458,7 @@ export function HomeScreen() {
                       <Heart size={14} color={colors.primary} />
                       <Text style={styles.postStatText}>{post.likes}</Text>
                     </View>
-                    <Text style={styles.postStatText}>{`댓글 ${post.comments}`}</Text>
+                    <Text style={styles.postStatText}>{`조회 ${post.views}`}</Text>
                   </View>
                 </View>
               </TouchableOpacity>

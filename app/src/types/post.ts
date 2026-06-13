@@ -13,6 +13,7 @@ export interface PostDTO {
   image: string | null;
   images?: string[] | null;
   viewCount: number;
+  likeCount?: number | null;
   createdAt: ISODateTimeString;
   updatedAt: ISODateTimeString;
   deletedAt: ISODateTimeString | null;
