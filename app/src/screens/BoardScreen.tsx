@@ -1,16 +1,17 @@
 import { useState, useEffect, useRef } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, ActivityIndicator, Modal } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Modal } from "react-native";
 import { toast } from "sonner";
 import { useNavigate, useParams, useNavigationType } from "react-router";
-import { ArrowLeft, Plus, Filter, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Filter, Search } from "lucide-react";
+import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { styles, SEARCH_CLEAR_HIT_SLOP } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
-import { deletePost, getCategoriesByCommunity, getCommunity, getPosts, joinCommunity, leaveCommunity } from "@/services";
+import { getCategoriesByCommunity, getCommunity, getPosts, joinCommunity, leaveCommunity } from "@/services";
 import type { PostDTO } from "@/types/post";
 import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { getCommunityImageUrl } from "@/utils/imageUrl";
 import { CategorySelect, Pagination } from "@/components/common";
-import { canDeletePost } from "@/utils/community";
 import type { MemberRank } from "@/types/community";
 
 export function BoardScreen() {
@@ -23,6 +24,7 @@ export function BoardScreen() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [communityName, setCommunityName] = useState<string>("");
+  const [communityImageUrl, setCommunityImageUrl] = useState<string | null>(null);
   /** 서버 기준 승인된 모임원 여부 */
   const [isJoined, setIsJoined] = useState<boolean | null>(null);
   /** 가입 요청 직후(승인 전) — joined는 false라서 별도 표시 */
@@ -35,7 +37,7 @@ export function BoardScreen() {
   /** null = 전체 카테고리 */
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [leaveModalVisible, setLeaveModalVisible] = useState(false);
-  const [myRank, setMyRank] = useState<MemberRank | null>(null);
+  const [, setMyRank] = useState<MemberRank | null>(null);
 
   /** 승인된 모임원만 게시글 상세·작성 (목록·검색·필터는 모두 공개) */
   const isApprovedMember = isJoined === true;
@@ -53,11 +55,13 @@ export function BoardScreen() {
     appliedSearchRef.current = "";
     setIsJoined(null);
     setMyRank(null);
+    setCommunityImageUrl(null);
     setJoinRequestPending(false);
     setLeaveModalVisible(false);
     getCommunity(cid, { userId: getCurrentUserId() })
       .then((res) => {
         setCommunityName(res.data.communityName);
+        setCommunityImageUrl(getCommunityImageUrl(res.data));
         setMyRank(res.data.myRank ?? null);
         setIsJoined(res.data.joined === true);
         if (res.data.joined === true) setJoinRequestPending(false);
@@ -213,10 +217,6 @@ export function BoardScreen() {
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
-          <Image
-            source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-            style={styles.headerAvatar}
-          />
           <View style={styles.headerTitleWrap}>
             <Text style={styles.headerTitle}>게시판</Text>
           </View>
@@ -258,9 +258,17 @@ export function BoardScreen() {
       >
         {/* Board Title Section */}
         <View style={styles.titleSection}>
-          <View style={styles.iconContainer}>
-            <Text style={styles.iconText}>🐕</Text>
-          </View>
+          {communityImageUrl ? (
+            <ImageWithFallback
+              src={communityImageUrl}
+              alt={communityName}
+              style={styles.communityImage}
+            />
+          ) : (
+            <View style={styles.iconContainer}>
+              <Text style={styles.iconText}>🐕</Text>
+            </View>
+          )}
           <Text style={styles.boardTitle}>
             {communityName}{" "}
             <Text style={styles.fireEmoji}>🔥</Text>

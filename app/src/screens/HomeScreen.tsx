@@ -18,7 +18,7 @@ import {
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
-import { toImageDisplayUrl } from "@/utils/imageUrl";
+import { toImageDisplayUrl, getCommunityImageUrl } from "@/utils/imageUrl";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 import type { Community, PopularPost } from "@/types/home";
 import type { UploadedImage } from "@/types/storage";
@@ -107,7 +107,7 @@ export function HomeScreen() {
         (res.data.content ?? []).map((c, i) => ({
           id: c.id,
           title: c.communityName ?? "모임",
-          image: "",
+          image: getCommunityImageUrl(c) ?? "",
           likes: Number(c.likeCount ?? 0),
           members: Number(c.memberCount ?? 0),
           liked: c.liked ?? false,
@@ -176,7 +176,7 @@ export function HomeScreen() {
         (res.data.content ?? []).map((c) => ({
           id: c.id,
           title: c.communityName ?? "모임",
-          image: "",
+          image: getCommunityImageUrl(c) ?? "",
           likes: Number(c.likeCount ?? 0),
           members: Number(c.memberCount ?? 0),
           liked: c.liked ?? false,

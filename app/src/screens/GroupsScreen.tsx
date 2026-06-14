@@ -6,6 +6,7 @@ import { searchCommunities } from "@/services";
 import { styles } from "@/styles/screens/GroupsScreen.styles";
 import { colors } from "@/styles";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { getCommunityImageUrl } from "@/utils/imageUrl";
 
 const PLACEHOLDER_IMG =
   "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080";
@@ -43,7 +44,7 @@ export function GroupsScreen() {
         id: c.id,
         title: c.communityName ?? "모임",
         description: c.simpleIntroduce ?? "",
-        image: PLACEHOLDER_IMG,
+        image: getCommunityImageUrl(c) ?? PLACEHOLDER_IMG,
       }));
       setGroups((prev) => (reset ? mapped : [...prev, ...mapped]));
       setHasMore(rows.length === PAGE_SIZE);
