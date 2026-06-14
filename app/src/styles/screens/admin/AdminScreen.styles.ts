@@ -32,6 +32,16 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.textPrimary,
   },
+  backRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  backText: {
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
 
   // 검색바
   searchRow: {
@@ -76,6 +86,7 @@ export const styles = StyleSheet.create({
   // 테이블
   tableHeader: {
     flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.gray100,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
@@ -87,7 +98,20 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.textSecondary,
   },
+  tableHeaderTextCenter: {
+    textAlign: "center",
+    width: "100%",
+  },
   tableRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.gray200,
+    backgroundColor: colors.white,
+  },
+  tableRowPressable: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: spacing.xl,
@@ -114,9 +138,64 @@ export const styles = StyleSheet.create({
   colNormal: {
     flex: 1,
   },
+  colAction: {
+    flex: 0.7,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  colDelete: {
+    flex: 0.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  colWide: {
+    flex: 1.2,
+  },
+  rowTitleCell: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  rowActionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.xs,
+    backgroundColor: colors.primary,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    minWidth: 64,
+  },
+  rowActionButtonText: {
+    color: colors.white,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  rowActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    gap: spacing.xs,
+  },
+  iconActionButton: {
+    padding: spacing.xs,
+  },
+  paginationLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
   deleteButton: {
     flex: 0.5,
     alignItems: "center",
+    justifyContent: "center",
+    padding: spacing.xs,
+  },
+  deleteIconButton: {
+    padding: spacing.xs,
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   // 빈 상태

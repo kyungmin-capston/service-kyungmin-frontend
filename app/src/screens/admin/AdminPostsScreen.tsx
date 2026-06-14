@@ -1,44 +1,80 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
-import { Trash2, RefreshCw } from "lucide-react";
-import { getPosts, deletePost } from "@/services";
+import { useNavigate, useParams } from "react-router";
+import { ArrowLeft, Trash2, RefreshCw } from "lucide-react";
+import { getCommunity, getPosts, deletePost } from "@/services";
 import type { PostDTO } from "@/types/post";
 import { styles } from "@/styles/screens/admin/AdminScreen.styles";
 
 export function AdminPostsScreen() {
+  const navigate = useNavigate();
+  const { communityId: communityIdParam } = useParams();
+  const communityId = Number(communityIdParam);
+
+  const [communityName, setCommunityName] = useState("");
   const [posts, setPosts] = useState<PostDTO[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [offset, setOffset] = useState(0);
-  const LIMIT = 20;
+  const limit = 10;
 
-  useEffect(() => { loadPosts(0); }, []);
+  const loadPosts = useCallback(
+    async (newOffset: number) => {
+      if (!communityId || Number.isNaN(communityId)) return;
+      setLoading(true);
+      try {
+        const res = await getPosts({
+          communityId,
+          limit,
+          offset: newOffset,
+        });
+        setPosts(res.data.items ?? []);
+        setTotalCount(Number(res.data.totalCount ?? 0));
+        setOffset(newOffset);
+      } catch {
+      } finally {
+        setLoading(false);
+      }
+    },
+    [communityId],
+  );
 
-  const loadPosts = async (newOffset: number) => {
-    setLoading(true);
-    try {
-      const res = await getPosts({ limit: LIMIT, offset: newOffset });
-      setPosts(res.data.items ?? []);
-      setTotalCount(Number(res.data.totalCount ?? 0));
-      setOffset(newOffset);
-    } catch {} finally { setLoading(false); }
-  };
+  useEffect(() => {
+    if (!communityId || Number.isNaN(communityId)) return;
+    void getCommunity(communityId)
+      .then((res) => setCommunityName(res.data.communityName ?? ""))
+      .catch(() => setCommunityName(""));
+    void loadPosts(0);
+  }, [communityId, loadPosts]);
 
   const handleDelete = async (id: number, title: string) => {
     if (!confirm(`'${title}' 게시글을 삭제하시겠습니까?`)) return;
     try {
       await deletePost(id);
       await loadPosts(offset);
-    } catch { alert("삭제에 실패했습니다."); }
+    } catch {
+      alert("삭제에 실패했습니다.");
+    }
   };
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, styles.headerRow]}>
-        <Text style={styles.headerTitleNoMargin}>게시글 관리</Text>
-        <TouchableOpacity onPress={() => loadPosts(0)}>
-          <RefreshCw size={18} />
+      <View style={styles.header}>
+        <TouchableOpacity
+          style={styles.backRow}
+          onPress={() => navigate("/admin/communities")}
+        >
+          <ArrowLeft size={18} color="#333" />
+          <Text style={styles.backText}>커뮤니티 관리</Text>
         </TouchableOpacity>
+        <View style={styles.headerRow}>
+          <Text style={styles.headerTitleNoMargin}>
+            {communityName ? `${communityName} · 게시글 관리` : "게시글 관리"}
+          </Text>
+          <TouchableOpacity onPress={() => loadPosts(0)}>
+            <RefreshCw size={18} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.tableHeader}>
@@ -61,11 +97,24 @@ export function AdminPostsScreen() {
           posts.map((post) => (
             <View key={post.id} style={styles.tableRow}>
               <Text style={[styles.tableCellSub, styles.colNarrow]}>{post.id}</Text>
-              <Text style={[styles.tableCell, styles.colNormal]} numberOfLines={1}>{post.title ?? post.content}</Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>{post.userId ?? "-"}</Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>{post.viewCount ?? 0}</Text>
-              <Text style={[styles.tableCellSmall, styles.colNormal]}>{post.createdAt?.slice(0, 10) ?? "-"}</Text>
-              <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(post.id, post.title ?? post.content ?? "")}>
+              <Text style={[styles.tableCell, styles.colNormal]} numberOfLines={1}>
+                {post.title ?? post.content}
+              </Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>
+                {post.userId ?? "-"}
+              </Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>
+                {post.viewCount ?? 0}
+              </Text>
+              <Text style={[styles.tableCellSmall, styles.colNormal]}>
+                {post.createdAt?.slice(0, 10) ?? "-"}
+              </Text>
+              <TouchableOpacity
+                style={styles.deleteButton}
+                onPress={() =>
+                  handleDelete(post.id, post.title ?? post.content ?? "")
+                }
+              >
                 <Trash2 size={16} color="#F44336" />
               </TouchableOpacity>
             </View>
@@ -77,18 +126,40 @@ export function AdminPostsScreen() {
         <Text style={styles.paginationText}>총 {totalCount}개</Text>
         <View style={styles.paginationButtons}>
           <TouchableOpacity
-            onPress={() => loadPosts(Math.max(0, offset - LIMIT))}
+            onPress={() => loadPosts(Math.max(0, offset - limit))}
             disabled={offset === 0}
-            style={[styles.pageButton, offset === 0 ? styles.pageButtonDisabled : styles.pageButtonActive]}
+            style={[
+              styles.pageButton,
+              offset === 0 ? styles.pageButtonDisabled : styles.pageButtonActive,
+            ]}
           >
-            <Text style={offset === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText}>이전</Text>
+            <Text
+              style={
+                offset === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText
+              }
+            >
+              이전
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => loadPosts(offset + LIMIT)}
-            disabled={offset + LIMIT >= totalCount}
-            style={[styles.pageButton, offset + LIMIT >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
+            onPress={() => loadPosts(offset + limit)}
+            disabled={offset + limit >= totalCount}
+            style={[
+              styles.pageButton,
+              offset + limit >= totalCount
+                ? styles.pageButtonDisabled
+                : styles.pageButtonActive,
+            ]}
           >
-            <Text style={offset + LIMIT >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
+            <Text
+              style={
+                offset + limit >= totalCount
+                  ? styles.pageButtonTextDisabled
+                  : styles.pageButtonText
+              }
+            >
+              다음
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

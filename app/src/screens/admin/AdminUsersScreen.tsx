@@ -11,7 +11,7 @@ export function AdminUsersScreen() {
   const [loading, setLoading] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [offset, setOffset] = useState(0);
-  const LIMIT = 20;
+  const limit = 10;
 
   useEffect(() => { loadUsers(0); }, []);
 
@@ -20,7 +20,7 @@ export function AdminUsersScreen() {
     try {
       const res = await getUsers({
         searchValue: searchValue || null,
-        limit: LIMIT,
+        limit: limit,
         offset: newOffset,
       });
       setUsers(res.data.users ?? []);
@@ -103,18 +103,18 @@ export function AdminUsersScreen() {
         <Text style={styles.paginationText}>총 {totalCount}명</Text>
         <View style={styles.paginationButtons}>
           <TouchableOpacity
-            onPress={() => loadUsers(Math.max(0, offset - LIMIT))}
+            onPress={() => loadUsers(Math.max(0, offset - limit))}
             disabled={offset === 0}
             style={[styles.pageButton, offset === 0 ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
             <Text style={offset === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText}>이전</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={() => loadUsers(offset + LIMIT)}
-            disabled={offset + LIMIT >= totalCount}
-            style={[styles.pageButton, offset + LIMIT >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
+            onPress={() => loadUsers(offset + limit)}
+            disabled={offset + limit >= totalCount}
+            style={[styles.pageButton, offset + limit >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
-            <Text style={offset + LIMIT >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
+            <Text style={offset + limit >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
           </TouchableOpacity>
         </View>
       </View>

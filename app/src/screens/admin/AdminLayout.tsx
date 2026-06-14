@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Outlet, useNavigate, useLocation } from "react-router";
-import { Users, Building2, FileText, MapPin, Tag, Menu, X, ChevronRight } from "lucide-react";
+import { Users, Building2, MapPin, Menu, X, ChevronRight } from "lucide-react";
 import { colors } from "@/styles";
 import { styles } from "@/styles/screens/admin/AdminLayout.styles";
 
 const NAV_ITEMS = [
   { path: "/admin/users", label: "회원 관리", icon: Users },
-  { path: "/admin/communities", label: "커뮤니티 관리", icon: Building2 },
-  { path: "/admin/posts", label: "게시글 관리", icon: FileText },
+  { path: "/admin/communities", label: "커뮤니티 관리", icon: Building2, matchPrefix: true },
   { path: "/admin/regions", label: "지역 관리", icon: MapPin },
-  { path: "/admin/categories", label: "카테고리 관리", icon: Tag },
 ];
 
 export function AdminLayout() {
@@ -38,7 +36,9 @@ export function AdminLayout() {
         {/* 메뉴 */}
         <ScrollView>
           {NAV_ITEMS.map((item) => {
-            const isActive = location.pathname === item.path;
+            const isActive = item.matchPrefix
+              ? location.pathname.startsWith(item.path)
+              : location.pathname === item.path;
             const Icon = item.icon;
             return (
               <TouchableOpacity

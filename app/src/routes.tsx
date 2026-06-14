@@ -22,9 +22,10 @@ import { ProfileSettingsScreen } from "@/screens/ProfileSettingsScreen";
 import { AdminLayout } from "@/screens/admin/AdminLayout";
 import { AdminUsersScreen } from "@/screens/admin/AdminUsersScreen";
 import { AdminCommunitiesScreen } from "@/screens/admin/AdminCommunitiesScreen";
+import { AdminCommunityMembersScreen } from "@/screens/admin/AdminCommunityMembersScreen";
+import { AdminCommunityCategoriesScreen } from "@/screens/admin/AdminCommunityCategoriesScreen";
 import { AdminPostsScreen } from "@/screens/admin/AdminPostsScreen";
 import { AdminRegionsScreen } from "@/screens/admin/AdminRegionsScreen";
-import { AdminCategoriesScreen } from "@/screens/admin/AdminCategoriesScreen";
 
 function redirectIndex() {
   return redirect(getStoredUser() ? "/home" : "/login");
@@ -78,12 +79,15 @@ export const router = createBrowserRouter([
       { path: "groups", Component: GroupsScreen },
       { path: "groups/create", Component: CreateGroupScreen },
       { path: "admin", Component: AdminLayout, children: [
-      { index: true, loader: () => redirect("/admin/users") },
+      { index: true, loader: () => redirect("/admin/communities") },
       { path: "users", Component: AdminUsersScreen },
-      { path: "communities", Component: AdminCommunitiesScreen },
-      { path: "posts", Component: AdminPostsScreen },
+      { path: "communities", children: [
+        { index: true, Component: AdminCommunitiesScreen },
+        { path: ":communityId/members", Component: AdminCommunityMembersScreen },
+        { path: ":communityId/categories", Component: AdminCommunityCategoriesScreen },
+        { path: ":communityId/posts", Component: AdminPostsScreen },
+      ]},
       { path: "regions", Component: AdminRegionsScreen },
-      { path: "categories", Component: AdminCategoriesScreen },
     ],
   },
     ],

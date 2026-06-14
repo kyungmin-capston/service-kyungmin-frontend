@@ -1,17 +1,19 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator } from "react-native";
-import { Trash2, Search, RefreshCw } from "lucide-react";
+import { useNavigate } from "react-router";
+import { Trash2, Search, RefreshCw, Users, Tag, ChevronRight } from "lucide-react";
 import { searchCommunities, deleteCommunity } from "@/services";
 import type { CommunityDTO } from "@/types/community";
 import { styles } from "@/styles/screens/admin/AdminScreen.styles";
 
 export function AdminCommunitiesScreen() {
+  const navigate = useNavigate();
   const [communities, setCommunities] = useState<CommunityDTO[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(0);
-  const SIZE = 20;
+  const size = 10;
 
   useEffect(() => { loadCommunities(0); }, []);
 
@@ -21,7 +23,7 @@ export function AdminCommunitiesScreen() {
       const res = await searchCommunities({
         keyword: keyword || undefined,
         page: newPage,
-        size: SIZE,
+        size: size,
         sortType: "LATEST",
       });
       setCommunities(res.data.content ?? []);
@@ -64,12 +66,30 @@ export function AdminCommunitiesScreen() {
       </View>
 
       <View style={styles.tableHeader}>
-        <Text style={[styles.tableHeaderText, styles.colNarrow]}>ID</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>커뮤니티명</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>소개</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>좋아요</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>멤버</Text>
-        <Text style={[styles.tableHeaderText, styles.colNarrow]}></Text>
+        <View style={styles.colNarrow}>
+          <Text style={styles.tableHeaderText}>ID</Text>
+        </View>
+        <View style={styles.colNormal}>
+          <Text style={styles.tableHeaderText}>커뮤니티명</Text>
+        </View>
+        <View style={styles.colNormal}>
+          <Text style={styles.tableHeaderText}>소개</Text>
+        </View>
+        <View style={styles.colNormal}>
+          <Text style={styles.tableHeaderText}>좋아요</Text>
+        </View>
+        <View style={styles.colNormal}>
+          <Text style={styles.tableHeaderText}>멤버</Text>
+        </View>
+        <View style={styles.colAction}>
+          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>회원</Text>
+        </View>
+        <View style={styles.colAction}>
+          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>카테고리</Text>
+        </View>
+        <View style={styles.colDelete}>
+          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>삭제</Text>
+        </View>
       </View>
 
       <ScrollView style={{ flex: 1 }}>
@@ -81,16 +101,55 @@ export function AdminCommunitiesScreen() {
           </View>
         ) : (
           communities.map((c) => (
-            <View key={c.id} style={styles.tableRow}>
+            <TouchableOpacity
+              key={c.id}
+              style={styles.tableRowPressable}
+              onPress={() => navigate(`/admin/communities/${c.id}/posts`)}
+              activeOpacity={0.7}
+            >
               <Text style={[styles.tableCellSub, styles.colNarrow]}>{c.id}</Text>
-              <Text style={[styles.tableCell, styles.colNormal]} numberOfLines={1}>{c.communityName}</Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]} numberOfLines={1}>{c.simpleIntroduce}</Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>{String(c.likeCount)}</Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>{String(c.memberCount)}</Text>
-              <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(c.id, c.communityName)}>
-                <Trash2 size={16} color="#F44336" />
-              </TouchableOpacity>
-            </View>
+              <View style={[styles.colNormal, styles.rowTitleCell]}>
+                <Text style={[styles.tableCell, { flex: 1 }]} numberOfLines={1}>
+                  {c.communityName}
+                </Text>
+                <ChevronRight size={14} color="#999" />
+              </View>
+              <Text style={[styles.tableCellSub, styles.colNormal]} numberOfLines={1}>
+                {c.simpleIntroduce}
+              </Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>
+                {String(c.likeCount)}
+              </Text>
+              <Text style={[styles.tableCellSub, styles.colNormal]}>
+                {String(c.memberCount)}
+              </Text>
+              <View style={styles.colAction}>
+                <TouchableOpacity
+                  style={styles.rowActionButton}
+                  onPress={() => navigate(`/admin/communities/${c.id}/members`)}
+                >
+                  <Users size={14} color="#fff" />
+                  <Text style={styles.rowActionButtonText}>회원</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.colAction}>
+                <TouchableOpacity
+                  style={styles.rowActionButton}
+                  onPress={() => navigate(`/admin/communities/${c.id}/categories`)}
+                >
+                  <Tag size={14} color="#fff" />
+                  <Text style={styles.rowActionButtonText}>카테고리</Text>
+                </TouchableOpacity>
+              </View>
+              <View style={styles.colDelete}>
+                <TouchableOpacity
+                  style={styles.deleteIconButton}
+                  onPress={() => void handleDelete(c.id, c.communityName)}
+                >
+                  <Trash2 size={16} color="#F44336" />
+                </TouchableOpacity>
+              </View>
+            </TouchableOpacity>
           ))
         )}
       </ScrollView>
@@ -107,10 +166,10 @@ export function AdminCommunitiesScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => loadCommunities(page + 1)}
-            disabled={(page + 1) * SIZE >= totalCount}
-            style={[styles.pageButton, (page + 1) * SIZE >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
+            disabled={(page + 1) * size >= totalCount}
+            style={[styles.pageButton, (page + 1) * size >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
           >
-            <Text style={(page + 1) * SIZE >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
+            <Text style={(page + 1) * size >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
           </TouchableOpacity>
         </View>
       </View>
