@@ -6,6 +6,7 @@ import type {
   PostReactionUpsertDTO,
   PostSearchParams,
   PostSearchResultDTO,
+  PostLikeDescListDTO,
   PostUpdateDTO,
 } from "@/types/post";
 
@@ -13,8 +14,15 @@ import type {
 export const getPosts = (params?: PostSearchParams) =>
   client.get<PostSearchResultDTO>("/api/posts", { params });
 
+/** 3일간 인기 게시글 (GET /api/posts/popular) */
+export const getPopularPosts = (params?: { limit?: number; offset?: number }) =>
+  client.get<PostLikeDescListDTO[]>("/api/posts/popular", { params });
+
 /** 게시글 단건 (GET /api/posts/:id) */
-export const getPost = (id: number) => client.get<PostDTO>(`/api/posts/${id}`);
+export const getPost = (id: number, userId?: number) =>
+  client.get<PostDTO>(`/api/posts/${id}`, {
+    params: userId != null ? { userId } : undefined,
+  });
 
 /** 게시글 생성 (POST /api/posts) */
 export const createPost = (body: PostCreateDTO) =>
@@ -30,3 +38,7 @@ export const deletePost = (id: number) => client.delete(`/api/posts/${id}`);
 /** 반응 upsert (POST /api/posts/:id/reactions) */
 export const upsertPostReaction = (postId: number, body: PostReactionUpsertDTO) =>
   client.post<PostReactionDTO>(`/api/posts/${postId}/reactions`, body);
+
+/** 반응 취소 (DELETE /api/posts/:id/reactions) */
+export const deletePostReaction = (postId: number, userId: number) =>
+  client.delete(`/api/posts/${postId}/reactions`, { params: { userId } });

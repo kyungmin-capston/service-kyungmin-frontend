@@ -73,6 +73,12 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
   },
+  dogCardMain: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+  },
   dogImage: {
     width: 60,
     height: 60,

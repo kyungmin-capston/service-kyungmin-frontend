@@ -1,20 +1,23 @@
 import { useState, useEffect, useRef } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image, TextInput, ActivityIndicator, Modal } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Modal } from "react-native";
 import { toast } from "sonner";
-import { useNavigate, useParams } from "react-router";
-import { ArrowLeft, Plus, Filter, Search, Trash2 } from "lucide-react";
+import { useNavigate, useParams, useNavigationType } from "react-router";
+import { ArrowLeft, Plus, Filter, Search, Settings2 } from "lucide-react";
+import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { styles, SEARCH_CLEAR_HIT_SLOP } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
-import { deletePost, getCategoriesByCommunity, getCommunity, getPosts, joinCommunity, leaveCommunity } from "@/services";
+import { getCategoriesByCommunity, getCommunity, getPosts, joinCommunity, leaveCommunity } from "@/services";
 import type { PostDTO } from "@/types/post";
 import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { getCommunityImageUrl } from "@/utils/imageUrl";
 import { CategorySelect, Pagination } from "@/components/common";
-import { canDeletePost } from "@/utils/community";
+import { isCommunityManager } from "@/utils/community";
 import type { MemberRank } from "@/types/community";
 
 export function BoardScreen() {
   const navigate = useNavigate();
+  const navigationType = useNavigationType();
   const { boardId } = useParams();
   const [sortBy, setSortBy] = useState<"latest" | "popular">("latest");
   const [posts, setPosts] = useState<PostDTO[]>([]);
@@ -22,6 +25,7 @@ export function BoardScreen() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [communityName, setCommunityName] = useState<string>("");
+  const [communityImageUrl, setCommunityImageUrl] = useState<string | null>(null);
   /** 서버 기준 승인된 모임원 여부 */
   const [isJoined, setIsJoined] = useState<boolean | null>(null);
   /** 가입 요청 직후(승인 전) — joined는 false라서 별도 표시 */
@@ -39,6 +43,7 @@ export function BoardScreen() {
   /** 승인된 모임원만 게시글 상세·작성 (목록·검색·필터는 모두 공개) */
   const isApprovedMember = isJoined === true;
   const membershipResolved = isJoined !== null;
+  const canManageCommunity = isCommunityManager(myRank);
 
   useEffect(() => {
     if (!boardId) return;
@@ -52,11 +57,13 @@ export function BoardScreen() {
     appliedSearchRef.current = "";
     setIsJoined(null);
     setMyRank(null);
+    setCommunityImageUrl(null);
     setJoinRequestPending(false);
     setLeaveModalVisible(false);
     getCommunity(cid, { userId: getCurrentUserId() })
       .then((res) => {
         setCommunityName(res.data.communityName);
+        setCommunityImageUrl(getCommunityImageUrl(res.data));
         setMyRank(res.data.myRank ?? null);
         setIsJoined(res.data.joined === true);
         if (res.data.joined === true) setJoinRequestPending(false);
@@ -77,7 +84,7 @@ export function BoardScreen() {
   useEffect(() => {
     if (!boardId) return;
     void loadPosts();
-  }, [sortBy, currentPage, boardId, selectedCategoryId]);
+  }, [sortBy, currentPage, boardId, selectedCategoryId, navigationType]);
 
   const loadPosts = async (pageOverride?: number) => {
     if (!boardId) return;
@@ -89,6 +96,7 @@ export function BoardScreen() {
       const res = await getPosts({
         communityId: boardId ? Number(boardId) : undefined,
         categoryId: selectedCategoryId ?? undefined,
+        sortType: sortBy === "popular" ? "MOST_LIKED" : "LATEST",
         limit: pageSize,
         offset: (page - 1) * pageSize,
         ...(trimmed ? { searchValue: trimmed } : {}),
@@ -114,8 +122,13 @@ export function BoardScreen() {
     navigate("/home");
   };
 
+  const handleNavigateToManage = () => {
+    navigate(`/board/${boardId}/manage`);
+  };
+
   const handleToggleSortBy = () => {
-    setSortBy(sortBy === "latest" ? "popular" : "latest");
+    setSortBy((prev) => (prev === "latest" ? "popular" : "latest"));
+    setCurrentPage(1);
   };
 
   const handleSelectCategory = (categoryId: number | null) => {
@@ -199,23 +212,6 @@ export function BoardScreen() {
     }
   };
 
-  const handleDeletePost = async (post: PostDTO) => {
-    const currentUserId = getCurrentUserId();
-    const isAuthor = post.userId === currentUserId;
-    const message = isAuthor
-      ? `"${post.title || post.content}" 게시글을 삭제하시겠습니까?`
-      : `관리자 권한으로 "${post.title || post.content}" 게시글을 삭제하시겠습니까?`;
-    if (!confirm(message)) return;
-
-    try {
-      await deletePost(post.id);
-      await loadPosts();
-    } catch (error) {
-      console.error("Failed to delete post:", error);
-      alert("게시글 삭제에 실패했습니다.");
-    }
-  };
-
   return (
     <View style={styles.container}>
       {/* Header */}
@@ -227,10 +223,6 @@ export function BoardScreen() {
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
-          <Image
-            source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-            style={styles.headerAvatar}
-          />
           <View style={styles.headerTitleWrap}>
             <Text style={styles.headerTitle}>게시판</Text>
           </View>
@@ -272,9 +264,17 @@ export function BoardScreen() {
       >
         {/* Board Title Section */}
         <View style={styles.titleSection}>
-          <View style={styles.iconContainer}>
-            <Text style={styles.iconText}>🐕</Text>
-          </View>
+          {communityImageUrl ? (
+            <ImageWithFallback
+              src={communityImageUrl}
+              alt={communityName}
+              style={styles.communityImage}
+            />
+          ) : (
+            <View style={styles.iconContainer}>
+              <Text style={styles.iconText}>🐕</Text>
+            </View>
+          )}
           <Text style={styles.boardTitle}>
             {communityName}{" "}
             <Text style={styles.fireEmoji}>🔥</Text>
@@ -288,6 +288,19 @@ export function BoardScreen() {
                 ? "가입 승인이 완료되면 게시글 상세 열람·작성을 이용할 수 있습니다."
                 : "게시글 상세 열람·작성은 모임원만 가능합니다."}
             </Text>
+          </View>
+        ) : null}
+
+        {canManageCommunity ? (
+          <View style={styles.manageRow}>
+            <TouchableOpacity
+              style={styles.manageButton}
+              onPress={handleNavigateToManage}
+              activeOpacity={0.8}
+            >
+              <Settings2 size={18} color={colors.textPrimary} />
+              <Text style={styles.manageButtonText}>모임 관리</Text>
+            </TouchableOpacity>
           </View>
         ) : null}
 
@@ -359,11 +372,6 @@ export function BoardScreen() {
             </View>
           ) : posts.length > 0 ? (
             posts.map((post) => {
-              const showDelete = canDeletePost(
-                post.userId,
-                getCurrentUserId(),
-                myRank,
-              );
               return (
                 <View key={post.id} style={styles.tableRow}>
                   <TouchableOpacity
@@ -380,14 +388,6 @@ export function BoardScreen() {
                       {post.viewCount}
                     </Text>
                   </TouchableOpacity>
-                  {showDelete ? (
-                    <TouchableOpacity
-                      style={styles.rowDeleteButton}
-                      onPress={() => void handleDeletePost(post)}
-                    >
-                      <Trash2 size={18} color={colors.primary} />
-                    </TouchableOpacity>
-                  ) : null}
                 </View>
               );
             })

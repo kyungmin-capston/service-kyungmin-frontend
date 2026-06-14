@@ -49,15 +49,17 @@ export function ImageUploader({
   const remaining = maxCount - value.length;
   const isDeleting = deletingKeys.size > 0;
   const isBusy = disabled || uploading || isDeleting;
+  const canReplaceSingle = maxCount === 1 && value.length >= 1;
+  const canPick = !isBusy && (remaining > 0 || canReplaceSingle);
 
   const handlePick = useCallback(async () => {
-    if (isBusy || remaining <= 0) return;
+    if (!canPick) return;
 
     setError(null);
-    const files = await pickImageFiles(remaining > 1);
+    const files = await pickImageFiles(!canReplaceSingle && remaining > 1);
     if (files.length === 0) return;
 
-    const toUpload = files.slice(0, remaining);
+    const toUpload = files.slice(0, canReplaceSingle ? 1 : remaining);
     const invalidType = toUpload.find(
       (f) => !ACCEPT.split(",").includes(f.type),
     );
@@ -81,13 +83,13 @@ export function ImageUploader({
           previewUrl: toImageDisplayUrl(data.objectKey) ?? data.presignedUrl,
         });
       }
-      onChange([...value, ...uploaded]);
+      onChange(canReplaceSingle ? uploaded : [...value, ...uploaded]);
     } catch {
       setError("이미지 업로드에 실패했습니다. MinIO와 API 서버를 확인해주세요.");
     } finally {
       setUploading(false);
     }
-  }, [isBusy, remaining, value, onChange]);
+  }, [canPick, canReplaceSingle, remaining, value, onChange]);
 
   const handleRemove = useCallback(
     async (objectKey: string) => {
@@ -163,12 +165,16 @@ export function ImageUploader({
       </View>
 
       <TouchableOpacity
-        style={[styles.pickButton, (isBusy || remaining <= 0) && styles.disabled]}
+        style={[styles.pickButton, !canPick && styles.disabled]}
         onPress={handlePick}
-        disabled={isBusy || remaining <= 0}
+        disabled={!canPick}
       >
         <Text style={styles.pickButtonText}>
-          {value.length === 0 ? "사진 선택" : `사진 추가 (${remaining}장 가능)`}
+          {value.length === 0
+            ? "사진 선택"
+            : canReplaceSingle
+              ? "사진 변경"
+              : `사진 추가 (${remaining}장 가능)`}
         </Text>
       </TouchableOpacity>
     </View>

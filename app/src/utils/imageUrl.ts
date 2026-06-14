@@ -115,3 +115,11 @@ export function getPostImageObjectKeys(post: {
   const single = objectKeyFromImageValue(trimmed);
   return single ? [single] : [];
 }
+
+/** 커뮤니티 imageUrl / imgURL → 표시용 URL */
+export function getCommunityImageUrl(community: {
+  imageUrl?: string | null;
+  imgURL?: string | null;
+}): string | null {
+  return toImageDisplayUrl(community.imageUrl ?? community.imgURL);
+}

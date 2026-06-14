@@ -68,8 +68,8 @@ export const styles = StyleSheet.create({
   },
   postHeader: {
     flexDirection: "row",
-    alignItems: "center",
-    marginBottom: spacing.md,
+    alignItems: "flex-start",
+    marginBottom: spacing.sm,
   },
   avatar: {
     width: 40,
@@ -79,17 +79,18 @@ export const styles = StyleSheet.create({
   },
   postHeaderText: {
     flex: 1,
-    marginLeft: spacing.md,
+    gap: 2,
   },
   authorName: {
     fontSize: 14,
     fontWeight: "600",
     color: colors.textPrimary,
+    lineHeight: 18,
   },
   postTime: {
     fontSize: 12,
     color: colors.textTertiary,
-    marginTop: 2,
+    lineHeight: 16,
   },
   categoryBadge: {
     paddingHorizontal: spacing.md,
@@ -102,19 +103,10 @@ export const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: "500",
   },
-  postMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.lg,
-    marginBottom: spacing.md,
-  },
-  postDate: {
-    fontSize: 12,
-    color: colors.textTertiary,
-  },
   postViews: {
     fontSize: 12,
     color: colors.textTertiary,
+    lineHeight: 16,
   },
   postContent: {
     fontSize: 15,

@@ -8,7 +8,8 @@ import { Play, Pause } from "lucide-react";
 
 import type { PetDTO } from "@/services/petServices";
 
-import { createUserPetWalk, savePetWalkPoints, getUserPets, getImageUrl } from "@/services";
+import { createUserPetWalk, savePetWalkPoints, getUserPets } from "@/services";
+import { toImageDisplayUrl } from "@/utils/imageUrl";
 
 import { styles } from "@/styles/screens/WalkScreen.styles";
 
@@ -135,27 +136,13 @@ export function WalkScreen() {
 
       const urlMap: Record<number, string> = {};
 
-      await Promise.all(
+      for (const pet of petList) {
 
-        petList.map(async (pet) => {
+        const url = toImageDisplayUrl(pet.petImage);
 
-          if (!pet.petImage) return;
+        if (url) urlMap[pet.id] = url;
 
-          try {
-
-            const imgRes = await getImageUrl(pet.petImage);
-
-            urlMap[pet.id] = imgRes.data;
-
-          } catch {
-
-            // ignore image load errors
-
-          }
-
-        })
-
-      );
+      }
 
       setPetImageUrls(urlMap);
 
