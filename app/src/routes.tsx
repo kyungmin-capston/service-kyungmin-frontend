@@ -1,7 +1,7 @@
 import { createBrowserRouter, redirect } from "react-router";
 import { Root } from "@/components/Root";
 import { HomeScreen } from "@/screens/HomeScreen";
-import { getStoredUser } from "@/utils/authStorage";
+import { getStoredUser, isAdminUser } from "@/utils/authStorage";
 import { WalkScreen } from "@/screens/WalkScreen";
 import { AIScreen } from "@/screens/AIScreen";
 import { SettingsScreen } from "@/screens/SettingsScreen";
@@ -45,6 +45,13 @@ function redirectIfLoggedIn() {
   return null;
 }
 
+function requireAdmin() {
+  if (!isAdminUser()) {
+    return redirect("/home");
+  }
+  return null;
+}
+
 export const router = createBrowserRouter([
   {
     path: "/",
@@ -78,7 +85,7 @@ export const router = createBrowserRouter([
       },
       { path: "groups", Component: GroupsScreen },
       { path: "groups/create", Component: CreateGroupScreen },
-      { path: "admin", Component: AdminLayout, children: [
+      { path: "admin", Component: AdminLayout, loader: requireAdmin, children: [
       { index: true, loader: () => redirect("/admin/communities") },
       { path: "users", Component: AdminUsersScreen },
       { path: "communities", children: [
