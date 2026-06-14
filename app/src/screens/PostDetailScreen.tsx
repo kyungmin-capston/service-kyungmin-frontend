@@ -27,9 +27,6 @@ import { getPostImageUrls } from "@/utils/imageUrl";
 import { styles } from "@/styles/screens/PostDetailScreen.styles";
 import { colors } from "@/styles";
 
-const PLACEHOLDER_AVATAR =
-  "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?w=100";
-
 export function PostDetailScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -312,26 +309,16 @@ export function PostDetailScreen() {
       <ScrollView style={styles.content}>
         <View style={styles.postCard}>
           <View style={styles.postHeader}>
-            <Image
-              source={{ uri: PLACEHOLDER_AVATAR }}
-              style={styles.avatar}
-            />
             <View style={styles.postHeaderText}>
               <Text style={styles.authorName}>사용자 {post.userId}</Text>
               <Text style={styles.postTime}>
                 {new Date(post.createdAt).toLocaleString("ko-KR")}
               </Text>
+              <Text style={styles.postViews}>{`조회수 ${post.viewCount}`}</Text>
             </View>
             <View style={styles.categoryBadge}>
               <Text style={styles.categoryBadgeText}>#{post.categoryId}</Text>
             </View>
-          </View>
-
-          <View style={styles.postMeta}>
-            <Text style={styles.postDate}>
-              {new Date(post.createdAt).toLocaleDateString("ko-KR")}
-            </Text>
-            <Text style={styles.postViews}>{`조회수 ${post.viewCount}`}</Text>
           </View>
 
           {post.title ? (
