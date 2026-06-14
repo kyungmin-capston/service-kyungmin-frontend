@@ -14,6 +14,7 @@ import {
   getComments,
   createComment,
   upsertPostReaction,
+  deletePostReaction,
   deletePost,
   getCommunity,
 } from "@/services";
@@ -41,6 +42,7 @@ export function PostDetailScreen() {
   const [userVote, setUserVote] = useState<"like" | "dislike" | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const [reactionSaving, setReactionSaving] = useState(false);
   const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
 
   useEffect(() => {
@@ -146,6 +148,17 @@ export function PostDetailScreen() {
     }
   };
 
+  const removeReaction = async () => {
+    try {
+      await deletePostReaction(post.id, getCurrentUserId());
+      return true;
+    } catch (e) {
+      console.error("reaction remove failed", e);
+      alert("반응 취소에 실패했습니다.");
+      return false;
+    }
+  };
+
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
 
@@ -165,26 +178,44 @@ export function PostDetailScreen() {
   };
 
   const handleLike = async () => {
+    if (reactionSaving) return;
+
     if (userVote === "like") {
+      const prevLikes = likes;
+      setReactionSaving(true);
       setLikes(likes - 1);
       setUserVote(null);
+      try {
+        const ok = await removeReaction();
+        if (!ok) {
+          setLikes(prevLikes);
+          setUserVote("like");
+        }
+      } finally {
+        setReactionSaving(false);
+      }
       return;
     }
 
     const prevVote = userVote;
+    const prevLikes = likes;
+    const prevDislikes = dislikes;
+    setReactionSaving(true);
     setLikes(likes + 1);
     if (userVote === "dislike") {
       setDislikes(dislikes - 1);
     }
     setUserVote("like");
 
-    const saved = await submitReaction("LIKE");
-    if (saved === null) {
-      setLikes(likes);
-      setUserVote(prevVote);
-      if (prevVote === "dislike") {
-        setDislikes(dislikes);
+    try {
+      const saved = await submitReaction("LIKE");
+      if (saved === null) {
+        setLikes(prevLikes);
+        setDislikes(prevDislikes);
+        setUserVote(prevVote);
       }
+    } finally {
+      setReactionSaving(false);
     }
   };
 
@@ -201,26 +232,44 @@ export function PostDetailScreen() {
   };
 
   const handleDislike = async () => {
+    if (reactionSaving) return;
+
     if (userVote === "dislike") {
+      const prevDislikes = dislikes;
+      setReactionSaving(true);
       setDislikes(dislikes - 1);
       setUserVote(null);
+      try {
+        const ok = await removeReaction();
+        if (!ok) {
+          setDislikes(prevDislikes);
+          setUserVote("dislike");
+        }
+      } finally {
+        setReactionSaving(false);
+      }
       return;
     }
 
     const prevVote = userVote;
+    const prevLikes = likes;
+    const prevDislikes = dislikes;
+    setReactionSaving(true);
     setDislikes(dislikes + 1);
     if (userVote === "like") {
       setLikes(likes - 1);
     }
     setUserVote("dislike");
 
-    const saved = await submitReaction("DISLIKE");
-    if (saved === null) {
-      setDislikes(dislikes);
-      setUserVote(prevVote);
-      if (prevVote === "like") {
-        setLikes(likes);
+    try {
+      const saved = await submitReaction("DISLIKE");
+      if (saved === null) {
+        setLikes(prevLikes);
+        setDislikes(prevDislikes);
+        setUserVote(prevVote);
       }
+    } finally {
+      setReactionSaving(false);
     }
   };
 
@@ -311,7 +360,8 @@ export function PostDetailScreen() {
                 styles.likeButton,
                 userVote === "like" && styles.likeButtonActive,
               ]}
-              onPress={handleLike}
+              onPress={() => void handleLike()}
+              disabled={reactionSaving}
             >
               <ThumbsUp
                 size={20}
@@ -335,7 +385,8 @@ export function PostDetailScreen() {
                 styles.dislikeButton,
                 userVote === "dislike" && styles.dislikeButtonActive,
               ]}
-              onPress={handleDislike}
+              onPress={() => void handleDislike()}
+              disabled={reactionSaving}
             >
               <ThumbsDown
                 size={20}

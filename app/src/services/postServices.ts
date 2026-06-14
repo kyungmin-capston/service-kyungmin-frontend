@@ -33,3 +33,7 @@ export const deletePost = (id: number) => client.delete(`/api/posts/${id}`);
 /** 반응 upsert (POST /api/posts/:id/reactions) */
 export const upsertPostReaction = (postId: number, body: PostReactionUpsertDTO) =>
   client.post<PostReactionDTO>(`/api/posts/${postId}/reactions`, body);
+
+/** 반응 취소 (DELETE /api/posts/:id/reactions) */
+export const deletePostReaction = (postId: number, userId: number) =>
+  client.delete(`/api/posts/${postId}/reactions`, { params: { userId } });
