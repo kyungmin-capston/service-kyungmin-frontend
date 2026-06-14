@@ -19,7 +19,7 @@ export function AdminUsersScreen() {
     setLoading(true);
     try {
       const res = await getUsers({
-        searchValue: searchValue || null,
+        userNickname: searchValue || null,
         limit: limit,
         offset: newOffset,
       });
@@ -47,7 +47,7 @@ export function AdminUsersScreen() {
             <Search size={16} />
             <TextInput
               style={styles.searchInput}
-              placeholder="아이디, 닉네임, 이메일 검색"
+              placeholder="닉네임 검색"
               value={searchValue}
               onChangeText={setSearchValue}
               onSubmitEditing={() => loadUsers(0)}
