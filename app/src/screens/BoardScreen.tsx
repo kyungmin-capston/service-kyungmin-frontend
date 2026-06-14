@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Modal } from "react-native";
 import { toast } from "sonner";
 import { useNavigate, useParams, useNavigationType } from "react-router";
-import { ArrowLeft, Plus, Filter, Search } from "lucide-react";
+import { ArrowLeft, Plus, Filter, Search, Settings2 } from "lucide-react";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { styles, SEARCH_CLEAR_HIT_SLOP } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
@@ -12,6 +12,7 @@ import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { getCommunityImageUrl } from "@/utils/imageUrl";
 import { CategorySelect, Pagination } from "@/components/common";
+import { isCommunityManager } from "@/utils/community";
 import type { MemberRank } from "@/types/community";
 
 export function BoardScreen() {
@@ -37,11 +38,12 @@ export function BoardScreen() {
   /** null = 전체 카테고리 */
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [leaveModalVisible, setLeaveModalVisible] = useState(false);
-  const [, setMyRank] = useState<MemberRank | null>(null);
+  const [myRank, setMyRank] = useState<MemberRank | null>(null);
 
   /** 승인된 모임원만 게시글 상세·작성 (목록·검색·필터는 모두 공개) */
   const isApprovedMember = isJoined === true;
   const membershipResolved = isJoined !== null;
+  const canManageCommunity = isCommunityManager(myRank);
 
   useEffect(() => {
     if (!boardId) return;
@@ -118,6 +120,10 @@ export function BoardScreen() {
   };
   const handleNavigateBack = () => {
     navigate("/home");
+  };
+
+  const handleNavigateToManage = () => {
+    navigate(`/board/${boardId}/manage`);
   };
 
   const handleToggleSortBy = () => {
@@ -282,6 +288,19 @@ export function BoardScreen() {
                 ? "가입 승인이 완료되면 게시글 상세 열람·작성을 이용할 수 있습니다."
                 : "게시글 상세 열람·작성은 모임원만 가능합니다."}
             </Text>
+          </View>
+        ) : null}
+
+        {canManageCommunity ? (
+          <View style={styles.manageRow}>
+            <TouchableOpacity
+              style={styles.manageButton}
+              onPress={handleNavigateToManage}
+              activeOpacity={0.8}
+            >
+              <Settings2 size={18} color={colors.textPrimary} />
+              <Text style={styles.manageButtonText}>모임 관리</Text>
+            </TouchableOpacity>
           </View>
         ) : null}
 
