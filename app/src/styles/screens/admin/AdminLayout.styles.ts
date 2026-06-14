@@ -6,12 +6,15 @@ export const styles = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     backgroundColor: colors.background,
+    width: "100%",
+    minHeight: "100%",
   },
 
   // 사이드바
   sidebar: {
     backgroundColor: colors.dark,
-    paddingTop: spacing.xxxl,
+    paddingTop: spacing.xl,
+    minHeight: "100%",
   },
   sidebarHeader: {
     flexDirection: "row",

@@ -12,7 +12,7 @@ import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { styles } from "@/styles/screens/HomeScreen.styles";
 import { colors } from "@/styles";
 import {
-  searchCommunities, toggleCommunityLike, getPopularPosts,
+  searchCommunities, toggleCommunityLike, getPosts,
   getRegions, getRegionDetails,
   createPet, updatePet, getUserPets
 } from "@/services";
@@ -77,11 +77,7 @@ export function HomeScreen() {
 
   useEffect(() => { loadPets(); }, []);
   useEffect(() => { loadCommunities(); }, [sortType]);
-  useEffect(() => {
-    if (selectedTab === "posts") {
-      void loadPopularPosts();
-    }
-  }, [selectedTab]);
+  useEffect(() => { loadPopularPosts(); }, []);
   useEffect(() => {
     getRegions().then((r) => setRegions(r.data ?? [])).catch(() => {});
   }, []);
@@ -123,15 +119,15 @@ export function HomeScreen() {
 
   const loadPopularPosts = async () => {
     try {
-      const res = await getPopularPosts({ limit: 10, offset: 0 });
+      const res = await getPosts({ limit: 4, offset: 0 });
       setPopularPosts(
-        (res.data ?? []).map((p) => ({
+        (res.data.items ?? []).map((p) => ({
           id: p.id,
-          title: p.title ?? "",
-          author: p.nickname ?? "익명",
+          title: p.title ?? p.content ?? "",
+          author: `사용자 ${p.userId}`,
           likes: p.likeCount ?? 0,
           views: p.viewCount ?? 0,
-          image: "",
+          image: p.image ?? p.images?.[0] ?? "",
         }))
       );
     } catch {}
