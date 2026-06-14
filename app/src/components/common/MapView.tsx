@@ -1,18 +1,16 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { View, Text } from "react-native";
 import { GoogleMap, useJsApiLoader, Polyline, Marker } from "@react-google-maps/api";
 import { colors } from "@/styles";
 import { styles } from "@/styles/components/MapView.styles";
+import type { WalkPathPoint } from "@/types/walk";
+import { haversineKm, shouldAccumulateDistance } from "@/utils/geo";
+import { useWalkGpsTracking } from "@/hooks/useWalkGpsTracking";
+import { isWalkMockEnabled } from "@/utils/mockWalk";
 
-interface Location {
+interface MapCoord {
   lat: number;
   lng: number;
-}
-
-export interface WalkPathPoint {
-  lat: number;
-  lng: number;
-  timestamp: number;
 }
 
 interface MapViewProps {
@@ -28,122 +26,80 @@ const containerStyle = {
 
 const defaultCenter = {
   lat: 37.5665,
-  lng: 126.9780, // 서울시청 기본 위치
+  lng: 126.9780,
 };
 
+function toWalkPathPoint(position: GeolocationPosition): WalkPathPoint {
+  return {
+    lat: position.coords.latitude,
+    lng: position.coords.longitude,
+    timestamp: position.timestamp || Date.now(),
+    accuracy: position.coords.accuracy ?? undefined,
+  };
+}
+
 export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewProps) {
-  const [currentLocation, setCurrentLocation] = useState<Location>(defaultCenter);
-  const [path, setPath] = useState<Location[]>([]);
+  const [currentLocation, setCurrentLocation] = useState<MapCoord>(defaultCenter);
+  const [path, setPath] = useState<MapCoord[]>([]);
   const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
   const [totalDistance, setTotalDistance] = useState(0);
   const [map, setMap] = useState<google.maps.Map | null>(null);
+  const wasTrackingRef = useRef(false);
 
   const { isLoaded, loadError } = useJsApiLoader({
     id: "google-map-script",
     googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
   });
 
-  // 두 지점 간 거리 계산 (Haversine formula)
-  const calculateDistance = useCallback((lat1: number, lon1: number, lat2: number, lon2: number): number => {
-    const R = 6371; // 지구 반지름 (km)
-    const dLat = ((lat2 - lat1) * Math.PI) / 180;
-    const dLon = ((lon2 - lon1) * Math.PI) / 180;
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos((lat1 * Math.PI) / 180) *
-        Math.cos((lat2 * Math.PI) / 180) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
-  }, []);
+  const resetTrackingState = () => {
+    setTotalDistance(0);
+    setPath([]);
+    setPathPoints([]);
+  };
 
-  // 현재 위치 추적
-  useEffect(() => {
-    if (!isTracking) return;
+  const handleGpsPosition = useCallback(
+    (position: GeolocationPosition) => {
+      const newPoint = toWalkPathPoint(position);
+      setCurrentLocation({ lat: newPoint.lat, lng: newPoint.lng });
 
-    let watchId: number;
-
-    if (navigator.geolocation) {
-      // 현재 위치 가져오기
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const newLocation = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          };
-          setCurrentLocation(newLocation);
-          setPath([newLocation]);
-          setPathPoints([{ ...newLocation, timestamp: Date.now() }]);
-
-          // 지도 중심 이동
-          if (map) {
-            map.panTo(newLocation);
-          }
-        },
-        (error) => {
-          console.error("Error getting location:", error);
+      setPathPoints((prev) => {
+        if (prev.length === 0) {
+          setPath([{ lat: newPoint.lat, lng: newPoint.lng }]);
+          return [newPoint];
         }
-      );
 
-      // 위치 변경 감지
-      watchId = navigator.geolocation.watchPosition(
-        (position) => {
-          const newLocation = {
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          };
+        const last = prev[prev.length - 1];
+        const segmentKm = haversineKm(last.lat, last.lng, newPoint.lat, newPoint.lng);
+        const elapsedMs = Math.max(newPoint.timestamp - last.timestamp, 1);
 
-          setPath((prevPath) => {
-            const updatedPath = [...prevPath, newLocation];
-
-            // 거리 계산
-            if (prevPath.length > 0) {
-              const lastLocation = prevPath[prevPath.length - 1];
-              const distance = calculateDistance(
-                lastLocation.lat,
-                lastLocation.lng,
-                newLocation.lat,
-                newLocation.lng
-              );
-
-              const pathWithTimestamp = updatedPath.map((loc, idx) => ({
-                ...loc,
-                timestamp: Date.now() - (updatedPath.length - idx - 1) * 1000,
-              }));
-              setPathPoints(pathWithTimestamp);
-              setTotalDistance((prevTotal) => prevTotal + distance);
-            }
-
-            return updatedPath;
-          });
-
-          setCurrentLocation(newLocation);
-
-          // 지도 중심 이동
-          if (map) {
-            map.panTo(newLocation);
-          }
-        },
-        (error) => {
-          console.error("Error watching location:", error);
-        },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 0,
-          timeout: 5000,
+        if (!shouldAccumulateDistance(segmentKm, elapsedMs, newPoint.accuracy)) {
+          return prev;
         }
-      );
-    }
 
-    return () => {
-      if (watchId !== undefined) {
-        navigator.geolocation.clearWatch(watchId);
+        setTotalDistance((d) => d + segmentKm);
+        const updated = [...prev, newPoint];
+        setPath(updated.map((p) => ({ lat: p.lat, lng: p.lng })));
+        return updated;
+      });
+
+      if (map) {
+        map.panTo({ lat: newPoint.lat, lng: newPoint.lng });
       }
-    };
-  }, [isTracking, map, calculateDistance, onDistanceUpdate]);
+    },
+    [map]
+  );
 
-  // If an initialPath is provided (e.g., when viewing a saved walk), populate the map
+  // 산책 시작 시 추적 state 초기화
+  useEffect(() => {
+    if (isTracking && !wasTrackingRef.current) {
+      resetTrackingState();
+    }
+    wasTrackingRef.current = isTracking;
+  }, [isTracking]);
+
+  useWalkGpsTracking(isTracking, handleGpsPosition);
+
+  // initialPath로 저장된 경로 표시
   useEffect(() => {
     if (!initialPath || initialPath.length === 0) return;
 
@@ -161,8 +117,8 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
     onDistanceUpdate?.(totalDistance, pathPoints);
   }, [totalDistance, pathPoints, onDistanceUpdate]);
 
-  const onLoad = useCallback((map: google.maps.Map) => {
-    setMap(map);
+  const onLoad = useCallback((loadedMap: google.maps.Map) => {
+    setMap(loadedMap);
   }, []);
 
   const onUnmount = useCallback(() => {
@@ -186,6 +142,25 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
   }
 
   return (
+    <View style={{ flex: 1, width: "100%", height: "100%" }}>
+      {isWalkMockEnabled() && isTracking && (
+        <View
+          style={{
+            position: "absolute",
+            top: 8,
+            left: 8,
+            zIndex: 2,
+            backgroundColor: colors.warning,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 8,
+          }}
+        >
+          <Text style={{ fontSize: 12, fontWeight: "600", color: colors.white }}>
+            시뮬레이션 GPS
+          </Text>
+        </View>
+      )}
     <GoogleMap
       mapContainerStyle={containerStyle}
       center={currentLocation}
@@ -199,10 +174,8 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
         fullscreenControl: false,
       }}
     >
-      {/* 현재 위치 마커 */}
       <Marker position={currentLocation} />
 
-      {/* 시작/종료 마커 (initialPath가 있을 때) */}
       {initialPath && initialPath.length > 0 && (
         <>
           <Marker
@@ -212,7 +185,10 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
             options={{ zIndex: 2 }}
           />
           <Marker
-            position={{ lat: initialPath[initialPath.length - 1].lat, lng: initialPath[initialPath.length - 1].lng }}
+            position={{
+              lat: initialPath[initialPath.length - 1].lat,
+              lng: initialPath[initialPath.length - 1].lng,
+            }}
             title="도착"
             label={{ text: "E", color: colors.white }}
             options={{ zIndex: 2 }}
@@ -220,7 +196,6 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
         </>
       )}
 
-      {/* 이동 경로 */}
       {path.length > 1 && (
         <Polyline
           path={path}
@@ -232,5 +207,6 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
         />
       )}
     </GoogleMap>
+    </View>
   );
 }

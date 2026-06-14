@@ -92,6 +92,12 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+  communityImage: {
+    width: 48,
+    height: 48,
+    borderRadius: spacing.xl,
+    backgroundColor: colors.gray200,
+  },
   iconText: {
     fontSize: 24,
   },

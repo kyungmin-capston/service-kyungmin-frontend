@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
 import { useNavigate } from "react-router";
 import axios from "axios";
-import { updateUser } from "@/services";
+import { updateUser, getRegions, getRegionDetails } from "@/services";
 import { getStoredUser, setStoredUser } from "@/utils/authStorage";
 import type { UserUpdateDTO } from "@/types/user";
+import type { RegionDetailDTO, RegionDTO } from "@/types/region";
+import { CategorySelect } from "@/components/common";
 import { styles } from "@/styles/screens/ProfileSettingsScreen.styles";
 import { colors } from "@/styles";
 
@@ -33,20 +36,61 @@ function getErrorMessage(err: unknown): string {
 export function ProfileSettingsScreen() {
   const navigate = useNavigate();
   const stored = getStoredUser();
+  const pendingDetailNameRef = useRef(stored?.regionDetail ?? "");
 
   const [userNickname, setUserNickname] = useState(stored?.userNickname ?? "");
-  const [region, setRegion] = useState(stored?.region ?? "");
-  const [regionDetail, setRegionDetail] = useState(stored?.regionDetail ?? "");
   const [userPassword, setUserPassword] = useState("");
   const [userPasswordConfirm, setUserPasswordConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [regions, setRegions] = useState<RegionDTO[]>([]);
+  const [details, setDetails] = useState<RegionDetailDTO[]>([]);
+  const [selectedRegionId, setSelectedRegionId] = useState<number | null>(null);
+  const [selectedDetailId, setSelectedDetailId] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!stored) {
+    const user = getStoredUser();
+    if (!user?.id) {
       navigate("/login", { replace: true });
+      return;
     }
-  }, [navigate, stored]);
+
+    getRegions()
+      .then((res) => {
+        const list = res.data ?? [];
+        setRegions(list);
+        const selected = list.find((r) => r.regionName === user.region);
+        if (selected?.id) {
+          setSelectedRegionId(selected.id);
+        }
+      })
+      .catch((err) => console.error("지역 로딩 실패", err));
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!selectedRegionId) {
+      setDetails([]);
+      setSelectedDetailId(null);
+      return;
+    }
+
+    getRegionDetails(selectedRegionId)
+      .then((res) => {
+        const detailList = res.data ?? [];
+        setDetails(detailList);
+        const pendingDetail = pendingDetailNameRef.current.trim();
+        if (pendingDetail) {
+          const matched = detailList.find(
+            (d) => d.regionDetailName === pendingDetail,
+          );
+          if (matched?.id) {
+            setSelectedDetailId(matched.id);
+          }
+          pendingDetailNameRef.current = "";
+        }
+      })
+      .catch((err) => console.error("상세 지역 요청 실패", err));
+  }, [selectedRegionId]);
 
   const canSubmit = useMemo(() => {
     if (!stored?.id) return false;
@@ -59,6 +103,14 @@ export function ProfileSettingsScreen() {
     return true;
   }, [stored?.id, submitting, userNickname, userPassword, userPasswordConfirm]);
 
+  const regionOptions = regions
+    .filter((r) => r.id != null && r.regionName != null)
+    .map((r) => ({ id: r.id!, name: r.regionName! }));
+
+  const detailOptions = details
+    .filter((d) => d.id != null && d.regionDetailName != null)
+    .map((d) => ({ id: d.id!, name: d.regionDetailName! }));
+
   const handleSubmit = async () => {
     if (!stored?.id) {
       setError("로그인 정보가 없습니다. 다시 로그인해 주세요.");
@@ -67,8 +119,13 @@ export function ProfileSettingsScreen() {
     setError(null);
 
     const nickname = userNickname.trim();
-    const r = region.trim();
-    const rd = regionDetail.trim();
+    const r =
+      regions.find((item) => item.id === selectedRegionId)?.regionName?.trim() ??
+      "";
+    const rd =
+      details
+        .find((item) => item.id === selectedDetailId)
+        ?.regionDetailName?.trim() ?? "";
 
     if (!nickname) {
       setError("닉네임은 필수입니다.");
@@ -118,25 +175,33 @@ export function ProfileSettingsScreen() {
         editable={!submitting}
       />
 
-      <Text style={styles.label}>지역</Text>
-      <TextInput
-        style={styles.input}
-        value={region}
-        onChangeText={setRegion}
-        placeholder="예) 서울"
-        placeholderTextColor={colors.placeholder}
-        editable={!submitting}
-      />
+      <View style={styles.selectField}>
+        <CategorySelect
+          categories={regionOptions}
+          value={selectedRegionId}
+          onChange={(id) => {
+            pendingDetailNameRef.current = "";
+            setSelectedRegionId(id);
+            setSelectedDetailId(null);
+          }}
+          label="지역"
+          disabled={submitting}
+          variant="inline"
+        />
+      </View>
 
-      <Text style={styles.label}>상세 지역</Text>
-      <TextInput
-        style={styles.input}
-        value={regionDetail}
-        onChangeText={setRegionDetail}
-        placeholder="예) 강남구"
-        placeholderTextColor={colors.placeholder}
-        editable={!submitting}
-      />
+      <View style={styles.selectField}>
+        <CategorySelect
+          categories={detailOptions}
+          value={selectedDetailId}
+          onChange={setSelectedDetailId}
+          label="상세 지역"
+          includeAll
+          allLabel="선택 안 함"
+          disabled={submitting || selectedRegionId == null}
+          variant="inline"
+        />
+      </View>
 
       <Text style={styles.label}>비밀번호 변경 (선택)</Text>
       <TextInput

@@ -26,6 +26,7 @@ export interface CommunityDTO {
   likeCount: number;
   memberCount: number;
   liked: boolean;
+  imageUrl?: string | null;
 }
 
 /** CommunityController → CommunityDetailDTO */

@@ -5,17 +5,22 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  TextInput,
 } from "react-native";
 import { useNavigate, useParams } from "react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import {
   approveMember,
+  createCategory,
+  deleteCategory,
+  getCategoriesByCommunity,
   getCommunity,
   getCommunityMembers,
   kickMember,
   rejectMember,
 } from "@/services";
 import type { CommunityDetailDTO, CommunityMemberDTO } from "@/types/community";
+import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { isCommunityManager, memberRankLabel, memberStatusLabel } from "@/utils/community";
 import { styles } from "@/styles/screens/CommunityManageScreen.styles";
@@ -30,17 +35,22 @@ export function CommunityManageScreen() {
   const [community, setCommunity] = useState<CommunityDetailDTO | null>(null);
   const [pendingMembers, setPendingMembers] = useState<CommunityMemberDTO[]>([]);
   const [approvedMembers, setApprovedMembers] = useState<CommunityMemberDTO[]>([]);
+  const [categories, setCategories] = useState<CategoryDTO[]>([]);
+  const [newCategoryName, setNewCategoryName] = useState("");
   const [actingUserId, setActingUserId] = useState<number | null>(null);
+  const [categorySubmitting, setCategorySubmitting] = useState(false);
+  const [deletingCategoryId, setDeletingCategoryId] = useState<number | null>(null);
 
   const loadData = useCallback(async () => {
     if (!communityId || Number.isNaN(communityId)) return;
 
     try {
       setLoading(true);
-      const [communityRes, pendingRes, approvedRes] = await Promise.all([
+      const [communityRes, pendingRes, approvedRes, categoriesRes] = await Promise.all([
         getCommunity(communityId, { userId: getCurrentUserId() }),
         getCommunityMembers(communityId, { status: "PENDING", page: 0, size: 50 }),
         getCommunityMembers(communityId, { status: "APPROVED", page: 0, size: 50 }),
+        getCategoriesByCommunity(communityId),
       ]);
 
       const detail = communityRes.data;
@@ -53,6 +63,7 @@ export function CommunityManageScreen() {
       setCommunity(detail);
       setPendingMembers(pendingRes.data.content ?? []);
       setApprovedMembers(approvedRes.data.content ?? []);
+      setCategories(categoriesRes.data ?? []);
     } catch (error) {
       console.error("Failed to load community manage data:", error);
       alert("커뮤니티 정보를 불러오지 못했습니다.");
@@ -79,6 +90,45 @@ export function CommunityManageScreen() {
       alert("처리에 실패했습니다.");
     } finally {
       setActingUserId(null);
+    }
+  };
+
+  const handleAddCategory = async () => {
+    const trimmed = newCategoryName.trim();
+    if (!trimmed) {
+      alert("카테고리 이름을 입력해주세요.");
+      return;
+    }
+    if (categories.some((c) => c.name === trimmed)) {
+      alert("이미 같은 이름의 카테고리가 있습니다.");
+      return;
+    }
+
+    try {
+      setCategorySubmitting(true);
+      await createCategory({ name: trimmed, communityId });
+      setNewCategoryName("");
+      await loadData();
+    } catch (error) {
+      console.error("Failed to create category:", error);
+      alert("카테고리 추가에 실패했습니다.");
+    } finally {
+      setCategorySubmitting(false);
+    }
+  };
+
+  const handleDeleteCategory = async (category: CategoryDTO) => {
+    if (!confirm(`「${category.name}」 카테고리를 삭제하시겠습니까?`)) return;
+
+    try {
+      setDeletingCategoryId(category.id);
+      await deleteCategory(category.id);
+      await loadData();
+    } catch (error) {
+      console.error("Failed to delete category:", error);
+      alert("카테고리 삭제에 실패했습니다.");
+    } finally {
+      setDeletingCategoryId(null);
     }
   };
 
@@ -119,6 +169,63 @@ export function CommunityManageScreen() {
           {community.simpleIntroduce ? (
             <Text style={styles.summaryMeta}>{community.simpleIntroduce}</Text>
           ) : null}
+        </View>
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>
+            게시판 카테고리 ({categories.length})
+          </Text>
+          <View style={styles.categoryAddRow}>
+            <TextInput
+              style={styles.categoryInput}
+              placeholder="새 카테고리 이름"
+              placeholderTextColor={colors.textTertiary}
+              value={newCategoryName}
+              onChangeText={setNewCategoryName}
+              editable={!categorySubmitting}
+              returnKeyType="done"
+              onSubmitEditing={() => void handleAddCategory()}
+            />
+            <TouchableOpacity
+              style={[
+                styles.categoryAddButton,
+                categorySubmitting && styles.categoryAddButtonDisabled,
+              ]}
+              onPress={() => void handleAddCategory()}
+              disabled={categorySubmitting}
+              activeOpacity={0.8}
+            >
+              {categorySubmitting ? (
+                <ActivityIndicator size="small" color={colors.textPrimary} />
+              ) : (
+                <>
+                  <Plus size={16} color={colors.textPrimary} />
+                  <Text style={styles.categoryAddButtonText}>추가</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </View>
+          {categories.length === 0 ? (
+            <Text style={styles.emptyText}>등록된 카테고리가 없습니다.</Text>
+          ) : (
+            categories.map((category) => (
+              <View key={category.id} style={styles.categoryCard}>
+                <Text style={styles.categoryName}>{category.name}</Text>
+                <TouchableOpacity
+                  style={styles.categoryDeleteButton}
+                  onPress={() => void handleDeleteCategory(category)}
+                  disabled={deletingCategoryId === category.id}
+                  activeOpacity={0.8}
+                >
+                  {deletingCategoryId === category.id ? (
+                    <ActivityIndicator size="small" color={colors.primary} />
+                  ) : (
+                    <Trash2 size={16} color={colors.primary} />
+                  )}
+                </TouchableOpacity>
+              </View>
+            ))
+          )}
         </View>
 
         <View style={styles.section}>

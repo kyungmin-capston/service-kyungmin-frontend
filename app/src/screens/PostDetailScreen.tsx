@@ -14,6 +14,7 @@ import {
   getComments,
   createComment,
   upsertPostReaction,
+  deletePostReaction,
   deletePost,
   getCommunity,
 } from "@/services";
@@ -25,9 +26,6 @@ import { nestComments, type CommentThread } from "@/utils/comments";
 import { getPostImageUrls } from "@/utils/imageUrl";
 import { styles } from "@/styles/screens/PostDetailScreen.styles";
 import { colors } from "@/styles";
-
-const PLACEHOLDER_AVATAR =
-  "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?w=100";
 
 export function PostDetailScreen() {
   const { id } = useParams();
@@ -41,18 +39,35 @@ export function PostDetailScreen() {
   const [userVote, setUserVote] = useState<"like" | "dislike" | null>(null);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
+  const [reactionSaving, setReactionSaving] = useState(false);
   const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
 
   useEffect(() => {
+    setLikes(0);
+    setDislikes(0);
+    setUserVote(null);
     loadPost();
     loadComments();
   }, [id]);
 
+  const applyReactionState = (data: PostDTO) => {
+    setLikes(data.likeCount ?? 0);
+    setDislikes(data.dislikeCount ?? 0);
+    if (data.myReactionType === "LIKE") {
+      setUserVote("like");
+    } else if (data.myReactionType === "DISLIKE") {
+      setUserVote("dislike");
+    } else {
+      setUserVote(null);
+    }
+  };
+
   const loadPost = async () => {
     try {
       setLoading(true);
-      const res = await getPost(Number(id));
+      const res = await getPost(Number(id), getCurrentUserId());
       setPost(res.data);
+      applyReactionState(res.data);
       try {
         const communityRes = await getCommunity(res.data.communityId, {
           userId: getCurrentUserId(),
@@ -118,13 +133,26 @@ export function PostDetailScreen() {
 
   const submitReaction = async (type: "LIKE" | "DISLIKE") => {
     try {
-      await upsertPostReaction(post.id, {
+      const res = await upsertPostReaction(post.id, {
         type,
         userId: getCurrentUserId(),
       });
+      return res.data.type;
     } catch (e) {
       console.error("reaction failed", e);
       alert("반응 저장에 실패했습니다.");
+      return null;
+    }
+  };
+
+  const removeReaction = async () => {
+    try {
+      await deletePostReaction(post.id, getCurrentUserId());
+      return true;
+    } catch (e) {
+      console.error("reaction remove failed", e);
+      alert("반응 취소에 실패했습니다.");
+      return false;
     }
   };
 
@@ -146,17 +174,45 @@ export function PostDetailScreen() {
     }
   };
 
-  const handleLike = () => {
+  const handleLike = async () => {
+    if (reactionSaving) return;
+
     if (userVote === "like") {
+      const prevLikes = likes;
+      setReactionSaving(true);
       setLikes(likes - 1);
       setUserVote(null);
-    } else {
-      setLikes(likes + 1);
-      if (userVote === "dislike") {
-        setDislikes(dislikes - 1);
+      try {
+        const ok = await removeReaction();
+        if (!ok) {
+          setLikes(prevLikes);
+          setUserVote("like");
+        }
+      } finally {
+        setReactionSaving(false);
       }
-      setUserVote("like");
-      void submitReaction("LIKE");
+      return;
+    }
+
+    const prevVote = userVote;
+    const prevLikes = likes;
+    const prevDislikes = dislikes;
+    setReactionSaving(true);
+    setLikes(likes + 1);
+    if (userVote === "dislike") {
+      setDislikes(dislikes - 1);
+    }
+    setUserVote("like");
+
+    try {
+      const saved = await submitReaction("LIKE");
+      if (saved === null) {
+        setLikes(prevLikes);
+        setDislikes(prevDislikes);
+        setUserVote(prevVote);
+      }
+    } finally {
+      setReactionSaving(false);
     }
   };
 
@@ -172,17 +228,45 @@ export function PostDetailScreen() {
     return walk(comments);
   };
 
-  const handleDislike = () => {
+  const handleDislike = async () => {
+    if (reactionSaving) return;
+
     if (userVote === "dislike") {
+      const prevDislikes = dislikes;
+      setReactionSaving(true);
       setDislikes(dislikes - 1);
       setUserVote(null);
-    } else {
-      setDislikes(dislikes + 1);
-      if (userVote === "like") {
-        setLikes(likes - 1);
+      try {
+        const ok = await removeReaction();
+        if (!ok) {
+          setDislikes(prevDislikes);
+          setUserVote("dislike");
+        }
+      } finally {
+        setReactionSaving(false);
       }
-      setUserVote("dislike");
-      void submitReaction("DISLIKE");
+      return;
+    }
+
+    const prevVote = userVote;
+    const prevLikes = likes;
+    const prevDislikes = dislikes;
+    setReactionSaving(true);
+    setDislikes(dislikes + 1);
+    if (userVote === "like") {
+      setLikes(likes - 1);
+    }
+    setUserVote("dislike");
+
+    try {
+      const saved = await submitReaction("DISLIKE");
+      if (saved === null) {
+        setLikes(prevLikes);
+        setDislikes(prevDislikes);
+        setUserVote(prevVote);
+      }
+    } finally {
+      setReactionSaving(false);
     }
   };
 
@@ -225,26 +309,13 @@ export function PostDetailScreen() {
       <ScrollView style={styles.content}>
         <View style={styles.postCard}>
           <View style={styles.postHeader}>
-            <Image
-              source={{ uri: PLACEHOLDER_AVATAR }}
-              style={styles.avatar}
-            />
             <View style={styles.postHeaderText}>
               <Text style={styles.authorName}>사용자 {post.userId}</Text>
               <Text style={styles.postTime}>
                 {new Date(post.createdAt).toLocaleString("ko-KR")}
               </Text>
+              <Text style={styles.postViews}>{`조회수 ${post.viewCount}`}</Text>
             </View>
-            <View style={styles.categoryBadge}>
-              <Text style={styles.categoryBadgeText}>#{post.categoryId}</Text>
-            </View>
-          </View>
-
-          <View style={styles.postMeta}>
-            <Text style={styles.postDate}>
-              {new Date(post.createdAt).toLocaleDateString("ko-KR")}
-            </Text>
-            <Text style={styles.postViews}>{`조회수 ${post.viewCount}`}</Text>
           </View>
 
           {post.title ? (
@@ -273,7 +344,8 @@ export function PostDetailScreen() {
                 styles.likeButton,
                 userVote === "like" && styles.likeButtonActive,
               ]}
-              onPress={handleLike}
+              onPress={() => void handleLike()}
+              disabled={reactionSaving}
             >
               <ThumbsUp
                 size={20}
@@ -297,7 +369,8 @@ export function PostDetailScreen() {
                 styles.dislikeButton,
                 userVote === "dislike" && styles.dislikeButtonActive,
               ]}
-              onPress={handleDislike}
+              onPress={() => void handleDislike()}
+              disabled={reactionSaving}
             >
               <ThumbsDown
                 size={20}

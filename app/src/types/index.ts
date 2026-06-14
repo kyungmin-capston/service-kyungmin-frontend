@@ -7,3 +7,4 @@ export * from "./category";
 export * from "./community";
 export * from "./storage";
 export * from "./pagination";
+export * from "./home";
