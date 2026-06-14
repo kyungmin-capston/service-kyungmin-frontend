@@ -316,9 +316,6 @@ export function PostDetailScreen() {
               </Text>
               <Text style={styles.postViews}>{`조회수 ${post.viewCount}`}</Text>
             </View>
-            <View style={styles.categoryBadge}>
-              <Text style={styles.categoryBadgeText}>#{post.categoryId}</Text>
-            </View>
           </View>
 
           {post.title ? (
