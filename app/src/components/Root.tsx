@@ -6,10 +6,12 @@ import { styles } from "@/styles/components/Root.styles";
 export function Root() {
   const location = useLocation();
   const hideNavRoutes = ["/walk-result", "/login"];
-  const shouldHideNav = hideNavRoutes.includes(location.pathname);
+  const isAdminRoute = location.pathname.startsWith("/admin");
+  const shouldHideNav =
+    hideNavRoutes.includes(location.pathname) || isAdminRoute;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, isAdminRoute && styles.containerFullScreen]}>
       <View style={styles.content}>
         <Outlet />
       </View>

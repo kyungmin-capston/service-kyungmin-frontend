@@ -6,17 +6,12 @@ import type {
   PostReactionUpsertDTO,
   PostSearchParams,
   PostSearchResultDTO,
-  PostLikeDescListDTO,
   PostUpdateDTO,
 } from "@/types/post";
 
 /** 게시글 목록 (GET /api/posts) — 쿼리는 백엔드 스펙 그대로 전달 */
 export const getPosts = (params?: PostSearchParams) =>
   client.get<PostSearchResultDTO>("/api/posts", { params });
-
-/** 3일간 인기 게시글 (GET /api/posts/popular) */
-export const getPopularPosts = (params?: { limit?: number; offset?: number }) =>
-  client.get<PostLikeDescListDTO[]>("/api/posts/popular", { params });
 
 /** 게시글 단건 (GET /api/posts/:id) */
 export const getPost = (id: number, userId?: number) =>

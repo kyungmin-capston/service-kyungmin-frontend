@@ -15,4 +15,10 @@ export const styles = StyleSheet.create({
     flex: 1,
     overflow: "auto",
   },
+  containerFullScreen: {
+    maxWidth: "100%",
+    width: "100vw",
+    marginLeft: 0,
+    marginRight: 0,
+  },
 });

@@ -1,7 +1,7 @@
 import { createBrowserRouter, redirect } from "react-router";
 import { Root } from "@/components/Root";
 import { HomeScreen } from "@/screens/HomeScreen";
-import { getStoredUser } from "@/utils/authStorage";
+import { getStoredUser, isAdminUser } from "@/utils/authStorage";
 import { WalkScreen } from "@/screens/WalkScreen";
 import { AIScreen } from "@/screens/AIScreen";
 import { SettingsScreen } from "@/screens/SettingsScreen";
@@ -19,6 +19,13 @@ import { SignupScreen } from "@/screens/SignupScreen";
 import { FindIdScreen } from "@/screens/FindIdScreen";
 import { ResetPasswordScreen } from "@/screens/ResetPasswordScreen";
 import { ProfileSettingsScreen } from "@/screens/ProfileSettingsScreen";
+import { AdminLayout } from "@/screens/admin/AdminLayout";
+import { AdminUsersScreen } from "@/screens/admin/AdminUsersScreen";
+import { AdminCommunitiesScreen } from "@/screens/admin/AdminCommunitiesScreen";
+import { AdminCommunityMembersScreen } from "@/screens/admin/AdminCommunityMembersScreen";
+import { AdminCommunityCategoriesScreen } from "@/screens/admin/AdminCommunityCategoriesScreen";
+import { AdminPostsScreen } from "@/screens/admin/AdminPostsScreen";
+import { AdminRegionsScreen } from "@/screens/admin/AdminRegionsScreen";
 
 function redirectIndex() {
   return redirect(getStoredUser() ? "/home" : "/login");
@@ -34,6 +41,13 @@ function requireAuthForHome() {
 function redirectIfLoggedIn() {
   if (getStoredUser()) {
     return redirect("/");
+  }
+  return null;
+}
+
+function requireAdmin() {
+  if (!isAdminUser()) {
+    return redirect("/home");
   }
   return null;
 }
@@ -71,6 +85,18 @@ export const router = createBrowserRouter([
       },
       { path: "groups", Component: GroupsScreen },
       { path: "groups/create", Component: CreateGroupScreen },
+      { path: "admin", Component: AdminLayout, loader: requireAdmin, children: [
+      { index: true, loader: () => redirect("/admin/communities") },
+      { path: "users", Component: AdminUsersScreen },
+      { path: "communities", children: [
+        { index: true, Component: AdminCommunitiesScreen },
+        { path: ":communityId/members", Component: AdminCommunityMembersScreen },
+        { path: ":communityId/categories", Component: AdminCommunityCategoriesScreen },
+        { path: ":communityId/posts", Component: AdminPostsScreen },
+      ]},
+      { path: "regions", Component: AdminRegionsScreen },
+    ],
+  },
     ],
   },
  { path: "signup", loader: redirectIfLoggedIn, Component: SignupScreen },

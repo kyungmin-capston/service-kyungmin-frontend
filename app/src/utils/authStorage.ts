@@ -27,3 +27,7 @@ export function getCurrentUserId(): number {
   if (id != null) return id;
   return constants.DEV.USER_ID;
 }
+
+export function isAdminUser(): boolean {
+  return getStoredUser()?.userPermission?.toUpperCase() === "ADMIN";
+}
