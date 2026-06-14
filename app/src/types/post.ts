@@ -31,6 +31,15 @@ export interface PostSearchResultDTO {
   totalCount: number;
 }
 
+/** PostController GET /api/posts/popular → PostLikeDescListDTO */
+export interface PostLikeDescListDTO {
+  id: number;
+  title: string;
+  nickname: string;
+  viewCount: number;
+  likeCount: number;
+}
+
 /** PostController → PostCreateDTO */
 export interface PostCreateDTO {
   categoryId: number;
