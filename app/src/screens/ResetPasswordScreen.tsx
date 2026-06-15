@@ -48,6 +48,10 @@ export function ResetPasswordScreen() {
       setError("아이디/이메일/새 비밀번호를 입력해주세요.");
       return;
     }
+    if (!email.includes("@")) {
+      setError("올바른 이메일 형식(@ 포함)을 입력해주세요.");
+      return;
+    }
     if (newPassword !== newPasswordConfirm) {
       setError("새 비밀번호가 일치하지 않습니다.");
       return;
@@ -58,7 +62,11 @@ export function ResetPasswordScreen() {
       await resetPassword({ userName: name, userEmail: email, newPassword });
       navigate("/login", { replace: true });
     } catch (e) {
-      setError(getErrorMessage(e));
+      if(axios.isAxiosError(e) && e.response?.status === 400) {
+        setError("입력하신 정보가 일치하지 않거나 형식에 맞지 않습니다.");
+      } else {
+        setError(getErrorMessage(e));
+      }
     } finally {
       setSubmitting(false);
     }
