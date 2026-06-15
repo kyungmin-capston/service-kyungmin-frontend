@@ -16,6 +16,7 @@ import type { RegionDetailDTO, RegionDTO } from "@/types/region";
 import { CategorySelect } from "@/components/common";
 import { styles } from "@/styles/screens/ProfileSettingsScreen.styles";
 import { colors } from "@/styles";
+import { PASSWORD_PLACEHOLDER, validatePassword } from "@/utils/passwordValidation";
 
 function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
@@ -132,6 +133,13 @@ export function ProfileSettingsScreen() {
       setError("비밀번호가 일치하지 않습니다.");
       return;
     }
+    if (userPassword) {
+      const passwordError = validatePassword(userPassword);
+      if (passwordError) {
+        setError(passwordError);
+        return;
+      }
+    }
 
     const body: UserUpdateDTO = {
       userNickname: nickname,
@@ -205,7 +213,7 @@ export function ProfileSettingsScreen() {
         style={styles.input}
         value={userPassword}
         onChangeText={setUserPassword}
-        placeholder="새 비밀번호"
+        placeholder={PASSWORD_PLACEHOLDER}
         placeholderTextColor={colors.placeholder}
         secureTextEntry
         editable={!submitting}

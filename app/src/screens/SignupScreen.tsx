@@ -14,6 +14,7 @@ import { getRegionDetails, getRegions, signup } from "@/services";
 import type { RegionDetailDTO, RegionDTO } from "@/types/region";
 import { selectWeb, styles } from "@/styles/screens/SignupScreen.styles";
 import { colors } from "@/styles";
+import { PASSWORD_PLACEHOLDER, validatePassword } from "@/utils/passwordValidation";
 
 function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
@@ -111,8 +112,9 @@ export function SignupScreen() {
     }
 
     // 2. 비밀번호 검증
-    if (!userPassword) {
-      setErrorMsg("비밀번호를 입력해주세요.");
+    const passwordError = validatePassword(userPassword);
+    if (passwordError) {
+      setErrorMsg(passwordError);
       return;
     }
 
@@ -179,7 +181,7 @@ export function SignupScreen() {
             placeholder="아이디" placeholderTextColor={colors.placeholder}
             autoCapitalize="none" autoCorrect={false} editable={!submitting} />
           <Field label="비밀번호" required value={userPassword} onChangeText={setUserPassword}
-            placeholder="비밀번호" placeholderTextColor={colors.placeholder}
+            placeholder={PASSWORD_PLACEHOLDER} placeholderTextColor={colors.placeholder}
             secureTextEntry editable={!submitting} />
           <Field label="비밀번호 확인" required value={userPasswordConfirm} onChangeText={setUserPasswordConfirm}
             placeholder="비밀번호 확인" placeholderTextColor={colors.placeholder}

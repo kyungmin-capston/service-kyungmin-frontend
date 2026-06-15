@@ -11,6 +11,7 @@ import axios from "axios";
 import { resetPassword } from "@/services";
 import { styles } from "@/styles/screens/ResetPasswordScreen.styles";
 import { colors } from "@/styles";
+import { PASSWORD_PLACEHOLDER, validatePassword } from "@/utils/passwordValidation";
 
 function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
@@ -50,6 +51,11 @@ export function ResetPasswordScreen() {
     }
     if (!email.includes("@")) {
       setError("올바른 이메일 형식(@ 포함)을 입력해주세요.");
+      return;
+    }
+    const passwordError = validatePassword(newPassword);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
     if (newPassword !== newPasswordConfirm) {
@@ -112,7 +118,7 @@ export function ResetPasswordScreen() {
         style={styles.input}
         value={newPassword}
         onChangeText={setNewPassword}
-        placeholder="새 비밀번호"
+        placeholder={PASSWORD_PLACEHOLDER}
         placeholderTextColor={colors.placeholder}
         secureTextEntry
         editable={!submitting}
