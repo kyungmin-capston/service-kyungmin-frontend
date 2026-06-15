@@ -79,7 +79,7 @@ export function FindIdScreen() {
         editable={!submitting}
       />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={styles.error}>올바른 이메일 주소 형식을 입력하세요.</Text> : null}
 
       {result ? (
         <View style={styles.resultBox}>
