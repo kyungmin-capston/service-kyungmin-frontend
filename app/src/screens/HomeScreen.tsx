@@ -163,6 +163,17 @@ export function HomeScreen() {
     });
   };
 
+  const dismissSearchAndNavigate = (path: string) => {
+    searchAnim.stopAnimation();
+    searchAnim.setValue(0);
+    setShowSearch(false);
+    setKeyword("");
+    setSearchResults([]);
+    setSelectedRegion(null);
+    setSelectedDetail(null);
+    navigate(path);
+  };
+
   const handleSearch = async () => {
     setSearching(true);
     try {
@@ -595,7 +606,7 @@ export function HomeScreen() {
               <TouchableOpacity
                 key={c.id}
                 style={styles.searchResultItem}
-                onPress={() => { closeSearch(); navigate(`/board/${c.id}`); }}
+                onPress={() => dismissSearchAndNavigate(`/board/${c.id}`)}
               >
                 <ImageWithFallback
                   src={c.image}
