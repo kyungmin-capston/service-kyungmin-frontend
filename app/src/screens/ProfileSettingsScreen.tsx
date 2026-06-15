@@ -97,9 +97,6 @@ export function ProfileSettingsScreen() {
     if (submitting) return false;
     const nickname = userNickname.trim();
     if (!nickname) return false;
-    if ((userPassword || userPasswordConfirm) && userPassword !== userPasswordConfirm) {
-      return false;
-    }
     return true;
   }, [stored?.id, submitting, userNickname, userPassword, userPasswordConfirm]);
 
