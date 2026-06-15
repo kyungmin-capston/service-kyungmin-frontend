@@ -104,12 +104,38 @@ export function SignupScreen() {
     const r = region.trim();
     const rd = regionDetail.trim();
 
-    if (!name || !userPassword || !nickname) {
-      setErrorMsg("아이디/비밀번호/닉네임은 필수입니다.");
+    // 1. 아이디 검증
+    if (!name) {
+      setErrorMsg("아이디를 입력해주세요.");
       return;
     }
+
+    // 2. 비밀번호 검증
+    if (!userPassword) {
+      setErrorMsg("비밀번호를 입력해주세요.");
+      return;
+    }
+
+    // 3. 비밀번호 일치 검증
     if (userPassword !== userPasswordConfirm) {
       setErrorMsg("비밀번호가 일치하지 않습니다.");
+      return;
+    }
+
+    // 4. 닉네임 검증
+    if (!nickname) {
+      setErrorMsg("닉네임을 입력해주세요.");
+      return;
+    }
+
+    // 5. 이메일 필수 및 형식 검증
+    if (!email) {
+      setErrorMsg("이메일을 입력해주세요.");
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setErrorMsg("올바른 이메일 형식(example@email.com)으로 입력해주세요.");
       return;
     }
 
