@@ -518,6 +518,9 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 16,
   },
+  petModalSubmitEdit: {
+    backgroundColor: colors.dark,
+  },
   petModalCancel: {
     alignItems: "center",
     paddingVertical: spacing.sm,
@@ -525,6 +528,18 @@ export const styles = StyleSheet.create({
   petModalCancelText: {
     color: colors.textSecondary,
     fontSize: 14,
+  },
+  petModalDelete: {
+    backgroundColor: colors.error,
+    borderRadius: borderRadius.lg,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: spacing.sm,
+  },
+  petModalDeleteText: {
+    color: colors.white,
+    fontWeight: "700",
+    fontSize: 16,
   },
 
   // 빈 상태

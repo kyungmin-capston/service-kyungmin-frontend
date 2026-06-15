@@ -14,7 +14,7 @@ import { colors } from "@/styles";
 import {
   searchCommunities, toggleCommunityLike, getPosts,
   getRegions, getRegionDetails,
-  createPet, updatePet, getUserPets
+  createPet, updatePet, deletePet, getUserPets
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
@@ -97,7 +97,10 @@ export function HomeScreen() {
       if (url) urlMap[pet.id] = url;
     }
     setPetImageUrls(urlMap);
-  } catch {}
+    return petList;
+  } catch {
+    return [];
+  }
 };
 
   const loadCommunities = async () => {
@@ -275,6 +278,30 @@ export function HomeScreen() {
     setPetSubmitting(false);
   }
 };
+
+  const handleDeletePet = async () => {
+    if (editingPetId == null) return;
+    const petName = petForm.petName.trim() || "이 펫";
+    if (!confirm(`'${petName}'을(를) 삭제하시겠습니까?`)) return;
+
+    try {
+      setPetSubmitting(true);
+      const deletedIndex = pets.findIndex((p) => p.id === editingPetId);
+      await deletePet(editingPetId);
+      closePetModal();
+      const petList = await loadPets();
+      setCurrentPetIndex((prev) => {
+        if (petList.length === 0) return 0;
+        let next = prev;
+        if (deletedIndex >= 0 && prev > deletedIndex) next -= 1;
+        return Math.min(Math.max(0, next), petList.length);
+      });
+    } catch {
+      alert("펫 삭제에 실패했습니다.");
+    } finally {
+      setPetSubmitting(false);
+    }
+  };
 
   const isAddSlide = pets.length > 0 && currentPetIndex === pets.length;
   const currentPet = pets[currentPetIndex];
@@ -711,7 +738,10 @@ export function HomeScreen() {
 </View>
 
 <TouchableOpacity
-  style={styles.petModalSubmit}
+  style={[
+    styles.petModalSubmit,
+    editingPetId != null && styles.petModalSubmitEdit,
+  ]}
   onPress={handleSubmitPet}
   disabled={petSubmitting}
 >
@@ -725,6 +755,15 @@ export function HomeScreen() {
         : "등록하기"}
   </Text>
 </TouchableOpacity>
+{editingPetId != null && (
+  <TouchableOpacity
+    style={styles.petModalDelete}
+    onPress={() => void handleDeletePet()}
+    disabled={petSubmitting}
+  >
+    <Text style={styles.petModalDeleteText}>삭제하기</Text>
+  </TouchableOpacity>
+)}
 <TouchableOpacity
   style={styles.petModalCancel}
   onPress={closePetModal}
