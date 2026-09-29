@@ -1,0 +1,5 @@
+# 이미지에는 빌드된 정적 파일(app/dist)과 nginx 설정만 들어간다
+*
+!app/dist
+!app/dist/**
+!docker/nginx.conf
