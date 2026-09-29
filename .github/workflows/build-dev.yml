@@ -13,6 +13,8 @@ env:
   GREEN_PORT: 8082
   CONTAINER_PORT: 8080
   HEALTH_PATH: /healthz
+  SERVER_NAME: www.petcare.p-e.kr
+  LOCATION_PATH: /
 
 concurrency:
   group: deploy-frontend-dev
@@ -91,7 +93,7 @@ jobs:
           # 호스트에서 실행될 명령: deploy.sh 호출 (frontend는 런타임 시크릿이 없어 .env 준비 단계가 없다)
           jq -n \
             --arg app_dir "$APP_DIR" \
-            --arg deploy "/opt/app/deploy.sh $APP_SERVICE $IMAGE $BLUE_PORT $GREEN_PORT $CONTAINER_PORT $HEALTH_PATH" \
+            --arg deploy "/opt/app/deploy.sh $APP_SERVICE $IMAGE $BLUE_PORT $GREEN_PORT $CONTAINER_PORT $HEALTH_PATH $SERVER_NAME $LOCATION_PATH" \
             '{commands: [
               "set -eu",
               "mkdir -p \($app_dir)",
