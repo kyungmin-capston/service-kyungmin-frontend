@@ -3,7 +3,7 @@ import constants from "@/constants";
 /**
  * API image 필드(objectKey 또는 URL)를 화면에서 쓸 수 있는 주소로 변환합니다.
  * - http(s): 그대로 사용
- * - objectKey: GET /api/images/view 프록시 (Vite dev에서는 /api 프록시 경유)
+ * - objectKey: GET {VITE_API_BASE_URL}/api/images/view
  */
 export function toImageDisplayUrl(
   stored: string | null | undefined,
@@ -15,13 +15,11 @@ export function toImageDisplayUrl(
     return trimmed;
   }
   if (trimmed.startsWith("/api/images/view")) {
-    const base = constants.URLS.AGW;
-    return base ? `${base}${trimmed}` : trimmed;
+    return `${constants.URLS.AGW}${trimmed}`;
   }
 
   const path = `/api/images/view?objectKey=${encodeURIComponent(trimmed)}`;
-  const base = constants.URLS.AGW;
-  return base ? `${base}${path}` : path;
+  return `${constants.URLS.AGW}${path}`;
 }
 
 /** 게시글 응답에서 표시용 이미지 URL 목록 추출 */

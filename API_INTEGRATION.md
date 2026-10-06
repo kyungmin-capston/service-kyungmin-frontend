@@ -255,21 +255,8 @@ const handleLike = async () => {
 
 ### CORS 에러
 
-로컬 개발 시 CORS 에러가 발생하면 `app/vite.config.ts`에 프록시 설정 추가:
-
-```typescript
-export default defineConfig({
-  server: {
-    proxy: {
-      "/api": {
-        target: "https://your-api-server.com",
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, ""),
-      },
-    },
-  },
-});
-```
+프론트엔드는 프록시 없이 `VITE_API_BASE_URL` 로 백엔드를 직접 호출합니다.
+CORS 에러가 나면 백엔드의 허용 origin(`CORS_ALLOWED_ORIGINS`)에 프론트엔드 출처(로컬은 `http://localhost:5173`)가 들어 있는지 확인하세요.
 
 ### 타입 에러
 
