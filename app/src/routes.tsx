@@ -75,6 +75,7 @@ export const router = createBrowserRouter([
         Component: EditPostScreen,
       },
       { path: "walk-result", Component: WalkResultScreen },
+      { path: "walk-result/:walkId", Component: WalkResultScreen },
       { path: "walk-history", Component: WalkHistoryScreen },
       { path: "board/:boardId", Component: BoardScreen },
       { path: "board/:boardId/create", Component: CreatePostScreen },

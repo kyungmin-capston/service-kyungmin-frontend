@@ -3,6 +3,10 @@ declare namespace kakao.maps {
     constructor(lat: number, lng: number);
   }
 
+  class LatLngBounds {
+    extend(latlng: LatLng): void;
+  }
+
   interface MapOptions {
     center: LatLng;
     level: number;
@@ -11,6 +15,7 @@ declare namespace kakao.maps {
   class Map {
     constructor(container: HTMLElement, options: MapOptions);
     setCenter(latlng: LatLng): void;
+    setBounds(bounds: LatLngBounds): void;
     panTo(latlng: LatLng): void;
     relayout(): void;
   }

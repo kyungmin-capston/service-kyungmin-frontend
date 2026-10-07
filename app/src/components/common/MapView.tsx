@@ -4,7 +4,11 @@ import { GoogleMap, useJsApiLoader, Polyline, Marker } from "@react-google-maps/
 import { colors } from "@/styles";
 import { styles } from "@/styles/components/MapView.styles";
 import type { WalkPathPoint } from "@/types/walk";
-import { haversineKm, shouldAccumulateDistance } from "@/utils/geo";
+import {
+  haversineKm,
+  isSegmentDistanceAcceptable,
+  shouldAccumulateDistance,
+} from "@/utils/geo";
 import { useWalkGpsTracking } from "@/hooks/useWalkGpsTracking";
 import { isWalkMockEnabled } from "@/utils/mockWalk";
 
@@ -17,6 +21,7 @@ interface MapViewProps {
   isTracking: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
   initialPath?: WalkPathPoint[];
+  initialPosition?: GeolocationPosition;
 }
 
 const containerStyle = {
@@ -38,13 +43,34 @@ function toWalkPathPoint(position: GeolocationPosition): WalkPathPoint {
   };
 }
 
-export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewProps) {
+export function MapView({
+  isTracking,
+  onDistanceUpdate,
+  initialPath,
+  initialPosition,
+}: MapViewProps) {
   const [currentLocation, setCurrentLocation] = useState<MapCoord>(defaultCenter);
   const [path, setPath] = useState<MapCoord[]>([]);
   const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
   const [totalDistance, setTotalDistance] = useState(0);
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const wasTrackingRef = useRef(false);
+  const firstPathPoint = initialPath?.[0];
+  const lastPathPoint = initialPath?.[initialPath.length - 1];
+  const showEndMarker = Boolean(
+    firstPathPoint &&
+      lastPathPoint &&
+      initialPath &&
+      initialPath.length > 1 &&
+      isSegmentDistanceAcceptable(
+        haversineKm(
+          firstPathPoint.lat,
+          firstPathPoint.lng,
+          lastPathPoint.lat,
+          lastPathPoint.lng
+        )
+      )
+  );
 
   const { isLoaded, loadError } = useJsApiLoader({
     id: "google-map-script",
@@ -97,7 +123,7 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
     wasTrackingRef.current = isTracking;
   }, [isTracking]);
 
-  useWalkGpsTracking(isTracking, handleGpsPosition);
+  useWalkGpsTracking(isTracking, handleGpsPosition, initialPosition);
 
   // initialPath로 저장된 경로 표시
   useEffect(() => {
@@ -106,12 +132,25 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
     const mapped = initialPath.map((p) => ({ lat: p.lat, lng: p.lng }));
     setPath(mapped);
     setPathPoints(initialPath);
+    const first = initialPath[0];
     const last = initialPath[initialPath.length - 1];
-    setCurrentLocation({ lat: last.lat, lng: last.lng });
-    if (map) {
-      map.panTo({ lat: last.lat, lng: last.lng });
+    const hasDistinctPathLocation = initialPath.some((point) =>
+      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, point.lat, point.lng))
+    );
+    if (isTracking) {
+      setCurrentLocation({ lat: last.lat, lng: last.lng });
     }
-  }, [initialPath, map]);
+    if (map) {
+      if (!hasDistinctPathLocation) {
+        map.setZoom(16);
+        map.panTo({ lat: last.lat, lng: last.lng });
+      } else {
+        const bounds = new google.maps.LatLngBounds();
+        mapped.forEach((point) => bounds.extend(point));
+        map.fitBounds(bounds, 40);
+      }
+    }
+  }, [initialPath, isTracking, map]);
 
   useEffect(() => {
     onDistanceUpdate?.(totalDistance, pathPoints);
@@ -163,7 +202,7 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
       )}
     <GoogleMap
       mapContainerStyle={containerStyle}
-      center={currentLocation}
+      center={initialPath && initialPath.length > 0 ? undefined : currentLocation}
       zoom={16}
       onLoad={onLoad}
       onUnmount={onUnmount}
@@ -174,7 +213,7 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
         fullscreenControl: false,
       }}
     >
-      <Marker position={currentLocation} />
+      {initialPath === undefined && <Marker position={currentLocation} />}
 
       {initialPath && initialPath.length > 0 && (
         <>
@@ -184,15 +223,14 @@ export function MapView({ isTracking, onDistanceUpdate, initialPath }: MapViewPr
             label={{ text: "S", color: colors.white }}
             options={{ zIndex: 2 }}
           />
-          <Marker
-            position={{
-              lat: initialPath[initialPath.length - 1].lat,
-              lng: initialPath[initialPath.length - 1].lng,
-            }}
-            title="도착"
-            label={{ text: "E", color: colors.white }}
-            options={{ zIndex: 2 }}
-          />
+          {showEndMarker && lastPathPoint ? (
+            <Marker
+              position={{ lat: lastPathPoint.lat, lng: lastPathPoint.lng }}
+              title="도착"
+              label={{ text: "E", color: colors.white }}
+              options={{ zIndex: 2 }}
+            />
+          ) : null}
         </>
       )}
 

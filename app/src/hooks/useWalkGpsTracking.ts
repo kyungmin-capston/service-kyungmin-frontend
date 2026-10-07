@@ -5,6 +5,7 @@ import {
   MOCK_WALK_ROUTE,
   toMockGeolocationPosition,
 } from "@/utils/mockWalk";
+import { WALK_GEOLOCATION_OPTIONS } from "@/utils/geolocation";
 
 /**
  * 실제 Geolocation 또는 Mock 경로로 위치 업데이트를 전달합니다.
@@ -12,9 +13,11 @@ import {
  */
 export function useWalkGpsTracking(
   isTracking: boolean,
-  onPosition: (position: GeolocationPosition) => void
+  onPosition: (position: GeolocationPosition) => void,
+  initialPosition?: GeolocationPosition
 ) {
   const onPositionRef = useRef(onPosition);
+  const emittedInitialPositionRef = useRef<GeolocationPosition | undefined>(undefined);
   onPositionRef.current = onPosition;
 
   useEffect(() => {
@@ -49,15 +52,21 @@ export function useWalkGpsTracking(
     let watchId: number | undefined;
 
     if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        emit,
-        (error) => console.error("Error getting location:", error)
-      );
+      if (initialPosition && emittedInitialPositionRef.current !== initialPosition) {
+        emit(initialPosition);
+        emittedInitialPositionRef.current = initialPosition;
+      } else if (!initialPosition) {
+        navigator.geolocation.getCurrentPosition(
+          emit,
+          (error) => console.error("Error getting location:", error),
+          WALK_GEOLOCATION_OPTIONS
+        );
+      }
 
       watchId = navigator.geolocation.watchPosition(
         emit,
         (error) => console.error("Error watching location:", error),
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+        WALK_GEOLOCATION_OPTIONS
       );
     }
 
@@ -66,5 +75,5 @@ export function useWalkGpsTracking(
         navigator.geolocation.clearWatch(watchId);
       }
     };
-  }, [isTracking]);
+  }, [isTracking, initialPosition]);
 }

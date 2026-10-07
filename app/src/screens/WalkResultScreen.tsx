@@ -1,48 +1,122 @@
+import { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView } from "react-native";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Clock, MapPin, TrendingUp, Award } from "lucide-react";
-import type { PetDTO } from "@/services/petServices";
-import type { WalkPathPoint } from "@/types/walk";
+import { getUserPets, type PetDTO } from "@/services/petServices";
+import { getUserPetWalk } from "@/services/walkServices";
+import type { PetWalkResponseDTO, WalkPathPoint } from "@/types/walk";
 import { styles } from "@/styles/screens/WalkResultScreen.styles";
 import { colors } from "@/styles";
 import { KakaoMapView, MapView } from "@/components/common";
 import { calcAverageSpeedKmh } from "@/utils/geo";
 import { formatWalkDistanceKm, formatWalkDuration } from "@/utils/walkHistory";
+import { getCurrentUserId } from "@/utils/authStorage";
+
+interface WalkResultLocationState {
+  walkId?: number;
+  duration?: number;
+  distance?: string;
+  path?: WalkPathPoint[];
+  pet?: PetDTO;
+  pets?: PetDTO[];
+}
+
+function toWalkPath(walk: PetWalkResponseDTO): WalkPathPoint[] {
+  const startedAt = new Date(walk.startAt).getTime();
+
+  return [...(walk.points ?? [])]
+    .sort((a, b) => a.id - b.id)
+    .map((point, index) => ({
+      lat: point.latitude,
+      lng: point.longitude,
+      timestamp: startedAt + index,
+      accuracy: point.accuracy,
+    }));
+}
 
 export function WalkResultScreen() {
   const location = useLocation();
   const navigate = useNavigate();
-  const locationState = (location.state ?? {}) as {
-    duration?: number;
-    distance?: string;
-    path?: WalkPathPoint[];
-    pet?: PetDTO;
-    pets?: PetDTO[];
-  };
-  const {
-    duration = 0,
-    distance = "0.00",
-    path = [],
-    pet,
-    pets: petsFromState,
-  } = locationState;
-  const selectedPets =
-    petsFromState && petsFromState.length > 0 ? petsFromState : pet ? [pet] : [];
-  const petNamesLabel = selectedPets.map((p) => p.petName).join(", ");
+  const { walkId: walkIdParam } = useParams();
+  const locationState = (location.state ?? {}) as WalkResultLocationState;
+  const parsedWalkId = Number(walkIdParam ?? locationState.walkId);
+  const walkId = Number.isInteger(parsedWalkId) && parsedWalkId > 0 ? parsedWalkId : undefined;
+  const routePets =
+    locationState.pets && locationState.pets.length > 0
+      ? locationState.pets
+      : locationState.pet
+        ? [locationState.pet]
+        : [];
+  const [walkDetail, setWalkDetail] = useState<PetWalkResponseDTO | null>(null);
+  const [resolvedPet, setResolvedPet] = useState<PetDTO | null>(null);
 
-  const formatTime = formatWalkDuration;
+  useEffect(() => {
+    if (!walkId) return;
 
-  const distanceKm = parseFloat(distance);
-  const avgSpeed = calcAverageSpeedKmh(distanceKm, duration).toFixed(1);
+    let active = true;
+
+    const loadWalk = async () => {
+      setWalkDetail(null);
+      setResolvedPet(null);
+
+      try {
+        const response = await getUserPetWalk(walkId);
+        if (!active) return;
+
+        setWalkDetail(response.data);
+
+        if (routePets.length === 0) {
+          try {
+            const petsResponse = await getUserPets(getCurrentUserId());
+            if (active) {
+              setResolvedPet(
+                (petsResponse.data ?? []).find((pet) => pet.id === response.data.petId) ?? null
+              );
+            }
+          } catch (error) {
+            console.error("Failed to resolve pet for walk result:", error);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to load walk result:", error);
+      }
+    };
+
+    loadWalk();
+
+    return () => {
+      active = false;
+    };
+  }, [walkId, routePets.length]);
+
+  const selectedPets = routePets.length > 0 ? routePets : resolvedPet ? [resolvedPet] : [];
+  const petNamesLabel = selectedPets.map((pet) => pet.petName).join(", ");
+  const fallbackDistanceKm = Number.parseFloat(locationState.distance ?? "0");
+  const distanceKm = walkDetail
+    ? walkDetail.distance / 1000
+    : Number.isFinite(fallbackDistanceKm)
+      ? fallbackDistanceKm
+      : 0;
+  const duration = walkDetail
+    ? Math.max(
+        0,
+        (new Date(walkDetail.endAt).getTime() - new Date(walkDetail.startAt).getTime()) / 1000
+      )
+    : locationState.duration ?? 0;
+  const path = walkDetail ? toWalkPath(walkDetail) : locationState.path ?? [];
+  const avgSpeed = walkDetail
+    ? walkDetail.averageSpeed.toFixed(1)
+    : calcAverageSpeedKmh(distanceKm, duration).toFixed(1);
   const calories = Math.floor(distanceKm * 50);
+  const dateValue = walkDetail?.walkDate ?? walkDetail?.startAt;
+  const walkDate = dateValue
+    ? new Date(dateValue.length === 10 ? `${dateValue}T00:00:00` : dateValue)
+    : new Date();
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigate("/walk", { state: { pet: selectedPets[0] } })}
-        >
+        <TouchableOpacity style={styles.backButton} onPress={() => navigate(-1)}>
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>산책 결과</Text>
@@ -55,9 +129,7 @@ export function WalkResultScreen() {
             <Award size={64} color={colors.primary} strokeWidth={1.5} />
           </View>
           <Text style={styles.completionTitle}>산책 완료!</Text>
-          <Text style={styles.completionSubtitle}>
-            오늘도 즐거운 산책이었습니다
-          </Text>
+          <Text style={styles.completionSubtitle}>오늘도 즐거운 산책이었습니다</Text>
         </View>
 
         <View style={styles.statsGrid}>
@@ -66,7 +138,7 @@ export function WalkResultScreen() {
               <Clock size={24} color={colors.primary} />
             </View>
             <Text style={styles.statLabel}>시간</Text>
-            <Text style={styles.statValue}>{formatTime(duration)}</Text>
+            <Text style={styles.statValue}>{formatWalkDuration(duration)}</Text>
           </View>
 
           <View style={styles.statCard}>
@@ -74,7 +146,7 @@ export function WalkResultScreen() {
               <MapPin size={24} color={colors.success} />
             </View>
             <Text style={styles.statLabel}>거리</Text>
-            <Text style={styles.statValue}>{`${distance} km`}</Text>
+            <Text style={styles.statValue}>{formatWalkDistanceKm(distanceKm)}</Text>
           </View>
 
           <View style={styles.statCard}>
@@ -96,21 +168,16 @@ export function WalkResultScreen() {
 
         <View style={styles.summaryCard}>
           <Text style={styles.summaryTitle}>산책 요약</Text>
-          {selectedPets.length > 0 ? (
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>산책 펫</Text>
-              <Text style={styles.summaryValue}>{petNamesLabel}</Text>
-            </View>
-          ) : (
-            <View style={styles.summaryRow}>
-              <Text style={styles.summaryLabel}>펫 정보</Text>
-              <Text style={styles.summaryValue}>등록된 펫이 없습니다</Text>
-            </View>
-          )}
+          <View style={styles.summaryRow}>
+            <Text style={styles.summaryLabel}>산책 펫</Text>
+            <Text style={styles.summaryValue}>
+              {petNamesLabel || "펫 정보를 불러올 수 없습니다"}
+            </Text>
+          </View>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>산책 날짜</Text>
             <Text style={styles.summaryValue}>
-              {new Date().toLocaleDateString("ko-KR", {
+              {walkDate.toLocaleDateString("ko-KR", {
                 year: "numeric",
                 month: "long",
                 day: "numeric",
@@ -119,7 +186,7 @@ export function WalkResultScreen() {
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>산책 시간</Text>
-            <Text style={styles.summaryValue}>{formatTime(duration)}</Text>
+            <Text style={styles.summaryValue}>{formatWalkDuration(duration)}</Text>
           </View>
           <View style={styles.summaryRow}>
             <Text style={styles.summaryLabel}>이동 거리</Text>

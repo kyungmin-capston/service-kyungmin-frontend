@@ -4,7 +4,11 @@ import { colors } from "@/styles";
 import { styles } from "@/styles/components/MapView.styles";
 import { useKakaoMaps } from "@/hooks/useKakaoMaps";
 import type { WalkPathPoint } from "@/types/walk";
-import { haversineKm, shouldAccumulateDistance } from "@/utils/geo";
+import {
+  haversineKm,
+  isSegmentDistanceAcceptable,
+  shouldAccumulateDistance,
+} from "@/utils/geo";
 import { useWalkGpsTracking } from "@/hooks/useWalkGpsTracking";
 import { isWalkMockEnabled } from "@/utils/mockWalk";
 
@@ -17,6 +21,7 @@ interface KakaoMapViewProps {
   isTracking: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
   initialPath?: WalkPathPoint[];
+  initialPosition?: GeolocationPosition;
 }
 
 const defaultCenter = {
@@ -33,7 +38,12 @@ function toWalkPathPoint(position: GeolocationPosition): WalkPathPoint {
   };
 }
 
-export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: KakaoMapViewProps) {
+export function KakaoMapView({
+  isTracking,
+  onDistanceUpdate,
+  initialPath,
+  initialPosition,
+}: KakaoMapViewProps) {
   const appKey = import.meta.env.VITE_KAKAO_MAP_API_KEY || "";
   const { isLoaded, loadError } = useKakaoMaps(appKey);
 
@@ -49,6 +59,7 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
   const [path, setPath] = useState<MapCoord[]>([]);
   const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
   const [totalDistance, setTotalDistance] = useState(0);
+  const [mapReady, setMapReady] = useState(false);
 
   const resetTrackingState = () => {
     setTotalDistance(0);
@@ -107,12 +118,14 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
         level: 3,
       });
 
-      const marker = new window.kakao.maps.Marker({ position: center });
-      marker.setMap(map);
+      const marker =
+        initialPath === undefined ? new window.kakao.maps.Marker({ position: center }) : null;
+      marker?.setMap(map);
 
       mapRef.current = map;
       markerRef.current = marker;
       map.relayout();
+      setMapReady(true);
     };
 
     const frame = requestAnimationFrame(initMap);
@@ -129,9 +142,16 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
     return () => {
       cancelAnimationFrame(frame);
       resizeObserver?.disconnect();
+      markerRef.current?.setMap(null);
+      startMarkerRef.current?.setMap(null);
+      endMarkerRef.current?.setMap(null);
+      polylineRef.current?.setMap(null);
       markerRef.current = null;
+      startMarkerRef.current = null;
+      endMarkerRef.current = null;
       polylineRef.current = null;
       mapRef.current = null;
+      setMapReady(false);
     };
   }, [isLoaded]);
 
@@ -163,22 +183,42 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
 
   // initialPath로 저장된 경로 표시
   useEffect(() => {
-    if (!mapRef.current || !initialPath || initialPath.length === 0) return;
+    if (!mapRef.current || initialPath === undefined) return;
+
+    if (markerRef.current) {
+      markerRef.current.setMap(null);
+      markerRef.current = null;
+    }
+
+    if (initialPath.length === 0) {
+      startMarkerRef.current?.setMap(null);
+      startMarkerRef.current = null;
+      endMarkerRef.current?.setMap(null);
+      endMarkerRef.current = null;
+      polylineRef.current?.setMap(null);
+      polylineRef.current = null;
+      return;
+    }
 
     const linePath = initialPath.map((p) => new window.kakao.maps.LatLng(p.lat, p.lng));
 
-    if (polylineRef.current) {
-      polylineRef.current.setPath(linePath);
-    } else {
-      const polyline = new window.kakao.maps.Polyline({
-        path: linePath,
-        strokeWeight: 4,
-        strokeColor: colors.primary,
-        strokeOpacity: 0.8,
-        strokeStyle: "solid",
-      });
-      polyline.setMap(mapRef.current);
-      polylineRef.current = polyline;
+    if (linePath.length > 1) {
+      if (polylineRef.current) {
+        polylineRef.current.setPath(linePath);
+      } else {
+        const polyline = new window.kakao.maps.Polyline({
+          path: linePath,
+          strokeWeight: 4,
+          strokeColor: colors.primary,
+          strokeOpacity: 0.8,
+          strokeStyle: "solid",
+        });
+        polyline.setMap(mapRef.current);
+        polylineRef.current = polyline;
+      }
+    } else if (polylineRef.current) {
+      polylineRef.current.setMap(null);
+      polylineRef.current = null;
     }
 
     const first = initialPath[0];
@@ -194,21 +234,43 @@ export function KakaoMapView({ isTracking, onDistanceUpdate, initialPath }: Kaka
       startMarkerRef.current.setMap(mapRef.current);
     }
 
-    if (endMarkerRef.current) {
-      endMarkerRef.current.setPosition(lastLatLng);
-    } else {
-      endMarkerRef.current = new window.kakao.maps.Marker({ position: lastLatLng, title: "도착" });
-      endMarkerRef.current.setMap(mapRef.current);
+    const hasDistinctEndPoint =
+      initialPath.length > 1 &&
+      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, last.lat, last.lng));
+
+    if (hasDistinctEndPoint) {
+      if (endMarkerRef.current) {
+        endMarkerRef.current.setPosition(lastLatLng);
+      } else {
+        endMarkerRef.current = new window.kakao.maps.Marker({
+          position: lastLatLng,
+          title: "도착",
+        });
+        endMarkerRef.current.setMap(mapRef.current);
+      }
+    } else if (endMarkerRef.current) {
+      endMarkerRef.current.setMap(null);
+      endMarkerRef.current = null;
     }
 
-    mapRef.current.panTo(lastLatLng);
-  }, [initialPath]);
+    const hasDistinctPathLocation = initialPath.some((point) =>
+      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, point.lat, point.lng))
+    );
+
+    if (!hasDistinctPathLocation) {
+      mapRef.current.panTo(lastLatLng);
+    } else {
+      const bounds = new window.kakao.maps.LatLngBounds();
+      linePath.forEach((point) => bounds.extend(point));
+      mapRef.current.setBounds(bounds);
+    }
+  }, [initialPath, mapReady]);
 
   useEffect(() => {
     onDistanceUpdate?.(totalDistance, pathPoints);
   }, [totalDistance, pathPoints, onDistanceUpdate]);
 
-  useWalkGpsTracking(isTracking, handleGpsPosition);
+  useWalkGpsTracking(isTracking, handleGpsPosition, initialPosition);
 
   if (loadError) {
     return (
