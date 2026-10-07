@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 import { View, Text, TouchableOpacity, Alert } from "react-native";
 
@@ -25,6 +25,7 @@ import { createSelectedWalkPet } from "@/types/walk";
 import { calcAverageSpeedKmh } from "@/utils/geo";
 
 import { isWalkMockEnabled } from "@/utils/mockWalk";
+import { getWalkGeolocationAlert, requestCurrentWalkPosition } from "@/utils/geolocation";
 
 
 
@@ -76,6 +77,8 @@ async function saveWalkForPet(
 
   }
 
+  return res.data;
+
 }
 
 
@@ -115,6 +118,12 @@ export function WalkScreen() {
   const [startTime, setStartTime] = useState<string>("");
 
   const [path, setPath] = useState<WalkPathPoint[]>([]);
+
+  const [isCheckingLocation, setIsCheckingLocation] = useState(false);
+
+  const [initialGpsPosition, setInitialGpsPosition] = useState<GeolocationPosition>();
+
+  const startRequestInFlightRef = useRef(false);
 
 
 
@@ -292,6 +301,10 @@ export function WalkScreen() {
 
     setIsPaused(false);
 
+    setInitialGpsPosition(undefined);
+
+    startRequestInFlightRef.current = false;
+
 
 
     const start = startTime || new Date(Date.now() - duration * 1000).toISOString();
@@ -306,6 +319,8 @@ export function WalkScreen() {
 
     let saved = false;
 
+    let walkId: number | undefined;
+
     const savePayload = { distanceMeters, averageSpeed, start, end, path };
 
 
@@ -318,7 +333,13 @@ export function WalkScreen() {
 
       } else {
 
-        await Promise.all(selectedPets.map((entry) => saveWalkForPet(entry.pet, savePayload)));
+        const savedWalks = await Promise.all(
+
+          selectedPets.map((entry) => saveWalkForPet(entry.pet, savePayload))
+
+        );
+
+        walkId = savedWalks[0]?.id;
 
         saved = true;
 
@@ -334,7 +355,7 @@ export function WalkScreen() {
 
 
 
-    navigate("/walk-result", {
+    navigate(walkId ? `/walk-result/${walkId}` : "/walk-result", {
 
       state: {
 
@@ -349,6 +370,8 @@ export function WalkScreen() {
         pets: selectedPets.map((entry) => entry.pet),
 
         saved,
+
+        walkId,
 
       },
 
@@ -366,7 +389,7 @@ export function WalkScreen() {
 
 
 
-  const handleStartWalk = () => {
+  const handleStartWalk = async () => {
 
     if (!petsConfirmed || selectedPets.length === 0) {
 
@@ -377,6 +400,40 @@ export function WalkScreen() {
       return;
 
     }
+
+    if (startRequestInFlightRef.current || isWalking) return;
+
+    startRequestInFlightRef.current = true;
+
+    let firstPosition: GeolocationPosition | undefined;
+
+    if (!isWalkMockEnabled()) {
+
+      setIsCheckingLocation(true);
+
+      try {
+
+        firstPosition = await requestCurrentWalkPosition();
+
+      } catch (error) {
+
+        const alert = getWalkGeolocationAlert(error);
+
+        Alert.alert(alert.title, alert.message);
+
+        startRequestInFlightRef.current = false;
+
+        return;
+
+      } finally {
+
+        setIsCheckingLocation(false);
+
+      }
+
+    }
+
+    setInitialGpsPosition(firstPosition);
 
     setIsWalking(true);
 
@@ -518,11 +575,21 @@ export function WalkScreen() {
 
             onDistanceUpdate={handleDistanceUpdate}
 
+            initialPosition={initialGpsPosition}
+
           />
 
         ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
 
-          <MapView isTracking={isWalking && !isPaused} onDistanceUpdate={handleDistanceUpdate} />
+          <MapView
+
+            isTracking={isWalking && !isPaused}
+
+            onDistanceUpdate={handleDistanceUpdate}
+
+            initialPosition={initialGpsPosition}
+
+          />
 
         ) : (
 
@@ -550,15 +617,21 @@ export function WalkScreen() {
 
           <TouchableOpacity
 
-            style={styles.startButton}
+            style={[styles.startButton, isCheckingLocation && styles.startButtonDisabled]}
 
             onPress={handleStartWalk}
+
+            disabled={isCheckingLocation}
 
           >
 
             <Play size={32} color={colors.white} fill={colors.white} />
 
-            <Text style={styles.startButtonText}>산책 시작</Text>
+            <Text style={styles.startButtonText}>
+
+              {isCheckingLocation ? "위치 확인 중..." : "산책 시작"}
+
+            </Text>
 
           </TouchableOpacity>
 

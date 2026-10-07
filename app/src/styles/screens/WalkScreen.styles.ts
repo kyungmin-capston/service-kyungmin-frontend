@@ -96,6 +96,9 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing.md,
   },
+  startButtonDisabled: {
+    opacity: 0.6,
+  },
   startButtonText: {
     color: colors.white,
     fontSize: 18,
