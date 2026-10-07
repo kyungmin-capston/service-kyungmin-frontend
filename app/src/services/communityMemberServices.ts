@@ -56,3 +56,13 @@ export const getCommunityMembers = (
   client.get<CommunityMemberPage>(`/api/communities/${communityId}/members`, {
     params,
   });
+
+/** 강제 퇴장(KICKED) 여부 — 상세 API에 내 상태가 없어 KICKED 목록에서 확인 */
+export const isKickedFromCommunity = async (communityId: number, userId: number) => {
+  const res = await getCommunityMembers(communityId, {
+    status: "KICKED",
+    page: 0,
+    size: 1000,
+  });
+  return (res.data.content ?? []).some((m) => m.userId === userId);
+};

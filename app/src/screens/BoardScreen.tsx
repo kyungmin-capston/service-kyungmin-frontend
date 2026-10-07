@@ -6,7 +6,14 @@ import { ArrowLeft, Plus, Filter, Search, Settings2 } from "lucide-react";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { styles, SEARCH_CLEAR_HIT_SLOP } from "@/styles/screens/BoardScreen.styles";
 import { colors } from "@/styles";
-import { getCategoriesByCommunity, getCommunity, getPosts, joinCommunity, leaveCommunity } from "@/services";
+import {
+  getCategoriesByCommunity,
+  getCommunity,
+  getPosts,
+  isKickedFromCommunity,
+  joinCommunity,
+  leaveCommunity,
+} from "@/services";
 import type { PostDTO } from "@/types/post";
 import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
@@ -30,6 +37,8 @@ export function BoardScreen() {
   const [isJoined, setIsJoined] = useState<boolean | null>(null);
   /** 가입 요청 직후(승인 전) — joined는 false라서 별도 표시 */
   const [joinRequestPending, setJoinRequestPending] = useState(false);
+  /** 강제 퇴장(KICKED)된 모임 — 재가입 불가 */
+  const [isKicked, setIsKicked] = useState(false);
   const [membershipActionLoading, setMembershipActionLoading] = useState(false);
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
   const [searchValue, setSearchValue] = useState("");
@@ -59,6 +68,7 @@ export function BoardScreen() {
     setMyRank(null);
     setCommunityImageUrl(null);
     setJoinRequestPending(false);
+    setIsKicked(false);
     setLeaveModalVisible(false);
     getCommunity(cid, { userId: getCurrentUserId() })
       .then((res) => {
@@ -72,6 +82,9 @@ export function BoardScreen() {
         setIsJoined(false);
         setMyRank(null);
       });
+    isKickedFromCommunity(cid, getCurrentUserId())
+      .then(setIsKicked)
+      .catch(() => setIsKicked(false));
     getCategoriesByCommunity(cid)
       .then((res) => {
         setCategories(res.data ?? []);
@@ -171,6 +184,10 @@ export function BoardScreen() {
 
   const handleJoinCommunity = async () => {
     if (!boardId || membershipActionLoading) return;
+    if (isKicked) {
+      toast.error("강제 탈퇴된 모임에는 다시 가입할 수 없습니다.");
+      return;
+    }
     const cid = Number(boardId);
     setMembershipActionLoading(true);
     try {
@@ -181,6 +198,12 @@ export function BoardScreen() {
       );
       await refreshMembership(cid);
     } catch {
+      const kicked = await isKickedFromCommunity(cid, getCurrentUserId()).catch(() => false);
+      if (kicked) {
+        setIsKicked(true);
+        toast.error("강제 탈퇴된 모임에는 다시 가입할 수 없습니다.");
+        return;
+      }
       toast.error(
         "가입 처리에 실패했습니다. 이미 신청했거나 모임원일 수 있습니다.",
       );
@@ -238,6 +261,10 @@ export function BoardScreen() {
                 >
                   <Text style={styles.leaveCommunityButtonText}>모임 탈퇴</Text>
                 </TouchableOpacity>
+              ) : isKicked ? (
+                <View style={styles.joinPendingPill}>
+                  <Text style={styles.joinPendingText}>가입 불가</Text>
+                </View>
               ) : joinRequestPending ? (
                 <View style={styles.joinPendingPill}>
                   <Text style={styles.joinPendingText}>가입 승인 대기 중</Text>
@@ -284,7 +311,9 @@ export function BoardScreen() {
         {membershipResolved && !isApprovedMember ? (
           <View style={styles.membersOnlyBanner}>
             <Text style={styles.membersOnlyBannerText}>
-              {joinRequestPending
+              {isKicked
+                ? "강제 탈퇴된 모임입니다. 다시 가입할 수 없습니다."
+                : joinRequestPending
                 ? "가입 승인이 완료되면 게시글 상세 열람·작성을 이용할 수 있습니다."
                 : "게시글 상세 열람·작성은 모임원만 가능합니다."}
             </Text>
