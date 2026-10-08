@@ -27,7 +27,7 @@ function buildMockWalkRoute(): Array<{ lat: number; lng: number }> {
 export const MOCK_WALK_ROUTE = buildMockWalkRoute();
 
 export const isWalkMockEnabled = (): boolean =>
-  import.meta.env.VITE_WALK_MOCK === "true";
+  import.meta.env.DEV && import.meta.env.VITE_WALK_MOCK === "true";
 
 export function toMockGeolocationPosition(
   coord: { lat: number; lng: number },

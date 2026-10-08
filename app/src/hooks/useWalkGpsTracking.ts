@@ -9,7 +9,7 @@ import { WALK_GEOLOCATION_OPTIONS } from "@/utils/geolocation";
 
 /**
  * 실제 Geolocation 또는 Mock 경로로 위치 업데이트를 전달합니다.
- * VITE_WALK_MOCK=true 일 때는 서울시청 주변 더미 경로를 따라 이동합니다.
+ * 개발 환경에서 VITE_WALK_MOCK=true 일 때는 서울시청 주변 더미 경로를 따라 이동합니다.
  */
 export function useWalkGpsTracking(
   isTracking: boolean,
