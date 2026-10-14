@@ -9,7 +9,11 @@ import { styles } from "@/styles/screens/WalkResultScreen.styles";
 import { colors } from "@/styles";
 import { KakaoMapView, MapView } from "@/components/common";
 import { calcAverageSpeedKmh } from "@/utils/geo";
-import { formatWalkDistanceKm, formatWalkDuration } from "@/utils/walkHistory";
+import {
+  formatEstimatedCalories,
+  formatWalkDistanceKm,
+  formatWalkDuration,
+} from "@/utils/walkHistory";
 import { getCurrentUserId } from "@/utils/authStorage";
 
 interface WalkResultLocationState {
@@ -107,7 +111,7 @@ export function WalkResultScreen() {
   const avgSpeed = walkDetail
     ? walkDetail.averageSpeed.toFixed(1)
     : calcAverageSpeedKmh(distanceKm, duration).toFixed(1);
-  const calories = Math.floor(distanceKm * 50);
+  const estimatedCalories = formatEstimatedCalories(walkDetail?.estimatedCaloriesKcal);
   const dateValue = walkDetail?.walkDate ?? walkDetail?.startAt;
   const walkDate = dateValue
     ? new Date(dateValue.length === 10 ? `${dateValue}T00:00:00` : dateValue)
@@ -161,8 +165,8 @@ export function WalkResultScreen() {
             <View style={styles.statIcon}>
               <Award size={24} color={colors.warning} />
             </View>
-            <Text style={styles.statLabel}>소모 칼로리</Text>
-            <Text style={styles.statValue}>{`${calories} kcal`}</Text>
+            <Text style={styles.statLabel}>예상 소모 칼로리</Text>
+            <Text style={styles.statValue}>{estimatedCalories}</Text>
           </View>
         </View>
 

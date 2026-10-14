@@ -6,6 +6,7 @@ import type {
   PetWalkSavePointRequest,
   PetWalkPointDTO,
   PetWalkResponseDTO,
+  PetWalkSummaryResponseDTO,
 } from "@/types/walk";
 
 export const createUserPetWalk = (body: UserPetWalkCreateDTO) =>
@@ -29,3 +30,8 @@ export const getUserPetWalk = (walkId: number) =>
 
 export const getUserPetWalksByPetId = (petId: number) =>
   client.get<UserPetWalkDTO[]>(`/api/pet-walks/pet/${petId}`);
+
+export const getUserPetWalkSummary = (petId: number, year: number, month: number) =>
+  client.get<PetWalkSummaryResponseDTO>(`/api/pet-walks/pet/${petId}/summary`, {
+    params: { year, month },
+  });

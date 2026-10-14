@@ -1,13 +1,19 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useLocation, useNavigate } from "react-router";
-import { ArrowLeft, MessageCircle } from "lucide-react";
-import type { DailyWalkSummary } from "@/types/walk";
+import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import type { PetWalkSummaryResponseDTO } from "@/types/walk";
 import type { PetDTO } from "@/services/petServices";
-import { getUserPetWalksByPetId } from "@/services/walkServices";
+import { getUserPetWalkSummary } from "@/services/walkServices";
 import { getUserPets } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
-import { aggregateWalksByDate, filterWalksByMonth, formatWalkDistanceKm, formatWalkDuration, toLocalDateKey } from "@/utils/walkHistory";
+import {
+  formatEstimatedCalories,
+  formatWalkDistanceKm,
+  formatWalkDuration,
+  toDailyWalkSummary,
+  toLocalDateKey,
+} from "@/utils/walkHistory";
 import { styles } from "@/styles/screens/WalkHistoryScreen.styles";
 import { colors } from "@/styles";
 
@@ -17,69 +23,98 @@ export function WalkHistoryScreen() {
   const { pet: routePet } = (location.state ?? {}) as { pet?: PetDTO };
   const today = new Date();
   const [selectedDate, setSelectedDate] = useState(today.getDate());
-  const [currentYear] = useState(today.getFullYear());
-  const [currentMonth] = useState(today.getMonth() + 1);
-  const [walkDays, setWalkDays] = useState<DailyWalkSummary[]>([]);
+  const [currentYear, setCurrentYear] = useState(today.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(today.getMonth() + 1);
+  const [summary, setSummary] = useState<PetWalkSummaryResponseDTO | null>(null);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
-    loadMonthlyData();
-  }, [currentYear, currentMonth, routePet?.id]);
+    let active = true;
 
-  const resolvePetId = async (): Promise<number | undefined> => {
-    if (routePet?.id) return routePet.id;
-    try {
-      const userId = getCurrentUserId();
-      const res = await getUserPets(userId);
-      const petList = res.data ?? [];
-      return petList.length > 0 ? petList[0].id : undefined;
-    } catch {
-      return undefined;
-    }
-  };
+    const loadMonthlyData = async () => {
+      setLoading(true);
+      setErrorMessage(null);
+      setSummary(null);
 
-  const loadMonthlyData = async () => {
-    setLoading(true);
-    try {
-      const petId = await resolvePetId();
-      if (!petId) {
-        setWalkDays([]);
-        return;
+      try {
+        let petId = routePet?.id;
+        if (!petId) {
+          const userId = getCurrentUserId();
+          const petsResponse = await getUserPets(userId);
+          petId = (petsResponse.data ?? [])[0]?.id;
+        }
+
+        if (!petId) {
+          if (active) {
+            setErrorMessage("산책 기록을 확인할 반려동물 정보가 없습니다.");
+          }
+          return;
+        }
+
+        const response = await getUserPetWalkSummary(petId, currentYear, currentMonth);
+        if (active) {
+          setSummary(response.data);
+        }
+      } catch (error) {
+        console.error("Failed to load walk summary:", error);
+        if (active) {
+          setErrorMessage("산책 기록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
+    };
 
-      const res = await getUserPetWalksByPetId(petId);
-      const monthWalks = filterWalksByMonth(res.data ?? [], currentYear, currentMonth);
-      setWalkDays(aggregateWalksByDate(monthWalks));
-    } catch (err) {
-      console.error("Failed to load walk history:", err);
-      setWalkDays([]);
-    } finally {
-      setLoading(false);
-    }
+    void loadMonthlyData();
+
+    return () => {
+      active = false;
+    };
+  }, [currentYear, currentMonth, routePet?.id, reloadToken]);
+
+  const changeMonth = (offset: number) => {
+    const nextMonth = new Date(currentYear, currentMonth - 1 + offset, 1);
+    const nextYear = nextMonth.getFullYear();
+    const nextMonthNumber = nextMonth.getMonth() + 1;
+    const isCurrentMonth =
+      nextYear === today.getFullYear() && nextMonthNumber === today.getMonth() + 1;
+
+    setCurrentYear(nextYear);
+    setCurrentMonth(nextMonthNumber);
+    setSelectedDate(isCurrentMonth ? today.getDate() : 1);
   };
 
+  const walkDays = (summary?.dailySummaries ?? []).map(toDailyWalkSummary);
   const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
 
   const calendarDays = Array.from({ length: daysInMonth }, (_, i) => {
     const dayNum = i + 1;
     const dateStr = toLocalDateKey(currentYear, currentMonth, dayNum);
-    const walkData = walkDays.find((d) => d.date === dateStr);
+    const walkData = walkDays.find((day) => day.date === dateStr);
+    const isToday =
+      dayNum === today.getDate() &&
+      currentMonth === today.getMonth() + 1 &&
+      currentYear === today.getFullYear();
 
     return {
-      day: dayNum === today.getDate() && currentMonth === today.getMonth() + 1 ? `${currentMonth}/${dayNum}` : "",
+      day: isToday ? `${currentMonth}/${dayNum}` : "",
       date: dayNum,
-      month: currentMonth,
-      walkDistance: walkData?.totalDistance || 0,
-      isToday: dayNum === today.getDate() && currentMonth === today.getMonth() + 1,
+      walkDistance: walkData?.totalDistance ?? 0,
       walkData,
     };
   });
 
-  const maxDistance = Math.max(...calendarDays.map((d) => d.walkDistance), 1);
-
-  const selectedDayData = calendarDays.find((d) => d.date === selectedDate);
-  const selectedDistance = selectedDayData?.walkDistance || 0;
-  const selectedTime = selectedDayData?.walkData?.totalDuration || 0;
+  const maxDistance = Math.max(...calendarDays.map((day) => day.walkDistance), 1);
+  const selectedDayData = calendarDays.find((day) => day.date === selectedDate)?.walkData;
+  const selectedDistance = selectedDayData?.totalDistance ?? 0;
+  const selectedTime = selectedDayData?.totalDuration ?? 0;
+  const monthlyDistance = Math.max(0, summary?.totalDistanceMeters ?? 0) / 1000;
+  const monthlyDuration = Math.max(0, summary?.totalDurationSeconds ?? 0);
+  const monthlyAverageSpeed = Math.max(0, summary?.averageSpeedKmh ?? 0);
 
   const getAIAnalysis = () => {
     if (selectedDistance === 0) {
@@ -114,81 +149,167 @@ export function WalkHistoryScreen() {
 
       <ScrollView style={styles.scrollContainer}>
         <View style={styles.calendarSection}>
-          <Text style={styles.sectionTitle}>산책 기록</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.weekScrollContainer}
-          >
-            {loading ? (
-              <Text style={styles.loadingText}>로딩 중...</Text>
-            ) : (
-              calendarDays.map((item, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={[
-                    styles.dayBox,
-                    selectedDate === item.date && styles.dayBoxActive,
-                  ]}
-                  onPress={() => setSelectedDate(item.date)}
-                >
-                  <View style={styles.barContainer}>
-                    {item.walkDistance > 0 ? (
-                      <View
+          <View style={styles.monthHeader}>
+            <Text style={styles.monthSectionTitle}>산책 기록</Text>
+            <View style={styles.monthControls}>
+              <TouchableOpacity
+                style={styles.monthButton}
+                onPress={() => changeMonth(-1)}
+                accessibilityLabel="이전 달"
+              >
+                <ChevronLeft size={20} color={colors.textPrimary} />
+              </TouchableOpacity>
+              <Text style={styles.monthLabel}>{`${currentYear}년 ${currentMonth}월`}</Text>
+              <TouchableOpacity
+                style={styles.monthButton}
+                onPress={() => changeMonth(1)}
+                accessibilityLabel="다음 달"
+              >
+                <ChevronRight size={20} color={colors.textPrimary} />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {loading ? (
+            <Text style={styles.loadingText}>로딩 중...</Text>
+          ) : errorMessage ? (
+            <View style={styles.statusCard}>
+              <Text style={styles.errorText}>{errorMessage}</Text>
+              <TouchableOpacity
+                style={styles.retryButton}
+                onPress={() => setReloadToken((value) => value + 1)}
+              >
+                <Text style={styles.retryButtonText}>다시 시도</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.weekScrollContainer}
+              >
+                {calendarDays.map((item) => (
+                  <TouchableOpacity
+                    key={item.date}
+                    style={[
+                      styles.dayBox,
+                      selectedDate === item.date && styles.dayBoxActive,
+                    ]}
+                    onPress={() => setSelectedDate(item.date)}
+                  >
+                    <View style={styles.barContainer}>
+                      {item.walkDistance > 0 ? (
+                        <View
+                          style={[
+                            styles.walkBar,
+                            { height: Math.max((item.walkDistance / maxDistance) * 40, 8) },
+                            selectedDate === item.date ? styles.walkBarActive : null,
+                          ]}
+                        />
+                      ) : null}
+                    </View>
+                    <View style={styles.dateInfo}>
+                      {item.day ? (
+                        <Text
+                          style={[
+                            styles.dayText,
+                            selectedDate === item.date ? styles.dayTextActive : null,
+                          ]}
+                        >
+                          {item.day}
+                        </Text>
+                      ) : null}
+                      <Text
                         style={[
-                          styles.walkBar,
-                          {
-                            height: Math.max((item.walkDistance / maxDistance) * 40, 8),
-                          },
-                          selectedDate === item.date ? styles.walkBarActive : null,
+                          styles.dateText,
+                          selectedDate === item.date ? styles.dateTextActive : null,
                         ]}
-                      />
-                    ) : null}
-                  </View>
-                  <View style={styles.dateInfo}>
-                    {item.day ? (
-                      <Text style={[styles.dayText, selectedDate === item.date ? styles.dayTextActive : null]}>
-                        {item.day}
+                      >
+                        {item.date}
                       </Text>
-                    ) : null}
-                    <Text style={[styles.dateText, selectedDate === item.date ? styles.dateTextActive : null]}>
-                      {item.date}
-                    </Text>
-                  </View>
-                </TouchableOpacity>
-              ))
-            )}
-          </ScrollView>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+              {summary?.walkCount === 0 ? (
+                <Text style={styles.emptyText}>이 달에는 산책 기록이 없어요.</Text>
+              ) : null}
+            </>
+          )}
         </View>
 
-        <View style={styles.summarySection}>
-          <Text style={styles.sectionTitle}>산책 요약</Text>
-          <View style={styles.statsCard}>
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>
-                {formatWalkDistanceKm(selectedDistance)}
+        {!loading && !errorMessage ? (
+          <>
+            <View style={styles.summarySection}>
+              <Text style={styles.sectionTitle}>
+                {`월간 산책 요약 (총 ${summary?.walkCount ?? 0}회)`}
               </Text>
-              <Text style={styles.statLabel}>이동 거리</Text>
+              <View style={styles.statsCard}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>{formatWalkDistanceKm(monthlyDistance)}</Text>
+                  <Text style={styles.statLabel}>총 이동 거리</Text>
+                </View>
+                <View style={styles.divider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>{formatWalkDuration(monthlyDuration)}</Text>
+                  <Text style={styles.statLabel}>총 산책 시간</Text>
+                </View>
+              </View>
+              <View style={[styles.statsCard, styles.secondaryStatsCard]}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>{`${monthlyAverageSpeed.toFixed(1)} km/h`}</Text>
+                  <Text style={styles.statLabel}>평균 속도</Text>
+                </View>
+                <View style={styles.divider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>
+                    {formatEstimatedCalories(summary?.estimatedCaloriesKcal)}
+                  </Text>
+                  <Text style={styles.statLabel}>예상 소모 칼로리</Text>
+                </View>
+              </View>
             </View>
-            <View style={styles.divider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statValue}>
-                {formatWalkDuration(selectedTime)}
-              </Text>
-              <Text style={styles.statLabel}>산책 시간</Text>
-            </View>
-          </View>
-        </View>
 
-        <View style={styles.aiSection}>
-          <View style={styles.aiHeader}>
-            <MessageCircle size={24} color={colors.textPrimary} />
-            <Text style={styles.aiTitle}>AI 분석 결과</Text>
-          </View>
-          <View style={styles.aiContent}>
-            <Text style={styles.aiText}>{getAIAnalysis()}</Text>
-          </View>
-        </View>
+            <View style={styles.summarySection}>
+              <Text style={styles.sectionTitle}>{`${currentMonth}월 ${selectedDate}일 요약`}</Text>
+              <View style={styles.statsCard}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>{formatWalkDistanceKm(selectedDistance)}</Text>
+                  <Text style={styles.statLabel}>이동 거리</Text>
+                </View>
+                <View style={styles.divider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>{formatWalkDuration(selectedTime)}</Text>
+                  <Text style={styles.statLabel}>산책 시간</Text>
+                </View>
+              </View>
+              <View style={[styles.statsCard, styles.secondaryStatsCard]}>
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>{selectedDayData?.walkCount ?? 0}</Text>
+                  <Text style={styles.statLabel}>산책 횟수</Text>
+                </View>
+                <View style={styles.divider} />
+                <View style={styles.statItem}>
+                  <Text style={styles.statValue}>
+                    {formatEstimatedCalories(selectedDayData?.totalCalories)}
+                  </Text>
+                  <Text style={styles.statLabel}>예상 소모 칼로리</Text>
+                </View>
+              </View>
+            </View>
+
+            <View style={styles.aiSection}>
+              <View style={styles.aiHeader}>
+                <MessageCircle size={24} color={colors.textPrimary} />
+                <Text style={styles.aiTitle}>AI 분석 결과</Text>
+              </View>
+              <View style={styles.aiContent}>
+                <Text style={styles.aiText}>{getAIAnalysis()}</Text>
+              </View>
+            </View>
+          </>
+        ) : null}
       </ScrollView>
     </View>
   );

@@ -47,6 +47,32 @@ export const styles = StyleSheet.create({
   calendarSection: {
     padding: spacing.lg,
   },
+  monthHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.lg,
+  },
+  monthSectionTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  monthControls: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  monthButton: {
+    padding: spacing.xs,
+  },
+  monthLabel: {
+    minWidth: 92,
+    textAlign: "center",
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
   sectionTitle: {
     fontSize: 16,
     fontWeight: "600",
@@ -59,6 +85,36 @@ export const styles = StyleSheet.create({
     padding: spacing.sm,
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
+  },
+  statusCard: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    padding: spacing.xl,
+    alignItems: "center",
+    gap: spacing.md,
+  },
+  errorText: {
+    fontSize: 14,
+    lineHeight: 21,
+    color: colors.textSecondary,
+    textAlign: "center",
+  },
+  retryButton: {
+    backgroundColor: colors.dark,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  retryButtonText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.white,
+  },
+  emptyText: {
+    marginTop: spacing.md,
+    fontSize: 14,
+    color: colors.textSecondary,
+    textAlign: "center",
   },
   dayBox: {
     backgroundColor: colors.gray200,
@@ -116,6 +172,9 @@ export const styles = StyleSheet.create({
     padding: spacing.xl,
     flexDirection: "row",
     alignItems: "center",
+  },
+  secondaryStatsCard: {
+    marginTop: spacing.md,
   },
   statItem: {
     flex: 1,

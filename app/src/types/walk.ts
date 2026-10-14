@@ -59,15 +59,41 @@ export interface PetWalkResponseDTO {
   startAt: string;
   endAt: string;
   walkDate?: string;
+  estimatedCaloriesKcal?: number | null;
   points: PetWalkPointDTO[];
+}
+
+/** 일별 산책 집계 — PetWalkDailySummaryDTO */
+export interface PetWalkDailySummaryDTO {
+  walkDate: string;
+  walkCount: number;
+  totalDistanceMeters: number;
+  totalDurationSeconds: number;
+  averageSpeedKmh: number;
+  estimatedCaloriesKcal?: number | null;
+}
+
+/** 월별 산책 집계 — PetWalkSummaryResponseDTO */
+export interface PetWalkSummaryResponseDTO {
+  petId: number;
+  year: number;
+  month: number;
+  walkCount: number;
+  totalDistanceMeters: number;
+  totalDurationSeconds: number;
+  averageSpeedKmh: number;
+  estimatedCaloriesKcal?: number | null;
+  dailySummaries: PetWalkDailySummaryDTO[];
 }
 
 /** 산책 히스토리 캘린더 UI */
 export interface DailyWalkSummary {
   date: string;
+  walkCount: number;
   totalDistance: number;
   totalDuration: number;
-  totalCalories?: number;
+  averageSpeedKmh: number;
+  totalCalories: number | null | undefined;
 }
 
 export function createSelectedWalkPet(petIndex: number, pet: PetDTO): SelectedWalkPet {
