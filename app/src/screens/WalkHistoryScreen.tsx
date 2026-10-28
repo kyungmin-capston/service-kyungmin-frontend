@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
-import type { PetWalkSummaryResponseDTO } from "@/types/walk";
+import type { PetWalkDailySummaryDTO } from "@/types/walk";
 import type { PetDTO } from "@/services/petServices";
 import { getUserPetWalkSummary } from "@/services/walkServices";
 import { getUserPets } from "@/services/petServices";
@@ -25,7 +25,7 @@ export function WalkHistoryScreen() {
   const [selectedDate, setSelectedDate] = useState(today.getDate());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());
   const [currentMonth, setCurrentMonth] = useState(today.getMonth() + 1);
-  const [summary, setSummary] = useState<PetWalkSummaryResponseDTO | null>(null);
+  const [dailySummaries, setDailySummaries] = useState<PetWalkDailySummaryDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
@@ -36,7 +36,7 @@ export function WalkHistoryScreen() {
     const loadMonthlyData = async () => {
       setLoading(true);
       setErrorMessage(null);
-      setSummary(null);
+      setDailySummaries([]);
 
       try {
         let petId = routePet?.id;
@@ -54,8 +54,11 @@ export function WalkHistoryScreen() {
         }
 
         const response = await getUserPetWalkSummary(petId, currentYear, currentMonth);
+        if (!Array.isArray(response.data)) {
+          throw new Error("Unexpected walk summary response");
+        }
         if (active) {
-          setSummary(response.data);
+          setDailySummaries(response.data);
         }
       } catch (error) {
         console.error("Failed to load walk summary:", error);
@@ -88,7 +91,7 @@ export function WalkHistoryScreen() {
     setSelectedDate(isCurrentMonth ? today.getDate() : 1);
   };
 
-  const walkDays = (summary?.dailySummaries ?? []).map(toDailyWalkSummary);
+  const walkDays = dailySummaries.map(toDailyWalkSummary);
   const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
 
   const calendarDays = Array.from({ length: daysInMonth }, (_, i) => {
@@ -112,10 +115,6 @@ export function WalkHistoryScreen() {
   const selectedDayData = calendarDays.find((day) => day.date === selectedDate)?.walkData;
   const selectedDistance = selectedDayData?.totalDistance ?? 0;
   const selectedTime = selectedDayData?.totalDuration ?? 0;
-  const monthlyDistance = Math.max(0, summary?.totalDistanceMeters ?? 0) / 1000;
-  const monthlyDuration = Math.max(0, summary?.totalDurationSeconds ?? 0);
-  const monthlyAverageSpeed = Math.max(0, summary?.averageSpeedKmh ?? 0);
-
   const getAIAnalysis = () => {
     if (selectedDistance === 0) {
       return "이날은 산책 기록이 없어요. 반려견과 함께 밖에 나가서 신선한 공기를 마시며 산책해보세요!";
@@ -232,7 +231,7 @@ export function WalkHistoryScreen() {
                   </TouchableOpacity>
                 ))}
               </ScrollView>
-              {summary?.walkCount === 0 ? (
+              {dailySummaries.length === 0 ? (
                 <Text style={styles.emptyText}>이 달에는 산책 기록이 없어요.</Text>
               ) : null}
             </>
@@ -241,36 +240,6 @@ export function WalkHistoryScreen() {
 
         {!loading && !errorMessage ? (
           <>
-            <View style={styles.summarySection}>
-              <Text style={styles.sectionTitle}>
-                {`월간 산책 요약 (총 ${summary?.walkCount ?? 0}회)`}
-              </Text>
-              <View style={styles.statsCard}>
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>{formatWalkDistanceKm(monthlyDistance)}</Text>
-                  <Text style={styles.statLabel}>총 이동 거리</Text>
-                </View>
-                <View style={styles.divider} />
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>{formatWalkDuration(monthlyDuration)}</Text>
-                  <Text style={styles.statLabel}>총 산책 시간</Text>
-                </View>
-              </View>
-              <View style={[styles.statsCard, styles.secondaryStatsCard]}>
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>{`${monthlyAverageSpeed.toFixed(1)} km/h`}</Text>
-                  <Text style={styles.statLabel}>평균 속도</Text>
-                </View>
-                <View style={styles.divider} />
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>
-                    {formatEstimatedCalories(summary?.estimatedCaloriesKcal)}
-                  </Text>
-                  <Text style={styles.statLabel}>예상 소모 칼로리</Text>
-                </View>
-              </View>
-            </View>
-
             <View style={styles.summarySection}>
               <Text style={styles.sectionTitle}>{`${currentMonth}월 ${selectedDate}일 요약`}</Text>
               <View style={styles.statsCard}>

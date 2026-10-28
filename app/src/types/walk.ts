@@ -73,19 +73,6 @@ export interface PetWalkDailySummaryDTO {
   estimatedCaloriesKcal?: number | null;
 }
 
-/** 월별 산책 집계 — PetWalkSummaryResponseDTO */
-export interface PetWalkSummaryResponseDTO {
-  petId: number;
-  year: number;
-  month: number;
-  walkCount: number;
-  totalDistanceMeters: number;
-  totalDurationSeconds: number;
-  averageSpeedKmh: number;
-  estimatedCaloriesKcal?: number | null;
-  dailySummaries: PetWalkDailySummaryDTO[];
-}
-
 /** 산책 히스토리 캘린더 UI */
 export interface DailyWalkSummary {
   date: string;
