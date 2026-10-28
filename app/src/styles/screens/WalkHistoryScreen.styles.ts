@@ -80,11 +80,10 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   weekScrollContainer: {
-    backgroundColor: colors.gray100,
-    borderRadius: borderRadius.lg,
-    padding: spacing.sm,
+    paddingVertical: spacing.sm,
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.xs,
+    alignItems: "flex-end",
   },
   statusCard: {
     backgroundColor: colors.white,
@@ -116,46 +115,43 @@ export const styles = StyleSheet.create({
     color: colors.textSecondary,
     textAlign: "center",
   },
-  dayBox: {
-    backgroundColor: colors.gray200,
-    borderRadius: borderRadius.xl,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+  dayColumn: {
+    minWidth: 44,
     alignItems: "center",
-    justifyContent: "flex-end",
-    minWidth: 50,
-    minHeight: 90,
-  },
-  dayBoxActive: {
-    backgroundColor: "#8B7355",
   },
   barContainer: {
-    height: 50,
+    height: 88,
+    width: 44,
     justifyContent: "flex-end",
     alignItems: "center",
     marginBottom: spacing.sm,
   },
   walkBar: {
-    width: 4,
-    backgroundColor: colors.textPrimary,
-    borderRadius: 2,
+    width: 12,
+    backgroundColor: colors.backgroundBeige,
+    borderRadius: 6,
   },
   walkBarActive: {
-    backgroundColor: colors.white,
+    backgroundColor: "#8B7355",
   },
-  dateInfo: {
+  dateBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: "center",
-    gap: 2,
+    justifyContent: "center",
   },
-  dayText: {
+  dateBadgeActive: {
+    backgroundColor: "#8B7355",
+  },
+  todayLabel: {
     fontSize: 10,
     color: colors.textSecondary,
-  },
-  dayTextActive: {
-    color: colors.white,
+    height: 12,
+    marginTop: 3,
   },
   dateText: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "600",
     color: colors.textPrimary,
   },

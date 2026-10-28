@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
@@ -11,6 +11,7 @@ import {
   formatEstimatedCalories,
   formatWalkDistanceKm,
   formatWalkDuration,
+  getWalkDistanceBarHeight,
   toDailyWalkSummary,
   toLocalDateKey,
 } from "@/utils/walkHistory";
@@ -29,6 +30,7 @@ export function WalkHistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const calendarScrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
     let active = true;
@@ -83,9 +85,15 @@ export function WalkHistoryScreen() {
     const nextMonth = new Date(currentYear, currentMonth - 1 + offset, 1);
     const nextYear = nextMonth.getFullYear();
     const nextMonthNumber = nextMonth.getMonth() + 1;
+    if (
+      nextYear > today.getFullYear() ||
+      (nextYear === today.getFullYear() && nextMonthNumber > today.getMonth() + 1)
+    ) return;
     const isCurrentMonth =
       nextYear === today.getFullYear() && nextMonthNumber === today.getMonth() + 1;
 
+    setLoading(true);
+    setDailySummaries([]);
     setCurrentYear(nextYear);
     setCurrentMonth(nextMonthNumber);
     setSelectedDate(isCurrentMonth ? today.getDate() : 1);
@@ -93,25 +101,39 @@ export function WalkHistoryScreen() {
 
   const walkDays = dailySummaries.map(toDailyWalkSummary);
   const daysInMonth = new Date(currentYear, currentMonth, 0).getDate();
+  const isCurrentMonth =
+    currentYear === today.getFullYear() && currentMonth === today.getMonth() + 1;
+  const visibleDayCount = isCurrentMonth ? today.getDate() : daysInMonth;
 
-  const calendarDays = Array.from({ length: daysInMonth }, (_, i) => {
+  useEffect(() => {
+    setSelectedDate((day) => Math.min(Math.max(day, 1), visibleDayCount));
+  }, [visibleDayCount]);
+
+  // 월별 데이터가 표시될 때만 선택 날짜를 화면 안으로 가져온다. 날짜 탭에는 스크롤하지 않는다.
+  useEffect(() => {
+    if (!loading && !errorMessage) {
+      calendarScrollRef.current?.scrollTo({ x: Math.max(0, (selectedDate - 2) * 52), animated: false });
+    }
+  }, [loading, errorMessage, currentYear, currentMonth]);
+
+  const calendarDays = Array.from({ length: visibleDayCount }, (_, i) => {
     const dayNum = i + 1;
     const dateStr = toLocalDateKey(currentYear, currentMonth, dayNum);
     const walkData = walkDays.find((day) => day.date === dateStr);
-    const isToday =
-      dayNum === today.getDate() &&
-      currentMonth === today.getMonth() + 1 &&
-      currentYear === today.getFullYear();
+    const isToday = isCurrentMonth && dayNum === today.getDate();
 
     return {
-      day: isToday ? `${currentMonth}/${dayNum}` : "",
+      isToday,
       date: dayNum,
-      walkDistance: walkData?.totalDistance ?? 0,
+      walkDistance: Number.isFinite(walkData?.totalDistance)
+        ? Math.max(0, walkData?.totalDistance ?? 0)
+        : 0,
       walkData,
     };
   });
 
-  const maxDistance = Math.max(...calendarDays.map((day) => day.walkDistance), 1);
+  const maxDistance = Math.max(0, ...calendarDays.map((day) => day.walkDistance));
+  const hasVisibleWalks = calendarDays.some((day) => day.walkData != null);
   const selectedDayData = calendarDays.find((day) => day.date === selectedDate)?.walkData;
   const selectedDistance = selectedDayData?.totalDistance ?? 0;
   const selectedTime = selectedDayData?.totalDuration ?? 0;
@@ -162,9 +184,11 @@ export function WalkHistoryScreen() {
               <TouchableOpacity
                 style={styles.monthButton}
                 onPress={() => changeMonth(1)}
+                disabled={isCurrentMonth}
                 accessibilityLabel="다음 달"
+                accessibilityState={{ disabled: isCurrentMonth }}
               >
-                <ChevronRight size={20} color={colors.textPrimary} />
+                <ChevronRight size={20} color={isCurrentMonth ? colors.textTertiary : colors.textPrimary} />
               </TouchableOpacity>
             </View>
           </View>
@@ -184,6 +208,7 @@ export function WalkHistoryScreen() {
           ) : (
             <>
               <ScrollView
+                ref={calendarScrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.weekScrollContainer}
@@ -191,34 +216,24 @@ export function WalkHistoryScreen() {
                 {calendarDays.map((item) => (
                   <TouchableOpacity
                     key={item.date}
-                    style={[
-                      styles.dayBox,
-                      selectedDate === item.date && styles.dayBoxActive,
-                    ]}
+                    style={styles.dayColumn}
                     onPress={() => setSelectedDate(item.date)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: selectedDate === item.date }}
+                    accessibilityLabel={`${currentMonth}월 ${item.date}일`}
                   >
                     <View style={styles.barContainer}>
                       {item.walkDistance > 0 ? (
                         <View
                           style={[
                             styles.walkBar,
-                            { height: Math.max((item.walkDistance / maxDistance) * 40, 8) },
-                            selectedDate === item.date ? styles.walkBarActive : null,
+                            { height: getWalkDistanceBarHeight(item.walkDistance, maxDistance) },
+                            selectedDate === item.date && styles.walkBarActive,
                           ]}
                         />
                       ) : null}
                     </View>
-                    <View style={styles.dateInfo}>
-                      {item.day ? (
-                        <Text
-                          style={[
-                            styles.dayText,
-                            selectedDate === item.date ? styles.dayTextActive : null,
-                          ]}
-                        >
-                          {item.day}
-                        </Text>
-                      ) : null}
+                    <View style={[styles.dateBadge, selectedDate === item.date && styles.dateBadgeActive]}>
                       <Text
                         style={[
                           styles.dateText,
@@ -228,10 +243,11 @@ export function WalkHistoryScreen() {
                         {item.date}
                       </Text>
                     </View>
+                    <Text style={styles.todayLabel}>{item.isToday ? "오늘" : " "}</Text>
                   </TouchableOpacity>
                 ))}
               </ScrollView>
-              {dailySummaries.length === 0 ? (
+              {!hasVisibleWalks ? (
                 <Text style={styles.emptyText}>이 달에는 산책 기록이 없어요.</Text>
               ) : null}
             </>

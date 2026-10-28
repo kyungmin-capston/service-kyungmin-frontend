@@ -7,14 +7,25 @@ export function toLocalDateKey(year: number, month: number, day: number): string
 
 /** 백엔드 일별 집계를 화면 단위(km, 초)로 변환 */
 export function toDailyWalkSummary(summary: PetWalkDailySummaryDTO): DailyWalkSummary {
+  const distanceMeters = Number.isFinite(summary.totalDistanceMeters)
+    ? Math.max(0, summary.totalDistanceMeters)
+    : 0;
   return {
     date: summary.walkDate,
     walkCount: summary.walkCount,
-    totalDistance: Math.max(0, summary.totalDistanceMeters) / 1000,
+    totalDistance: distanceMeters / 1000,
     totalDuration: Math.max(0, summary.totalDurationSeconds),
     averageSpeedKmh: Math.max(0, summary.averageSpeedKmh),
     totalCalories: summary.estimatedCaloriesKcal,
   };
+}
+
+/** 보이는 날짜 중 최대 거리 대비 막대 높이(px). 기록이 있는 짧은 산책은 최소 6px로 표시 */
+export function getWalkDistanceBarHeight(distanceKm: number, maxDistanceKm: number): number {
+  if (!Number.isFinite(distanceKm) || distanceKm <= 0 || !Number.isFinite(maxDistanceKm) || maxDistanceKm <= 0) {
+    return 0;
+  }
+  return Math.max(6, Math.min(88, (distanceKm / maxDistanceKm) * 88));
 }
 
 /** 산책 거리(km) — 소수 둘째 자리 반올림 */
