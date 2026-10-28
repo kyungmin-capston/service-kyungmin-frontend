@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useLocation, useNavigate } from "react-router";
-import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
-import type { PetWalkDailySummaryDTO } from "@/types/walk";
+import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle, PawPrint } from "lucide-react";
+import type { PetWalkDailySummaryDTO, UserPetWalkDTO } from "@/types/walk";
 import type { PetDTO } from "@/services/petServices";
-import { getUserPetWalkSummary } from "@/services/walkServices";
+import { getUserPetWalksByPetId, getUserPetWalkSummary } from "@/services/walkServices";
 import { getUserPets } from "@/services/petServices";
 import { getCurrentUserId } from "@/utils/authStorage";
+import { toImageDisplayUrl } from "@/utils/imageUrl";
 import {
   formatEstimatedCalories,
   formatWalkDistanceKm,
   formatWalkDuration,
+  formatWalkStartTime,
+  getWalkDateKey,
   getWalkDistanceBarHeight,
+  getWalkDurationSeconds,
   toDailyWalkSummary,
   toLocalDateKey,
 } from "@/utils/walkHistory";
@@ -21,12 +25,28 @@ import { colors } from "@/styles";
 export function WalkHistoryScreen() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { pet: routePet } = (location.state ?? {}) as { pet?: PetDTO };
+  const { pet: routePet, historyDate } = (location.state ?? {}) as {
+    pet?: PetDTO;
+    historyDate?: string;
+  };
   const today = new Date();
-  const [selectedDate, setSelectedDate] = useState(today.getDate());
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonth, setCurrentMonth] = useState(today.getMonth() + 1);
+  const restoredDate = historyDate && /^\d{4}-\d{2}-\d{2}$/.test(historyDate)
+    ? new Date(`${historyDate}T00:00:00`)
+    : today;
+  const initialDate = !Number.isNaN(restoredDate.getTime()) &&
+    toLocalDateKey(restoredDate.getFullYear(), restoredDate.getMonth() + 1, restoredDate.getDate()) === historyDate &&
+    restoredDate <= today ? restoredDate : today;
+  const [selectedDate, setSelectedDate] = useState(initialDate.getDate());
+  const [currentYear, setCurrentYear] = useState(initialDate.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(initialDate.getMonth() + 1);
   const [dailySummaries, setDailySummaries] = useState<PetWalkDailySummaryDTO[]>([]);
+  const [resolvedPet, setResolvedPet] = useState<PetDTO | null>(null);
+  const selectedPet = routePet ?? resolvedPet;
+  const [walks, setWalks] = useState<UserPetWalkDTO[]>([]);
+  const [walksPetId, setWalksPetId] = useState<number | null>(null);
+  const [walksLoading, setWalksLoading] = useState(true);
+  const [walksError, setWalksError] = useState(false);
+  const [walksReloadToken, setWalksReloadToken] = useState(0);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
@@ -45,7 +65,9 @@ export function WalkHistoryScreen() {
         if (!petId) {
           const userId = getCurrentUserId();
           const petsResponse = await getUserPets(userId);
-          petId = (petsResponse.data ?? [])[0]?.id;
+          const pet = (petsResponse.data ?? [])[0];
+          petId = pet?.id;
+          if (active) setResolvedPet(pet ?? null);
         }
 
         if (!petId) {
@@ -137,9 +159,45 @@ export function WalkHistoryScreen() {
   const selectedDayData = calendarDays.find((day) => day.date === selectedDate)?.walkData;
   const selectedDistance = selectedDayData?.totalDistance ?? 0;
   const selectedTime = selectedDayData?.totalDuration ?? 0;
+  const selectedDateKey = toLocalDateKey(currentYear, currentMonth, selectedDate);
+  const selectedWalks = walksPetId === selectedPet?.id
+    ? walks.filter((walk) => walk.petId === selectedPet.id && getWalkDateKey(walk) === selectedDateKey)
+        .sort((a, b) => (a.startAt ?? "").localeCompare(b.startAt ?? "") || a.id - b.id)
+    : [];
+  const petImageUrl = toImageDisplayUrl(selectedPet?.petImage);
+
+  // 목록 API는 날짜 필터를 지원하지 않으므로 반려동물 변경 시에만 전체 목록을 조회한다.
+  useEffect(() => {
+    const petId = selectedPet?.id;
+    if (!petId) return;
+    let active = true;
+    setWalks([]);
+    setWalksPetId(null);
+    setWalksLoading(true);
+    setWalksError(false);
+
+    void getUserPetWalksByPetId(petId).then((response) => {
+      if (!Array.isArray(response.data)) throw new Error("Unexpected walk list response");
+      if (active) {
+        setWalks(response.data.filter((walk) => walk.petId === petId));
+        setWalksPetId(petId);
+      }
+    }).catch((error) => {
+      console.error("Failed to load pet walks:", error);
+      if (active) setWalksError(true);
+    }).finally(() => {
+      if (active) setWalksLoading(false);
+    });
+
+    return () => { active = false; };
+  }, [selectedPet?.id, walksReloadToken]);
+
   const getAIAnalysis = () => {
+    if ((selectedDayData?.walkCount ?? 0) === 0) {
+      return "반려견의 컨디션에 맞춰 실내 놀이 또는 노즈워크를 가볍게 즐겨보세요.";
+    }
     if (selectedDistance === 0) {
-      return "이날은 산책 기록이 없어요. 반려견과 함께 밖에 나가서 신선한 공기를 마시며 산책해보세요!";
+      return "산책 기록은 있지만 이동 거리가 0m로 저장되었어요.";
     }
     if (selectedDistance > 2) {
       return "오늘은 정말 활발하게 산책했어요! 이런 활동량을 유지하면 건강에 아주 좋답니다. 반려견도 분명 즐거운 시간을 보냈을 거예요!";
@@ -284,10 +342,65 @@ export function WalkHistoryScreen() {
               </View>
             </View>
 
+            <View style={styles.walkListSection}>
+              <Text style={styles.sectionTitle}>산책 기록</Text>
+              {walksLoading ? (
+                <Text style={styles.listStatusText}>산책 목록을 불러오는 중...</Text>
+              ) : walksError ? (
+                <View style={styles.statusCard}>
+                  <Text style={styles.errorText}>산책 목록을 불러오지 못했습니다.</Text>
+                  <TouchableOpacity
+                    style={styles.retryButton}
+                    onPress={() => setWalksReloadToken((value) => value + 1)}
+                  >
+                    <Text style={styles.retryButtonText}>다시 시도</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : walksPetId !== selectedPet?.id ? (
+                <Text style={styles.listStatusText}>산책 목록을 불러오는 중...</Text>
+              ) : selectedWalks.length === 0 ? (
+                <Text style={styles.listStatusText}>산책 기록이 없어요.</Text>
+              ) : (
+                <View style={styles.walkCards}>
+                  {selectedWalks.map((walk) => {
+                    return (
+                      <TouchableOpacity
+                        key={walk.id}
+                        style={styles.walkCard}
+                        onPress={() => navigate(`/walk-result/${walk.id}`, {
+                          state: { pet: selectedPet, historyDate: selectedDateKey },
+                        })}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${selectedPet?.petName ?? "반려동물"} 산책 ${formatWalkStartTime(walk.startAt)} 상세 보기`}
+                      >
+                        <View style={styles.walkCardHeader}>
+                          {petImageUrl ? (
+                            <Image source={{ uri: petImageUrl }} style={styles.walkPetImage} />
+                          ) : (
+                            <View style={styles.walkPetPlaceholder}>
+                              <PawPrint size={20} color={colors.textSecondary} />
+                            </View>
+                          )}
+                          <View style={styles.walkCardHeading}>
+                            <Text style={styles.walkPetName}>{selectedPet?.petName ?? "반려동물"}</Text>
+                            <Text style={styles.walkStartTime}>{formatWalkStartTime(walk.startAt)}</Text>
+                          </View>
+                          <ChevronRight size={20} color={colors.textSecondary} />
+                        </View>
+                        <Text style={styles.walkCardStats}>
+                          {`${formatWalkDistanceKm(Number.isFinite(walk.distance) ? walk.distance / 1000 : 0)} · ${formatWalkDuration(getWalkDurationSeconds(walk))}`}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+            </View>
+
             <View style={styles.aiSection}>
               <View style={styles.aiHeader}>
                 <MessageCircle size={24} color={colors.textPrimary} />
-                <Text style={styles.aiTitle}>AI 분석 결과</Text>
+                <Text style={styles.aiTitle}>산책 피드백</Text>
               </View>
               <View style={styles.aiContent}>
                 <Text style={styles.aiText}>{getAIAnalysis()}</Text>

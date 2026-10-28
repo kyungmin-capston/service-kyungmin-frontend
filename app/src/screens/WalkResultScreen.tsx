@@ -23,6 +23,7 @@ interface WalkResultLocationState {
   path?: WalkPathPoint[];
   pet?: PetDTO;
   pets?: PetDTO[];
+  historyDate?: string;
 }
 
 function toWalkPath(walk: PetWalkResponseDTO): WalkPathPoint[] {
@@ -45,6 +46,7 @@ export function WalkResultScreen() {
   const locationState = (location.state ?? {}) as WalkResultLocationState;
   const parsedWalkId = Number(walkIdParam ?? locationState.walkId);
   const walkId = Number.isInteger(parsedWalkId) && parsedWalkId > 0 ? parsedWalkId : undefined;
+  const requiresDetail = Boolean(walkId && (locationState.historyDate || !locationState.path));
   const routePets =
     locationState.pets && locationState.pets.length > 0
       ? locationState.pets
@@ -53,6 +55,9 @@ export function WalkResultScreen() {
         : [];
   const [walkDetail, setWalkDetail] = useState<PetWalkResponseDTO | null>(null);
   const [resolvedPet, setResolvedPet] = useState<PetDTO | null>(null);
+  const [detailLoading, setDetailLoading] = useState(Boolean(walkId));
+  const [detailError, setDetailError] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
 
   useEffect(() => {
     if (!walkId) return;
@@ -62,6 +67,8 @@ export function WalkResultScreen() {
     const loadWalk = async () => {
       setWalkDetail(null);
       setResolvedPet(null);
+      setDetailLoading(true);
+      setDetailError(false);
 
       try {
         const response = await getUserPetWalk(walkId);
@@ -83,6 +90,9 @@ export function WalkResultScreen() {
         }
       } catch (error) {
         console.error("Failed to load walk result:", error);
+        if (active) setDetailError(true);
+      } finally {
+        if (active) setDetailLoading(false);
       }
     };
 
@@ -91,7 +101,7 @@ export function WalkResultScreen() {
     return () => {
       active = false;
     };
-  }, [walkId, routePets.length]);
+  }, [walkId, routePets.length, retryToken]);
 
   const selectedPets = routePets.length > 0 ? routePets : resolvedPet ? [resolvedPet] : [];
   const petNamesLabel = selectedPets.map((pet) => pet.petName).join(", ");
@@ -116,11 +126,18 @@ export function WalkResultScreen() {
   const walkDate = dateValue
     ? new Date(dateValue.length === 10 ? `${dateValue}T00:00:00` : dateValue)
     : new Date();
+  const returnToHistory = () => navigate("/walk-history", {
+    replace: true,
+    state: { pet: selectedPets[0], historyDate: locationState.historyDate },
+  });
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => navigate(-1)}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => locationState.historyDate ? returnToHistory() : navigate(-1)}
+        >
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>산책 결과</Text>
@@ -128,6 +145,17 @@ export function WalkResultScreen() {
       </View>
 
       <ScrollView style={styles.content}>
+        {requiresDetail && detailLoading ? (
+          <Text style={styles.detailStatusText}>산책 상세를 불러오는 중...</Text>
+        ) : requiresDetail && detailError ? (
+          <View style={styles.detailStatus}>
+            <Text style={styles.detailStatusText}>산책 상세를 불러오지 못했습니다.</Text>
+            <TouchableOpacity onPress={() => setRetryToken((value) => value + 1)}>
+              <Text style={styles.detailRetryText}>다시 시도</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+        <>
         <View style={styles.completionSection}>
           <View style={styles.badge}>
             <Award size={64} color={colors.primary} strokeWidth={1.5} />
@@ -199,18 +227,22 @@ export function WalkResultScreen() {
         </View>
 
         <View style={{ height: 260, width: "100%", marginTop: 12 }}>
-          {import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
+          {path.length === 0 ? (
+            <Text style={styles.detailStatusText}>저장된 GPS 경로가 없습니다.</Text>
+          ) : import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
             <KakaoMapView isTracking={false} initialPath={path} />
           ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
             <MapView isTracking={false} initialPath={path} />
           ) : null}
         </View>
+        </>
+        )}
       </ScrollView>
 
       <View style={styles.actionsContainer}>
         <TouchableOpacity
           style={styles.historyButton}
-          onPress={() => navigate("/walk-history", { state: { pet: selectedPets[0] } })}
+          onPress={returnToHistory}
         >
           <Text style={styles.historyButtonText}>산책 기록 보기</Text>
         </TouchableOpacity>

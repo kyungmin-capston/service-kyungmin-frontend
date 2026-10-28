@@ -8,7 +8,7 @@ export function Root() {
   const hideNavRoutes = ["/walk-result", "/login"];
   const isAdminRoute = location.pathname.startsWith("/admin");
   const shouldHideNav =
-    hideNavRoutes.includes(location.pathname) || isAdminRoute;
+    hideNavRoutes.includes(location.pathname) || location.pathname.startsWith("/walk-result/") || isAdminRoute;
 
   return (
     <View style={[styles.container, isAdminRoute && styles.containerFullScreen]}>

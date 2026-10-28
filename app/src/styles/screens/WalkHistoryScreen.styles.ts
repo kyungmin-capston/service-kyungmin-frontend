@@ -191,6 +191,59 @@ export const styles = StyleSheet.create({
     height: 60,
     backgroundColor: colors.gray200,
   },
+  walkListSection: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+  },
+  listStatusText: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    paddingVertical: spacing.md,
+    textAlign: "center",
+  },
+  walkCards: {
+    gap: spacing.sm,
+  },
+  walkCard: {
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  walkCardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  walkPetImage: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+  },
+  walkPetPlaceholder: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.backgroundCream,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  walkCardHeading: {
+    flex: 1,
+  },
+  walkPetName: {
+    color: colors.textPrimary,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  walkStartTime: {
+    color: colors.textSecondary,
+    fontSize: 13,
+  },
+  walkCardStats: {
+    color: colors.textPrimary,
+    fontSize: 14,
+  },
   aiSection: {
     padding: spacing.lg,
     paddingTop: spacing.sm,

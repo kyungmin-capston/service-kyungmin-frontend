@@ -31,6 +31,22 @@ export const styles = StyleSheet.create({
   content: {
     flex: 1,
   },
+  detailStatus: {
+    alignItems: "center",
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  detailStatusText: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    padding: spacing.lg,
+    textAlign: "center",
+  },
+  detailRetryText: {
+    color: colors.primary,
+    fontSize: 14,
+    fontWeight: "600",
+  },
   completionSection: {
     backgroundColor: colors.white,
     alignItems: "center",

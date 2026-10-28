@@ -1,4 +1,4 @@
-import type { DailyWalkSummary, PetWalkDailySummaryDTO } from "@/types/walk";
+import type { DailyWalkSummary, PetWalkDailySummaryDTO, UserPetWalkDTO } from "@/types/walk";
 
 /** 로컬 날짜를 YYYY-MM-DD 문자열로 변환 (toISOString은 UTC라 KST 등에서 하루 밀림) */
 export function toLocalDateKey(year: number, month: number, day: number): string {
@@ -47,4 +47,25 @@ export function formatEstimatedCalories(calories: number | null | undefined): st
   return typeof calories === "number" && Number.isFinite(calories)
     ? `${Math.max(0, Math.round(calories))} kcal`
     : "계산 불가";
+}
+
+/** 목록 응답의 날짜를 우선 사용한다. 시간대 없는 LocalDateTime은 문자열 그대로 해석한다. */
+export function getWalkDateKey(walk: UserPetWalkDTO): string {
+  return walk.walkDate ?? walk.startAt?.slice(0, 10) ?? "";
+}
+
+/** 백엔드 LocalDateTime의 시·분을 시간대 보정 없이 표시한다. */
+export function formatWalkStartTime(startAt: string | null | undefined): string {
+  const match = startAt?.match(/T(\d{2}):(\d{2})/);
+  if (!match) return "시작 시간 미제공";
+  const hour = Number(match[1]);
+  if (hour > 23) return "시작 시간 미제공";
+  return `${hour < 12 ? "오전" : "오후"} ${String(hour % 12 || 12).padStart(2, "0")}:${match[2]}`;
+}
+
+/** 저장된 시작·종료 LocalDateTime의 경과 시간. 시간대 보정 없이 차이만 계산한다. */
+export function getWalkDurationSeconds(walk: UserPetWalkDTO): number {
+  const start = Date.parse(walk.startAt);
+  const end = Date.parse(walk.endAt);
+  return Number.isFinite(start) && Number.isFinite(end) ? Math.max(0, (end - start) / 1000) : 0;
 }
