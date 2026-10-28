@@ -72,6 +72,41 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.textTertiary,
   },
+  walkInfo: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    marginHorizontal: spacing.lg,
+    padding: spacing.md,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.xl,
+  },
+  walkPetImage: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+  },
+  walkPetPlaceholder: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.primaryLight,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  walkInfoText: {
+    flex: 1,
+  },
+  walkPetName: {
+    fontSize: 16,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  walkDate: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginTop: 4,
+  },
   statsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -102,35 +137,6 @@ export const styles = StyleSheet.create({
   statValue: {
     fontSize: 18,
     fontWeight: "700",
-    color: colors.textPrimary,
-  },
-  summaryCard: {
-    backgroundColor: colors.white,
-    margin: spacing.lg,
-    marginTop: 0,
-    padding: 20,
-    borderRadius: borderRadius.xl,
-  },
-  summaryTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: colors.textPrimary,
-    marginBottom: spacing.lg,
-  },
-  summaryRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray100,
-  },
-  summaryLabel: {
-    fontSize: 14,
-    color: colors.textSecondary,
-  },
-  summaryValue: {
-    fontSize: 14,
-    fontWeight: "600",
     color: colors.textPrimary,
   },
   actionsContainer: {
