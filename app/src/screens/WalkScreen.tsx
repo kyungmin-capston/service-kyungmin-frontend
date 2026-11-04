@@ -120,10 +120,12 @@ export function WalkScreen() {
   const [path, setPath] = useState<WalkPathPoint[]>([]);
 
   const [isCheckingLocation, setIsCheckingLocation] = useState(false);
+  const [isSavingWalk, setIsSavingWalk] = useState(false);
 
   const [initialGpsPosition, setInitialGpsPosition] = useState<GeolocationPosition>();
 
   const startRequestInFlightRef = useRef(false);
+  const stopRequestInFlightRef = useRef(false);
 
 
 
@@ -296,6 +298,9 @@ export function WalkScreen() {
 
 
   const handleStop = async () => {
+    if (!isWalking || stopRequestInFlightRef.current) return;
+    stopRequestInFlightRef.current = true;
+    setIsSavingWalk(true);
 
     setIsWalking(false);
 
@@ -390,6 +395,7 @@ export function WalkScreen() {
 
 
   const handleStartWalk = async () => {
+    if (stopRequestInFlightRef.current) return;
 
     if (!petsConfirmed || selectedPets.length === 0) {
 
@@ -572,6 +578,7 @@ export function WalkScreen() {
           <KakaoMapView
 
             isTracking={isWalking && !isPaused}
+            isWalkActive={isWalking}
 
             onDistanceUpdate={handleDistanceUpdate}
 
@@ -584,6 +591,7 @@ export function WalkScreen() {
           <MapView
 
             isTracking={isWalking && !isPaused}
+            isWalkActive={isWalking}
 
             onDistanceUpdate={handleDistanceUpdate}
 
@@ -617,11 +625,11 @@ export function WalkScreen() {
 
           <TouchableOpacity
 
-            style={[styles.startButton, isCheckingLocation && styles.startButtonDisabled]}
+            style={[styles.startButton, (isCheckingLocation || isSavingWalk) && styles.startButtonDisabled]}
 
             onPress={handleStartWalk}
 
-            disabled={isCheckingLocation}
+            disabled={isCheckingLocation || isSavingWalk}
 
           >
 
@@ -629,7 +637,7 @@ export function WalkScreen() {
 
             <Text style={styles.startButtonText}>
 
-              {isCheckingLocation ? "위치 확인 중..." : "산책 시작"}
+              {isSavingWalk ? "저장 중..." : isCheckingLocation ? "위치 확인 중..." : "산책 시작"}
 
             </Text>
 

@@ -6,6 +6,7 @@ import { styles } from "@/styles/components/MapView.styles";
 import type { WalkPathPoint } from "@/types/walk";
 import {
   haversineKm,
+  isGpsAccuracyAcceptable,
   isSegmentDistanceAcceptable,
   shouldAccumulateDistance,
 } from "@/utils/geo";
@@ -19,6 +20,7 @@ interface MapCoord {
 
 interface MapViewProps {
   isTracking: boolean;
+  isWalkActive?: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
   initialPath?: WalkPathPoint[];
   initialPosition?: GeolocationPosition;
@@ -45,6 +47,7 @@ function toWalkPathPoint(position: GeolocationPosition): WalkPathPoint {
 
 export function MapView({
   isTracking,
+  isWalkActive = false,
   onDistanceUpdate,
   initialPath,
   initialPosition,
@@ -54,7 +57,8 @@ export function MapView({
   const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
   const [totalDistance, setTotalDistance] = useState(0);
   const [map, setMap] = useState<google.maps.Map | null>(null);
-  const wasTrackingRef = useRef(false);
+  const wasWalkingRef = useRef(false);
+  const resumePendingRef = useRef(false);
   const firstPathPoint = initialPath?.[0];
   const lastPathPoint = initialPath?.[initialPath.length - 1];
   const showEndMarker = Boolean(
@@ -86,12 +90,22 @@ export function MapView({
   const handleGpsPosition = useCallback(
     (position: GeolocationPosition) => {
       const newPoint = toWalkPathPoint(position);
+      const isResuming = resumePendingRef.current;
+      if (isResuming && !isGpsAccuracyAcceptable(newPoint.accuracy)) return;
+      resumePendingRef.current = false;
       setCurrentLocation({ lat: newPoint.lat, lng: newPoint.lng });
 
       setPathPoints((prev) => {
         if (prev.length === 0) {
           setPath([{ lat: newPoint.lat, lng: newPoint.lng }]);
           return [newPoint];
+        }
+
+        if (isResuming) {
+          // 재개 첫 좌표는 새 기준점으로 저장하되, 일시정지 중 이동 거리는 더하지 않는다.
+          const updated = [...prev, newPoint];
+          setPath(updated.map((p) => ({ lat: p.lat, lng: p.lng })));
+          return updated;
         }
 
         const last = prev[prev.length - 1];
@@ -115,15 +129,18 @@ export function MapView({
     [map]
   );
 
-  // 산책 시작 시 추적 state 초기화
+  // 일시정지는 산책을 끝내지 않으므로 새 산책을 시작할 때만 경로를 초기화한다.
   useEffect(() => {
-    if (isTracking && !wasTrackingRef.current) {
+    if (isWalkActive && !wasWalkingRef.current) {
       resetTrackingState();
+      resumePendingRef.current = false;
+    } else if (isWalkActive && !isTracking) {
+      resumePendingRef.current = true;
     }
-    wasTrackingRef.current = isTracking;
-  }, [isTracking]);
+    wasWalkingRef.current = isWalkActive;
+  }, [isWalkActive, isTracking]);
 
-  useWalkGpsTracking(isTracking, handleGpsPosition, initialPosition);
+  useWalkGpsTracking(isTracking, handleGpsPosition, initialPosition, isWalkActive);
 
   // initialPath로 저장된 경로 표시
   useEffect(() => {

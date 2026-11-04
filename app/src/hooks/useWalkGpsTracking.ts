@@ -14,28 +14,37 @@ import { WALK_GEOLOCATION_OPTIONS } from "@/utils/geolocation";
 export function useWalkGpsTracking(
   isTracking: boolean,
   onPosition: (position: GeolocationPosition) => void,
-  initialPosition?: GeolocationPosition
+  initialPosition?: GeolocationPosition,
+  isWalkActive = false
 ) {
   const onPositionRef = useRef(onPosition);
   const emittedInitialPositionRef = useRef<GeolocationPosition | undefined>(undefined);
+  const mockIndexRef = useRef(0);
+  const wasWalkingRef = useRef(false);
   onPositionRef.current = onPosition;
+
+  // Mock 경로도 일시정지 중에는 위치를 유지하고 새 산책에서만 처음으로 되돌린다.
+  useEffect(() => {
+    if (isWalkActive && !wasWalkingRef.current) mockIndexRef.current = 0;
+    wasWalkingRef.current = isWalkActive;
+  }, [isWalkActive]);
 
   useEffect(() => {
     if (!isTracking) return;
 
+    let active = true;
     const emit = (position: GeolocationPosition) => {
-      onPositionRef.current(position);
+      if (active) onPositionRef.current(position);
     };
 
     if (isWalkMockEnabled()) {
-      let index = 0;
-
       const pushNext = () => {
-        const coord = MOCK_WALK_ROUTE[index];
+        if (!active) return false;
+        const coord = MOCK_WALK_ROUTE[mockIndexRef.current];
         if (!coord) return false;
         emit(toMockGeolocationPosition(coord));
-        index++;
-        return index < MOCK_WALK_ROUTE.length;
+        mockIndexRef.current++;
+        return mockIndexRef.current < MOCK_WALK_ROUTE.length;
       };
 
       pushNext();
@@ -46,7 +55,10 @@ export function useWalkGpsTracking(
         }
       }, MOCK_WALK_INTERVAL_MS);
 
-      return () => clearInterval(interval);
+      return () => {
+        active = false;
+        clearInterval(interval);
+      };
     }
 
     let watchId: number | undefined;
@@ -71,6 +83,7 @@ export function useWalkGpsTracking(
     }
 
     return () => {
+      active = false;
       if (watchId !== undefined) {
         navigator.geolocation.clearWatch(watchId);
       }

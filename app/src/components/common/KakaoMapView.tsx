@@ -6,6 +6,7 @@ import { useKakaoMaps } from "@/hooks/useKakaoMaps";
 import type { WalkPathPoint } from "@/types/walk";
 import {
   haversineKm,
+  isGpsAccuracyAcceptable,
   isSegmentDistanceAcceptable,
   shouldAccumulateDistance,
 } from "@/utils/geo";
@@ -19,6 +20,7 @@ interface MapCoord {
 
 interface KakaoMapViewProps {
   isTracking: boolean;
+  isWalkActive?: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
   initialPath?: WalkPathPoint[];
   initialPosition?: GeolocationPosition;
@@ -40,6 +42,7 @@ function toWalkPathPoint(position: GeolocationPosition): WalkPathPoint {
 
 export function KakaoMapView({
   isTracking,
+  isWalkActive = false,
   onDistanceUpdate,
   initialPath,
   initialPosition,
@@ -53,7 +56,8 @@ export function KakaoMapView({
   const startMarkerRef = useRef<kakao.maps.Marker | null>(null);
   const endMarkerRef = useRef<kakao.maps.Marker | null>(null);
   const polylineRef = useRef<kakao.maps.Polyline | null>(null);
-  const wasTrackingRef = useRef(false);
+  const wasWalkingRef = useRef(false);
+  const resumePendingRef = useRef(false);
 
   const [currentLocation, setCurrentLocation] = useState<MapCoord>(defaultCenter);
   const [path, setPath] = useState<MapCoord[]>([]);
@@ -73,12 +77,22 @@ export function KakaoMapView({
 
   const handleGpsPosition = (position: GeolocationPosition) => {
     const newPoint = toWalkPathPoint(position);
+    const isResuming = resumePendingRef.current;
+    if (isResuming && !isGpsAccuracyAcceptable(newPoint.accuracy)) return;
+    resumePendingRef.current = false;
     setCurrentLocation({ lat: newPoint.lat, lng: newPoint.lng });
 
     setPathPoints((prev) => {
       if (prev.length === 0) {
         setPath([{ lat: newPoint.lat, lng: newPoint.lng }]);
         return [newPoint];
+      }
+
+      if (isResuming) {
+        // 재개 첫 좌표는 새 기준점으로 저장하되, 일시정지 중 이동 거리는 더하지 않는다.
+        const updated = [...prev, newPoint];
+        setPath(updated.map((p) => ({ lat: p.lat, lng: p.lng })));
+        return updated;
       }
 
       const last = prev[prev.length - 1];
@@ -96,13 +110,16 @@ export function KakaoMapView({
     });
   };
 
-  // 산책 시작 시 추적 state 초기화
+  // 일시정지는 산책을 끝내지 않으므로 새 산책을 시작할 때만 경로를 초기화한다.
   useEffect(() => {
-    if (isTracking && !wasTrackingRef.current) {
+    if (isWalkActive && !wasWalkingRef.current) {
       resetTrackingState();
+      resumePendingRef.current = false;
+    } else if (isWalkActive && !isTracking) {
+      resumePendingRef.current = true;
     }
-    wasTrackingRef.current = isTracking;
-  }, [isTracking]);
+    wasWalkingRef.current = isWalkActive;
+  }, [isWalkActive, isTracking]);
 
   // 지도 초기화
   useEffect(() => {
@@ -270,7 +287,7 @@ export function KakaoMapView({
     onDistanceUpdate?.(totalDistance, pathPoints);
   }, [totalDistance, pathPoints, onDistanceUpdate]);
 
-  useWalkGpsTracking(isTracking, handleGpsPosition, initialPosition);
+  useWalkGpsTracking(isTracking, handleGpsPosition, initialPosition, isWalkActive);
 
   if (loadError) {
     return (
