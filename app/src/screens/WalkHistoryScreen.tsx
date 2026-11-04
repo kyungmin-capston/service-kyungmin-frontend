@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
+import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle, PawPrint } from "lucide-react";
+import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import type { PetWalkDailySummaryDTO, UserPetWalkDTO } from "@/types/walk";
 import type { PetDTO } from "@/services/petServices";
 import { getUserPetWalksByPetId, getUserPetWalkSummary } from "@/services/walkServices";
@@ -40,9 +41,18 @@ export function WalkHistoryScreen() {
   const [selectedDate, setSelectedDate] = useState(initialDate.getDate());
   const [currentYear, setCurrentYear] = useState(initialDate.getFullYear());
   const [currentMonth, setCurrentMonth] = useState(initialDate.getMonth() + 1);
-  const [dailySummaries, setDailySummaries] = useState<PetWalkDailySummaryDTO[]>([]);
-  const [resolvedPet, setResolvedPet] = useState<PetDTO | null>(null);
-  const selectedPet = routePet ?? resolvedPet;
+  const [monthlySummary, setMonthlySummary] = useState<{
+    petId: number;
+    year: number;
+    month: number;
+    days: PetWalkDailySummaryDTO[];
+  } | null>(null);
+  const [pets, setPets] = useState<PetDTO[]>([]);
+  const [petsLoading, setPetsLoading] = useState(true);
+  const [petsError, setPetsError] = useState(false);
+  const [petsReloadToken, setPetsReloadToken] = useState(0);
+  const [selectedPetId, setSelectedPetId] = useState<number | null>(null);
+  const selectedPet = pets.find((pet) => pet.id === selectedPetId) ?? null;
   const [walks, setWalks] = useState<UserPetWalkDTO[]>([]);
   const [walksPetId, setWalksPetId] = useState<number | null>(null);
   const [walksLoading, setWalksLoading] = useState(true);
@@ -52,39 +62,58 @@ export function WalkHistoryScreen() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const calendarScrollRef = useRef<ScrollView>(null);
+  // 이전 반려동물이나 월의 응답이 남아 있어도 현재 선택과 일치할 때만 표시한다.
+  const summaryReady = monthlySummary?.petId === selectedPetId &&
+    monthlySummary?.year === currentYear && monthlySummary?.month === currentMonth;
+  const dailySummaries = summaryReady ? monthlySummary.days : [];
+  const summaryLoading = loading || (!errorMessage && selectedPetId !== null && !summaryReady);
 
   useEffect(() => {
+    let active = true;
+    setPetsLoading(true);
+    setPetsError(false);
+
+    void getUserPets(getCurrentUserId()).then((response) => {
+      if (!Array.isArray(response.data)) throw new Error("Unexpected pet list response");
+      if (!active) return;
+      const petList = response.data
+        .map((pet) => ({ ...pet, id: Number(pet.id) }))
+        .filter((pet) => Number.isInteger(pet.id) && pet.id > 0);
+      const routePetId = Number(routePet?.id);
+      setPets(petList);
+      // 재조회 시 현재 선택을 유지하고, 최초 진입 시에는 등록 목록에 있는 전달값만 사용한다.
+      setSelectedPetId((current) =>
+        petList.some((pet) => pet.id === current)
+          ? current
+          : petList.find((pet) => pet.id === routePetId)?.id ?? petList[0]?.id ?? null
+      );
+    }).catch((error) => {
+      console.error("Failed to load pets for walk history:", error);
+      if (active) setPetsError(true);
+    }).finally(() => {
+      if (active) setPetsLoading(false);
+    });
+
+    return () => { active = false; };
+  }, [petsReloadToken]);
+
+  useEffect(() => {
+    if (!selectedPetId) return;
     // 월이나 반려동물이 바뀐 뒤 도착한 응답은 현재 화면에 반영하지 않는다.
     let active = true;
 
     const loadMonthlyData = async () => {
       setLoading(true);
       setErrorMessage(null);
-      setDailySummaries([]);
+      setMonthlySummary(null);
 
       try {
-        let petId = routePet?.id;
-        if (!petId) {
-          const userId = getCurrentUserId();
-          const petsResponse = await getUserPets(userId);
-          const pet = (petsResponse.data ?? [])[0];
-          petId = pet?.id;
-          if (active) setResolvedPet(pet ?? null);
-        }
-
-        if (!petId) {
-          if (active) {
-            setErrorMessage("산책 기록을 확인할 반려동물 정보가 없습니다.");
-          }
-          return;
-        }
-
-        const response = await getUserPetWalkSummary(petId, currentYear, currentMonth);
+        const response = await getUserPetWalkSummary(selectedPetId, currentYear, currentMonth);
         if (!Array.isArray(response.data)) {
           throw new Error("Unexpected walk summary response");
         }
         if (active) {
-          setDailySummaries(response.data);
+          setMonthlySummary({ petId: selectedPetId, year: currentYear, month: currentMonth, days: response.data });
         }
       } catch (error) {
         console.error("Failed to load walk summary:", error);
@@ -103,7 +132,20 @@ export function WalkHistoryScreen() {
     return () => {
       active = false;
     };
-  }, [currentYear, currentMonth, routePet?.id, reloadToken]);
+  }, [currentYear, currentMonth, selectedPetId, reloadToken]);
+
+  const selectPet = (petId: number) => {
+    if (petId === selectedPetId) return;
+    // Effect가 새 요청을 시작하기 전에도 이전 반려동물의 목록과 오류가 보이지 않게 한다.
+    setLoading(true);
+    setErrorMessage(null);
+    setMonthlySummary(null);
+    setWalksLoading(true);
+    setWalksError(false);
+    setWalksPetId(null);
+    setWalks([]);
+    setSelectedPetId(petId);
+  };
 
   const changeMonth = (offset: number) => {
     const nextMonth = new Date(currentYear, currentMonth - 1 + offset, 1);
@@ -117,7 +159,7 @@ export function WalkHistoryScreen() {
       nextYear === today.getFullYear() && nextMonthNumber === today.getMonth() + 1;
 
     setLoading(true);
-    setDailySummaries([]);
+    setMonthlySummary(null);
     setCurrentYear(nextYear);
     setCurrentMonth(nextMonthNumber);
     setSelectedDate(isCurrentMonth ? today.getDate() : 1);
@@ -135,10 +177,10 @@ export function WalkHistoryScreen() {
 
   // 월별 데이터가 표시될 때만 선택 날짜를 화면 안으로 가져온다. 날짜 탭에는 스크롤하지 않는다.
   useEffect(() => {
-    if (!loading && !errorMessage) {
+    if (!summaryLoading && !errorMessage) {
       calendarScrollRef.current?.scrollTo({ x: Math.max(0, (selectedDate - 2) * 52), animated: false });
     }
-  }, [loading, errorMessage, currentYear, currentMonth]);
+  }, [summaryLoading, errorMessage, currentYear, currentMonth]);
 
   const calendarDays = Array.from({ length: visibleDayCount }, (_, i) => {
     const dayNum = i + 1;
@@ -163,15 +205,15 @@ export function WalkHistoryScreen() {
   const selectedDistance = selectedDayData?.totalDistance ?? 0;
   const selectedTime = selectedDayData?.totalDuration ?? 0;
   const selectedDateKey = toLocalDateKey(currentYear, currentMonth, selectedDate);
-  const selectedWalks = walksPetId === selectedPet?.id
-    ? walks.filter((walk) => walk.petId === selectedPet.id && getWalkDateKey(walk) === selectedDateKey)
+  const selectedWalks = walksPetId === selectedPetId
+    ? walks.filter((walk) => Number(walk.petId) === selectedPetId && getWalkDateKey(walk) === selectedDateKey)
         .sort((a, b) => (a.startAt ?? "").localeCompare(b.startAt ?? "") || a.id - b.id)
     : [];
   const petImageUrl = toImageDisplayUrl(selectedPet?.petImage);
 
   // 날짜를 선택할 때마다 다시 요청하지 않고 반려동물별 목록을 화면에서 거른다.
   useEffect(() => {
-    const petId = selectedPet?.id;
+    const petId = selectedPetId;
     if (!petId) return;
     let active = true;
     setWalks([]);
@@ -182,7 +224,7 @@ export function WalkHistoryScreen() {
     void getUserPetWalksByPetId(petId).then((response) => {
       if (!Array.isArray(response.data)) throw new Error("Unexpected walk list response");
       if (active) {
-        setWalks(response.data.filter((walk) => walk.petId === petId));
+        setWalks(response.data.filter((walk) => Number(walk.petId) === petId));
         setWalksPetId(petId);
       }
     }).catch((error) => {
@@ -193,7 +235,7 @@ export function WalkHistoryScreen() {
     });
 
     return () => { active = false; };
-  }, [selectedPet?.id, walksReloadToken]);
+  }, [selectedPetId, walksReloadToken]);
 
   const getWalkFeedback = () => {
     if ((selectedDayData?.walkCount ?? 0) === 0) {
@@ -216,20 +258,75 @@ export function WalkHistoryScreen() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigate("/walk", { state: { pet: routePet } })}
+          onPress={() => navigate("/walk", { state: { pet: selectedPet ?? undefined } })}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
         <View style={styles.headerContent}>
-          <Image
-            source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-            style={styles.headerAvatar}
-          />
-          <Text style={styles.headerTitle}>멍멍이 산책</Text>
+          {petImageUrl && selectedPet ? (
+            <ImageWithFallback
+              key={selectedPet.id}
+              src={petImageUrl}
+              alt={selectedPet.petName}
+              style={styles.headerAvatar}
+            />
+          ) : (
+            <View style={styles.headerAvatarPlaceholder}>
+              <PawPrint size={18} color={colors.white} />
+            </View>
+          )}
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            {selectedPet ? `${selectedPet.petName} 산책 기록` : "산책 기록"}
+          </Text>
         </View>
       </View>
 
       <ScrollView style={styles.scrollContainer}>
+        {petsLoading ? (
+          <Text style={styles.loadingText}>반려동물 목록을 불러오는 중...</Text>
+        ) : petsError ? (
+          <View style={styles.petStatusCard}>
+            <Text style={styles.errorText}>반려동물 목록을 불러오지 못했습니다.</Text>
+            <TouchableOpacity style={styles.retryButton} onPress={() => setPetsReloadToken((value) => value + 1)}>
+              <Text style={styles.retryButtonText}>다시 시도</Text>
+            </TouchableOpacity>
+          </View>
+        ) : pets.length === 0 ? (
+          <View style={styles.petStatusCard}>
+            <Text style={styles.errorText}>등록된 반려동물이 없어요. 홈에서 먼저 등록해 주세요.</Text>
+            <TouchableOpacity style={styles.retryButton} onPress={() => navigate("/home")}>
+              <Text style={styles.retryButtonText}>홈으로 이동</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+          <>
+            {pets.length > 1 ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.petSelectorContent}>
+                {pets.map((pet) => {
+                  const imageUrl = toImageDisplayUrl(pet.petImage);
+                  const selected = pet.id === selectedPetId;
+                  return (
+                    <TouchableOpacity
+                      key={pet.id}
+                      style={[styles.petOption, selected && styles.petOptionSelected]}
+                      onPress={() => selectPet(pet.id)}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      accessibilityLabel={`${pet.petName} 산책 기록 선택`}
+                    >
+                      {imageUrl ? (
+                        <ImageWithFallback src={imageUrl} alt={pet.petName} style={styles.petOptionImage} />
+                      ) : (
+                        <View style={styles.petOptionPlaceholder}>
+                          <PawPrint size={16} color={colors.textSecondary} />
+                        </View>
+                      )}
+                      <Text style={styles.petOptionName} numberOfLines={1}>{pet.petName}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            ) : null}
         <View style={styles.calendarSection}>
           <View style={styles.monthHeader}>
             <Text style={styles.monthSectionTitle}>산책 기록</Text>
@@ -254,7 +351,7 @@ export function WalkHistoryScreen() {
             </View>
           </View>
 
-          {loading ? (
+          {summaryLoading ? (
             <Text style={styles.loadingText}>로딩 중...</Text>
           ) : errorMessage ? (
             <View style={styles.statusCard}>
@@ -315,7 +412,7 @@ export function WalkHistoryScreen() {
           )}
         </View>
 
-        {!loading && !errorMessage ? (
+        {!summaryLoading && !errorMessage ? (
           <>
             <View style={styles.summarySection}>
               <Text style={styles.sectionTitle}>{`${currentMonth}월 ${selectedDate}일 요약`}</Text>
@@ -364,7 +461,7 @@ export function WalkHistoryScreen() {
                     <Text style={styles.retryButtonText}>다시 시도</Text>
                   </TouchableOpacity>
                 </View>
-              ) : walksPetId !== selectedPet?.id ? (
+              ) : walksPetId !== selectedPetId ? (
                 <Text style={styles.listStatusText}>산책 목록을 불러오는 중...</Text>
               ) : selectedWalks.length === 0 ? (
                 <Text style={styles.listStatusText}>산책 기록이 없어요.</Text>
@@ -384,7 +481,7 @@ export function WalkHistoryScreen() {
                       >
                         <View style={styles.walkCardHeader}>
                           {petImageUrl ? (
-                            <Image source={{ uri: petImageUrl }} style={styles.walkPetImage} />
+                            <ImageWithFallback src={petImageUrl} alt={selectedPet?.petName ?? "반려동물"} style={styles.walkPetImage} />
                           ) : (
                             <View style={styles.walkPetPlaceholder}>
                               <PawPrint size={20} color={colors.textSecondary} />
@@ -425,6 +522,8 @@ export function WalkHistoryScreen() {
             </View>
           </>
         ) : null}
+          </>
+        )}
       </ScrollView>
     </View>
   );
