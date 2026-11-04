@@ -1,11 +1,26 @@
 import type { DailyWalkSummary, PetWalkDailySummaryDTO, UserPetWalkDTO } from "@/types/walk";
+import { colors } from "@/styles";
+
+const WALK_LEVELS = {
+  VERY_LOW: { label: "매우 가벼움", color: colors.info },
+  LOW: { label: "가벼움", color: colors.textSecondary },
+  GOOD: { label: "보통", color: colors.success },
+  HIGH: { label: "높음", color: colors.warning },
+  VERY_HIGH: { label: "매우 높음", color: colors.error },
+} as const;
+
+/** 백엔드 평가값만 표시하며 누락되거나 알 수 없는 값은 평가하지 않는다. */
+export function getWalkLevelDisplay(level: string | null | undefined) {
+  if (!level || !Object.prototype.hasOwnProperty.call(WALK_LEVELS, level)) return null;
+  return WALK_LEVELS[level as keyof typeof WALK_LEVELS];
+}
 
 /** 로컬 날짜를 YYYY-MM-DD 문자열로 변환 (toISOString은 UTC라 KST 등에서 하루 밀림) */
 export function toLocalDateKey(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-/** 백엔드 일별 집계를 화면 단위(km, 초)로 변환 */
+/** 백엔드 일별 집계의 거리만 km로 변환하고 개별 산책과 다른 일별 강도는 그대로 전달한다. */
 export function toDailyWalkSummary(summary: PetWalkDailySummaryDTO): DailyWalkSummary {
   const distanceMeters = Number.isFinite(summary.totalDistanceMeters)
     ? Math.max(0, summary.totalDistanceMeters)
@@ -17,6 +32,7 @@ export function toDailyWalkSummary(summary: PetWalkDailySummaryDTO): DailyWalkSu
     totalDuration: Math.max(0, summary.totalDurationSeconds),
     averageSpeedKmh: Math.max(0, summary.averageSpeedKmh),
     totalCalories: summary.estimatedCaloriesKcal,
+    intensityLevel: summary.intensityLevel,
   };
 }
 

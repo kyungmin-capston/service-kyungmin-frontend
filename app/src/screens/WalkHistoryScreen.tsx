@@ -16,6 +16,7 @@ import {
   getWalkDateKey,
   getWalkDistanceBarHeight,
   getWalkDurationSeconds,
+  getWalkLevelDisplay,
   toDailyWalkSummary,
   toLocalDateKey,
 } from "@/utils/walkHistory";
@@ -53,6 +54,7 @@ export function WalkHistoryScreen() {
   const calendarScrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
+    // 월이나 반려동물이 바뀐 뒤 도착한 응답은 현재 화면에 반영하지 않는다.
     let active = true;
 
     const loadMonthlyData = async () => {
@@ -157,6 +159,7 @@ export function WalkHistoryScreen() {
   const maxDistance = Math.max(0, ...calendarDays.map((day) => day.walkDistance));
   const hasVisibleWalks = calendarDays.some((day) => day.walkData != null);
   const selectedDayData = calendarDays.find((day) => day.date === selectedDate)?.walkData;
+  const selectedDayLevel = getWalkLevelDisplay(selectedDayData?.intensityLevel);
   const selectedDistance = selectedDayData?.totalDistance ?? 0;
   const selectedTime = selectedDayData?.totalDuration ?? 0;
   const selectedDateKey = toLocalDateKey(currentYear, currentMonth, selectedDate);
@@ -166,7 +169,7 @@ export function WalkHistoryScreen() {
     : [];
   const petImageUrl = toImageDisplayUrl(selectedPet?.petImage);
 
-  // 목록 API는 날짜 필터를 지원하지 않으므로 반려동물 변경 시에만 전체 목록을 조회한다.
+  // 날짜를 선택할 때마다 다시 요청하지 않고 반려동물별 목록을 화면에서 거른다.
   useEffect(() => {
     const petId = selectedPet?.id;
     if (!petId) return;
@@ -192,7 +195,7 @@ export function WalkHistoryScreen() {
     return () => { active = false; };
   }, [selectedPet?.id, walksReloadToken]);
 
-  const getAIAnalysis = () => {
+  const getWalkFeedback = () => {
     if ((selectedDayData?.walkCount ?? 0) === 0) {
       return "반려견의 컨디션에 맞춰 실내 놀이 또는 노즈워크를 가볍게 즐겨보세요.";
     }
@@ -200,10 +203,10 @@ export function WalkHistoryScreen() {
       return "산책 기록은 있지만 이동 거리가 0m로 저장되었어요.";
     }
     if (selectedDistance > 2) {
-      return "오늘은 정말 활발하게 산책했어요! 이런 활동량을 유지하면 건강에 아주 좋답니다. 반려견도 분명 즐거운 시간을 보냈을 거예요!";
+      return "오늘은 산책으로 2km 넘게 이동했어요. 반려견의 컨디션을 살펴보며 충분히 쉬어주세요.";
     }
     if (selectedDistance > 1) {
-      return "적당한 산책량이에요! 규칙적으로 이 정도 산책을 계속하면 반려견의 건강과 행복에 큰 도움이 됩니다.";
+      return "오늘은 산책으로 1km 넘게 이동했어요. 반려견의 컨디션에 맞춰 활동을 이어가 주세요.";
     }
     return "짧은 산책이었지만 좋은 시작이에요! 날씨가 좋은 날엔 조금 더 길게 산책해보는 건 어떨까요?";
   };
@@ -286,7 +289,7 @@ export function WalkHistoryScreen() {
                           style={[
                             styles.walkBar,
                             { height: getWalkDistanceBarHeight(item.walkDistance, maxDistance) },
-                            selectedDate === item.date && styles.walkBarActive,
+                            { backgroundColor: getWalkLevelDisplay(item.walkData?.intensityLevel)?.color ?? colors.backgroundBeige },
                           ]}
                         />
                       ) : null}
@@ -340,10 +343,15 @@ export function WalkHistoryScreen() {
                   <Text style={styles.statLabel}>예상 소모 칼로리</Text>
                 </View>
               </View>
+              {(selectedDayData?.walkCount ?? 0) > 0 ? (
+                <Text style={styles.dailyIntensityText}>
+                  일별 산책 강도: {selectedDayLevel?.label ?? "평가 없음"}
+                </Text>
+              ) : null}
             </View>
 
             <View style={styles.walkListSection}>
-              <Text style={styles.sectionTitle}>산책 기록</Text>
+              <Text style={styles.sectionTitle}>상세 산책 기록</Text>
               {walksLoading ? (
                 <Text style={styles.listStatusText}>산책 목록을 불러오는 중...</Text>
               ) : walksError ? (
@@ -363,6 +371,7 @@ export function WalkHistoryScreen() {
               ) : (
                 <View style={styles.walkCards}>
                   {selectedWalks.map((walk) => {
+                    const walkLevel = getWalkLevelDisplay(walk.level);
                     return (
                       <TouchableOpacity
                         key={walk.id}
@@ -382,13 +391,21 @@ export function WalkHistoryScreen() {
                             </View>
                           )}
                           <View style={styles.walkCardHeading}>
-                            <Text style={styles.walkPetName}>{selectedPet?.petName ?? "반려동물"}</Text>
+                            <Text style={styles.walkPetName} numberOfLines={1}>{selectedPet?.petName ?? "반려동물"}</Text>
                             <Text style={styles.walkStartTime}>{formatWalkStartTime(walk.startAt)}</Text>
                           </View>
+                          {walkLevel ? (
+                            <Text
+                              style={[styles.walkLevelBadge, { color: walkLevel.color, borderColor: walkLevel.color }]}
+                              accessibilityLabel={`산책 강도 ${walkLevel.label}`}
+                            >
+                              {walkLevel.label}
+                            </Text>
+                          ) : null}
                           <ChevronRight size={20} color={colors.textSecondary} />
                         </View>
                         <Text style={styles.walkCardStats}>
-                          {`${formatWalkDistanceKm(Number.isFinite(walk.distance) ? walk.distance / 1000 : 0)} · ${formatWalkDuration(getWalkDurationSeconds(walk))}`}
+                          {`${formatWalkDistanceKm(Number.isFinite(walk.distance) ? walk.distance / 1000 : 0)} · ${formatWalkDuration(getWalkDurationSeconds(walk))} · ${walk.estimatedCaloriesKcal == null ? "칼로리 계산 불가" : formatEstimatedCalories(walk.estimatedCaloriesKcal)}`}
                         </Text>
                       </TouchableOpacity>
                     );
@@ -403,7 +420,7 @@ export function WalkHistoryScreen() {
                 <Text style={styles.aiTitle}>산책 피드백</Text>
               </View>
               <View style={styles.aiContent}>
-                <Text style={styles.aiText}>{getAIAnalysis()}</Text>
+                <Text style={styles.aiText}>{getWalkFeedback()}</Text>
               </View>
             </View>
           </>

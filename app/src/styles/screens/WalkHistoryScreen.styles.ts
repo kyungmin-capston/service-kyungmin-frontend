@@ -131,9 +131,6 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.backgroundBeige,
     borderRadius: 6,
   },
-  walkBarActive: {
-    backgroundColor: "#8B7355",
-  },
   dateBadge: {
     width: 32,
     height: 32,
@@ -171,6 +168,11 @@ export const styles = StyleSheet.create({
   },
   secondaryStatsCard: {
     marginTop: spacing.md,
+  },
+  dailyIntensityText: {
+    marginTop: spacing.sm,
+    color: colors.textSecondary,
+    fontSize: 13,
   },
   statItem: {
     flex: 1,
@@ -239,6 +241,15 @@ export const styles = StyleSheet.create({
   walkStartTime: {
     color: colors.textSecondary,
     fontSize: 13,
+  },
+  walkLevelBadge: {
+    borderWidth: 1,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 4,
+    fontSize: 11,
+    fontWeight: "700",
+    textAlign: "center",
   },
   walkCardStats: {
     color: colors.textPrimary,

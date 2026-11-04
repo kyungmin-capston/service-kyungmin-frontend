@@ -9,6 +9,8 @@ export interface UserPetWalkDTO {
   startAt: string;
   endAt: string;
   walkDate?: string;
+  level?: string | null;
+  estimatedCaloriesKcal?: number | null;
 }
 
 /** 산책 생성 요청 — 백엔드 UserPetWalkCreateDTO 1:1 (path 없음) */
@@ -84,6 +86,7 @@ export interface PetWalkDailySummaryDTO {
   totalDurationSeconds: number;
   averageSpeedKmh: number;
   estimatedCaloriesKcal?: number | null;
+  intensityLevel?: string | null;
 }
 
 /** 산책 히스토리 캘린더 UI */
@@ -94,6 +97,7 @@ export interface DailyWalkSummary {
   totalDuration: number;
   averageSpeedKmh: number;
   totalCalories: number | null | undefined;
+  intensityLevel?: string | null;
 }
 
 export function createSelectedWalkPet(petIndex: number, pet: PetDTO): SelectedWalkPet {

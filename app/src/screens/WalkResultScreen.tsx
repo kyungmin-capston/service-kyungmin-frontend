@@ -14,6 +14,7 @@ import {
   formatEstimatedCalories,
   formatWalkDistanceKm,
   formatWalkDuration,
+  getWalkLevelDisplay,
 } from "@/utils/walkHistory";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { toImageDisplayUrl } from "@/utils/imageUrl";
@@ -34,14 +35,6 @@ type WalkReportState =
   | { status: "missing" }
   | { status: "error"; message: string }
   | { status: "ready"; report: WalkReportResponseDTO };
-
-const WALK_LEVELS = {
-  VERY_LOW: { label: "매우 낮은 상대 부담도", color: colors.info },
-  LOW: { label: "낮은 상대 부담도", color: colors.textSecondary },
-  GOOD: { label: "중간 수준의 상대 부담도", color: colors.success },
-  HIGH: { label: "높은 상대 부담도", color: colors.warning },
-  VERY_HIGH: { label: "매우 높은 상대 부담도", color: colors.error },
-} as const;
 
 function toWalkPath(walk: PetWalkResponseDTO): WalkPathPoint[] {
   const startedAt = new Date(walk.startAt).getTime();
@@ -154,10 +147,9 @@ export function WalkResultScreen() {
     return () => { active = false; };
   }, [walkId]);
 
-  const evaluation = reportState.status === "ready" &&
-    Object.prototype.hasOwnProperty.call(WALK_LEVELS, reportState.report.level)
-    ? WALK_LEVELS[reportState.report.level as keyof typeof WALK_LEVELS]
-    : undefined;
+  const evaluation = reportState.status === "ready"
+    ? getWalkLevelDisplay(reportState.report.level)
+    : null;
 
   const selectedPet = walkDetail
     ? routePets.find((pet) => pet.id === walkDetail.petId) ?? resolvedPet
