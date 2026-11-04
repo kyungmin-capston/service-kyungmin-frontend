@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import axios from "axios";
 import { View, Text, TouchableOpacity, ScrollView, Image } from "react-native";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Clock, MapPin, TrendingUp, Award, PawPrint } from "lucide-react";
 import { getUserPets, type PetDTO } from "@/services/petServices";
-import { getUserPetWalk } from "@/services/walkServices";
-import type { PetWalkResponseDTO, WalkPathPoint } from "@/types/walk";
+import { getExistingWalkReport, getUserPetWalk } from "@/services/walkServices";
+import type { PetWalkResponseDTO, WalkPathPoint, WalkReportResponseDTO } from "@/types/walk";
 import { styles } from "@/styles/screens/WalkResultScreen.styles";
 import { colors } from "@/styles";
 import { KakaoMapView, MapView } from "@/components/common";
@@ -27,6 +28,20 @@ interface WalkResultLocationState {
   historyDate?: string;
   startTime?: string;
 }
+
+type WalkReportState =
+  | { status: "loading" }
+  | { status: "missing" }
+  | { status: "error"; message: string }
+  | { status: "ready"; report: WalkReportResponseDTO };
+
+const WALK_LEVELS = {
+  VERY_LOW: { label: "매우 낮은 상대 부담도", color: colors.info },
+  LOW: { label: "낮은 상대 부담도", color: colors.textSecondary },
+  GOOD: { label: "중간 수준의 상대 부담도", color: colors.success },
+  HIGH: { label: "높은 상대 부담도", color: colors.warning },
+  VERY_HIGH: { label: "매우 높은 상대 부담도", color: colors.error },
+} as const;
 
 function toWalkPath(walk: PetWalkResponseDTO): WalkPathPoint[] {
   const startedAt = new Date(walk.startAt).getTime();
@@ -61,6 +76,9 @@ export function WalkResultScreen() {
   const [detailLoading, setDetailLoading] = useState(Boolean(walkId));
   const [detailError, setDetailError] = useState(false);
   const [retryToken, setRetryToken] = useState(0);
+  const [reportState, setReportState] = useState<WalkReportState>(
+    walkId ? { status: "loading" } : { status: "missing" }
+  );
 
   useEffect(() => {
     if (!walkId) return;
@@ -105,6 +123,41 @@ export function WalkResultScreen() {
       active = false;
     };
   }, [walkId, routePets.length, retryToken]);
+
+  useEffect(() => {
+    if (!walkId) {
+      setReportState({ status: "missing" });
+      return;
+    }
+
+    let active = true;
+    setReportState({ status: "loading" });
+    getExistingWalkReport(walkId).then((response) => {
+      if (!active) return;
+      if (response.status === 204) {
+        setReportState({ status: "missing" });
+      } else if (response.data && response.data.walkId === walkId) {
+        setReportState({ status: "ready", report: response.data });
+      } else {
+        setReportState({ status: "error", message: "평가 정보를 확인할 수 없습니다." });
+      }
+    }).catch((error: unknown) => {
+      if (!active) return;
+      const message = axios.isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
+        ? "평가 정보를 볼 수 없습니다. 로그인 상태를 확인해 주세요."
+        : axios.isAxiosError(error) && !error.response
+          ? "평가 정보를 불러오지 못했습니다. 연결을 확인해 주세요."
+          : "평가 정보를 불러오지 못했습니다.";
+      setReportState({ status: "error", message });
+    });
+
+    return () => { active = false; };
+  }, [walkId]);
+
+  const evaluation = reportState.status === "ready" &&
+    Object.prototype.hasOwnProperty.call(WALK_LEVELS, reportState.report.level)
+    ? WALK_LEVELS[reportState.report.level as keyof typeof WALK_LEVELS]
+    : undefined;
 
   const selectedPet = walkDetail
     ? routePets.find((pet) => pet.id === walkDetail.petId) ?? resolvedPet
@@ -220,6 +273,28 @@ export function WalkResultScreen() {
             <Text style={styles.statLabel}>예상 소모 칼로리</Text>
             <Text style={styles.statValue}>{estimatedCalories}</Text>
           </View>
+        </View>
+
+        <View style={styles.evaluationCard}>
+          <Text style={styles.evaluationTitle}>이번 산책의 상대 부담도</Text>
+          {reportState.status === "loading" ? (
+            <Text style={styles.evaluationText}>평가 정보를 불러오는 중...</Text>
+          ) : reportState.status === "missing" ? (
+            <Text style={styles.evaluationText}>평가 정보 없음</Text>
+          ) : reportState.status === "error" ? (
+            <Text style={styles.evaluationText}>{reportState.message}</Text>
+          ) : evaluation ? (
+            <>
+              <Text style={[styles.evaluationLevel, { color: evaluation.color }]}>
+                {evaluation.label}
+              </Text>
+              {reportState.report.summary ? (
+                <Text style={styles.evaluationText}>{reportState.report.summary}</Text>
+              ) : null}
+            </>
+          ) : (
+            <Text style={styles.evaluationText}>알 수 없는 평가 단계입니다.</Text>
+          )}
         </View>
 
         <View style={{ height: 260, width: "100%", marginTop: 12 }}>

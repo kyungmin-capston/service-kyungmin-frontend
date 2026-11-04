@@ -7,6 +7,7 @@ import type {
   PetWalkPointDTO,
   PetWalkResponseDTO,
   PetWalkDailySummaryDTO,
+  WalkReportResponseDTO,
 } from "@/types/walk";
 
 export const createUserPetWalk = (body: UserPetWalkCreateDTO) =>
@@ -27,6 +28,9 @@ export const savePetWalkPoints = async (walkId: number, points: WalkPathPoint[])
 
 export const getUserPetWalk = (walkId: number) =>
   client.get<PetWalkResponseDTO>(`/api/pet-walks/${walkId}`);
+
+export const getExistingWalkReport = (walkId: number) =>
+  client.get<WalkReportResponseDTO>(`/api/ai/walk-report/${walkId}`);
 
 export const getUserPetWalksByPetId = (petId: number) =>
   client.get<UserPetWalkDTO[]>(`/api/pet-walks/pet/${petId}`);

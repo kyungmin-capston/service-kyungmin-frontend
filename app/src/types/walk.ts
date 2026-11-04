@@ -63,6 +63,19 @@ export interface PetWalkResponseDTO {
   points: PetWalkPointDTO[];
 }
 
+/** 저장된 개별 산책 AI 리포트 — WalkReportResponseDTO */
+export interface WalkReportResponseDTO {
+  walkId: number;
+  petId: number;
+  petName: string;
+  headline: string;
+  summary: string;
+  tips: string[];
+  level: string;
+  source: string;
+  disclaimer: string;
+}
+
 /** 일별 산책 집계 — PetWalkDailySummaryDTO */
 export interface PetWalkDailySummaryDTO {
   walkDate: string;

@@ -139,6 +139,26 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
     color: colors.textPrimary,
   },
+  evaluationCard: {
+    marginHorizontal: spacing.lg,
+    padding: spacing.lg,
+    backgroundColor: colors.white,
+    borderRadius: borderRadius.xl,
+    gap: spacing.sm,
+  },
+  evaluationTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  evaluationLevel: {
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  evaluationText: {
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
   actionsContainer: {
     flexDirection: "row",
     gap: spacing.md,
