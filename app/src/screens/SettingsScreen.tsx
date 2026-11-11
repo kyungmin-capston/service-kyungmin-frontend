@@ -114,8 +114,8 @@ export function SettingsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>설정</Text>
+      <View id="settings-screen-header">
+        <Text id="settings-screen-header-title">설정</Text>
       </View>
 
       <View style={styles.profileSection}>

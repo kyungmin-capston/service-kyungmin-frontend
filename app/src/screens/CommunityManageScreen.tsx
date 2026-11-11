@@ -149,14 +149,14 @@ export function CommunityManageScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View id="community-manage-header">
         <TouchableOpacity
-          style={styles.backButton}
+          id="community-manage-back-button"
           onPress={() => navigate(`/board/${communityId}`)}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>커뮤니티 관리</Text>
+        <Text id="community-manage-header-title">커뮤니티 관리</Text>
       </View>
 
       <ScrollView style={styles.scrollContainer}>

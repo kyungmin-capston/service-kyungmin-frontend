@@ -184,15 +184,15 @@ export function WalkResultScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View id="walk-result-screen-header">
         <TouchableOpacity
-          style={styles.backButton}
+          id="walk-result-back-button"
           onPress={() => isHistoricalResult ? returnToHistory() : navigate(-1)}
         >
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>{isHistoricalResult ? "산책 상세 기록" : "산책 결과"}</Text>
-        <View style={styles.headerSpacer} />
+        <Text id="walk-result-header-title">{isHistoricalResult ? "산책 상세 기록" : "산책 결과"}</Text>
+        <View id="walk-result-header-spacer" />
       </View>
 
       <ScrollView style={styles.content}>

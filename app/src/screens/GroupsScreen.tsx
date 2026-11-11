@@ -72,8 +72,8 @@ export function GroupsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>모임</Text>
+      <View id="groups-screen-header">
+        <Text id="groups-screen-header-title">모임</Text>
       </View>
 
       <ScrollView

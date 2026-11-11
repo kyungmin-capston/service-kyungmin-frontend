@@ -497,13 +497,12 @@ export function WalkScreen() {
 
 
 
-      <View style={styles.header}>
-
-        <Text style={styles.title}>산책</Text>
+      <View id="walk-screen-header">
+        <Text id="walk-screen-header-title">산책</Text>
 
         {isWalkMockEnabled() && (
 
-          <Text style={styles.mockBadge}>시뮬레이션 모드 (VITE_WALK_MOCK)</Text>
+          <Text id="walk-screen-header-badge">시뮬레이션 모드 (VITE_WALK_MOCK)</Text>
 
         )}
 
@@ -708,5 +707,3 @@ export function WalkScreen() {
   );
 
 }
-
-

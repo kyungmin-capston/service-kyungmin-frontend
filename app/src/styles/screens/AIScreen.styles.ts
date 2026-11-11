@@ -19,24 +19,6 @@ export const chatPalette = {
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: chatPalette.bg, minHeight: 0 },
-  header: {
-    backgroundColor: colors.white,
-    flexDirection: "row", alignItems: "center", gap: 11,
-    paddingHorizontal: 18, paddingTop: 19, paddingBottom: 16,
-    borderBottomWidth: 1, borderBottomColor: "#ECF0EC",
-  },
-  brandIcon: {
-    width: 43, height: 43, borderRadius: 15, backgroundColor: chatPalette.green,
-    alignItems: "center", justifyContent: "center",
-  },
-  headerTitleWrap: { flex: 1, gap: 4 },
-  headerTitle: { fontSize: 18, fontWeight: "800", color: chatPalette.ink },
-  headerSubtitle: { fontSize: 11, color: chatPalette.muted },
-  demoBadge: {
-    paddingVertical: 6, paddingHorizontal: 9, borderRadius: 999,
-    backgroundColor: chatPalette.greenLight,
-  },
-  demoBadgeText: { color: chatPalette.greenDark, fontSize: 10, fontWeight: "800", letterSpacing: 0.7 },
   petArea: { paddingHorizontal: 18, paddingTop: 16, paddingBottom: 14, backgroundColor: chatPalette.paper, gap: 10, zIndex: 2 },
   sectionEyebrow: { color: chatPalette.muted, fontSize: 11, fontWeight: "700" },
   petCard: {

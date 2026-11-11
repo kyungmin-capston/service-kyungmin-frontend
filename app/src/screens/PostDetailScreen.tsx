@@ -272,19 +272,19 @@ export function PostDetailScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View id="post-detail-screen-header">
         <TouchableOpacity
-          style={styles.backButton}
+          id="walk-result-back-button"
           onPress={() => navigate(-1)}
         >
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>게시글</Text>
+        <Text id="walk-result-header-title">게시글</Text>
         {isAuthor || canDelete ? (
-          <View style={styles.headerActions}>
+          <View id="post-detail-header-actions">
             {isAuthor ? (
               <TouchableOpacity
-                style={styles.headerActionButton}
+                id="post-detail-header-action-button-edit"
                 onPress={() => navigate(`/post/${post.id}/edit`)}
                 disabled={deleting}
               >
@@ -293,7 +293,7 @@ export function PostDetailScreen() {
             ) : null}
             {canDelete ? (
               <TouchableOpacity
-                style={styles.headerActionButton}
+                id="post-detail-header-action-button-delete"
                 onPress={() => void handleDeletePost()}
                 disabled={deleting}
               >
@@ -302,7 +302,7 @@ export function PostDetailScreen() {
             ) : null}
           </View>
         ) : (
-          <View style={styles.headerSpacer} />
+          <View id="post-detail-header-spacer" />
         )}
       </View>
 

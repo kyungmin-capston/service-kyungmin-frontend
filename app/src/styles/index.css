@@ -2,6 +2,11 @@
 @import './globals.css';
 @import './tailwind.css';
 @import './theme.css';
+@import './headers.css';
+
+html {
+  scrollbar-gutter: stable;
+}
 
 /* React Native Web styles */
 body {
@@ -16,4 +21,8 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+#home-scroll {
+  scrollbar-gutter: stable;
 }

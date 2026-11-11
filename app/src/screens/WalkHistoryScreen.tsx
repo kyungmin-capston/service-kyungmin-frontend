@@ -255,27 +255,27 @@ export function WalkHistoryScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View id="walk-history-header">
         <TouchableOpacity
-          style={styles.backButton}
+          id="walk-history-back-button"
           onPress={() => navigate("/walk", { state: { pet: selectedPet ?? undefined } })}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
-        <View style={styles.headerContent}>
+        <View id="walk-history-header-content">
           {petImageUrl && selectedPet ? (
             <ImageWithFallback
               key={selectedPet.id}
               src={petImageUrl}
               alt={selectedPet.petName}
-              style={styles.headerAvatar}
+              id="walk-history-header-avatar"
             />
           ) : (
-            <View style={styles.headerAvatarPlaceholder}>
+            <View id="walk-history-header-avatar-placeholder">
               <PawPrint size={18} color={colors.white} />
             </View>
           )}
-          <Text style={styles.headerTitle} numberOfLines={1}>
+          <Text id="walk-history-header-title" numberOfLines={1}>
             {selectedPet ? `${selectedPet.petName} 산책 기록` : "산책 기록"}
           </Text>
         </View>

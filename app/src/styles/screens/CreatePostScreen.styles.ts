@@ -7,28 +7,6 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.backgroundCream,
   },
-  header: {
-    backgroundColor: colors.dark,
-    paddingTop: spacing.xxxl,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    borderBottomLeftRadius: borderRadius.xxxl,
-    borderBottomRightRadius: borderRadius.xxxl,
-  },
-  headerAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: borderRadius.xxl,
-    backgroundColor: colors.gray200,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: colors.white,
-  },
   scrollContainer: {
     flex: 1,
   },

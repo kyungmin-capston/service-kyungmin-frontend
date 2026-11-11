@@ -311,17 +311,17 @@ export function HomeScreen() {
   return (
     <View style={styles.container}>
       {/* 헤더 */}
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerLabel}>Location</Text>
-          <View style={styles.locationRow}>
-            <Text style={styles.locationText}>{profileLocationText}</Text>
+      <View id="home-screen-header">
+        <View id="home-screen-header-content">
+          <Text id="home-screen-header-label">Location</Text>
+          <View id="home-screen-location-row">
+            <Text id="home-screen-location-text">{profileLocationText}</Text>
             <MapPin size={16} color={colors.white} />
           </View>
         </View>
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
+      <ScrollView id="home-scroll" style={styles.scrollContainer}>
         {/* 검색창 */}
         <TouchableOpacity
           style={styles.searchContainer}
@@ -404,7 +404,7 @@ export function HomeScreen() {
         {/* 탭 */}
         <View style={styles.tabsContainer}>
           {[
-            { key: "hot", label: "🔥 hot 모임" },
+            { key: "hot", label: "🔥 hot" },
             { key: "posts", label: "인기있는 게시물" },
           ].map((tab) => (
             <TouchableOpacity
@@ -452,7 +452,7 @@ export function HomeScreen() {
                     />
                     {community.isHot && (
                       <View style={styles.hotBadge}>
-                        <Text style={styles.hotBadgeText}>🔥 hot</Text>
+                        <Text style={styles.hotBadgeText}>🔥 HOT</Text>
                       </View>
                     )}
                     <View style={styles.membersBadge}>

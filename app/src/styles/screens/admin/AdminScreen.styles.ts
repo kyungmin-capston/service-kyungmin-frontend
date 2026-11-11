@@ -7,41 +7,6 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.backgroundCream,
   },
 
-  // 헤더
-  header: {
-    backgroundColor: colors.white,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray200,
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: colors.textPrimary,
-    marginBottom: spacing.md,
-  },
-  headerTitleNoMargin: {
-    fontSize: 22,
-    fontWeight: "700",
-    color: colors.textPrimary,
-  },
-  backRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  backText: {
-    fontSize: 14,
-    color: colors.textSecondary,
-  },
 
   // 검색바
   searchRow: {

@@ -97,15 +97,15 @@ export function AIScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.brandIcon}>
+      <View id="ai-screen-header">
+        <View id="ai-screen-brand-icon">
           <PawPrint size={23} color={chatPalette.white} />
         </View>
-        <View style={styles.headerTitleWrap}>
-          <Text style={styles.headerTitle}>AI 건강 도우미</Text>
-          <Text style={styles.headerSubtitle}>반려동물과 함께하는 건강한 일상</Text>
+        <View id="ai-screen-header-title-wrap">
+          <Text id="ai-screen-header-title">AI 건강 도우미</Text>
+          <Text id="ai-screen-header-subtitle">반려동물과 함께하는 건강한 일상</Text>
         </View>
-        <View style={styles.demoBadge}><Text style={styles.demoBadgeText}>DEMO</Text></View>
+        <View id="ai-screen-demo-badge"><Text id="ai-screen-demo-badge-text">DEMO</Text></View>
       </View>
 
       <View style={styles.petArea}>

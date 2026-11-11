@@ -13,30 +13,6 @@ export const commonStyles = StyleSheet.create({
     backgroundColor: colors.backgroundCream,
   },
 
-  // Headers
-  header: {
-    padding: spacing.lg,
-    backgroundColor: colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray200,
-  },
-  headerDark: {
-    backgroundColor: colors.dark,
-    paddingTop: spacing.xxxl,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-  },
-  headerTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: colors.textPrimary,
-  },
-  headerTitleLight: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: colors.white,
-  },
-
   // Cards
   card: {
     backgroundColor: colors.white,

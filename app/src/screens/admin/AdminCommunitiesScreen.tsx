@@ -42,8 +42,8 @@ export function AdminCommunitiesScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>커뮤니티 관리</Text>
+      <View id="admin-screen-header">
+        <Text id="admin-screen-header-title">커뮤니티 관리</Text>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
             <Search size={16} />

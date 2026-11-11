@@ -112,8 +112,8 @@ export function AdminRegionsScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, styles.headerRow]}>
-        <Text style={styles.headerTitleNoMargin}>지역 관리</Text>
+      <View id="admin-screen-header-row">
+        <Text id="admin-screen-header-title-no-margin">지역 관리</Text>
         <TouchableOpacity style={styles.addButton} onPress={openCreateRegion}>
           <Plus size={16} color={colors.white} />
           <Text style={styles.addButtonText}>지역 추가</Text>

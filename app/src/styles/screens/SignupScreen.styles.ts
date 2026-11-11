@@ -27,26 +27,6 @@ export const styles = StyleSheet.create({
     paddingBottom: spacing.xxxl,
   },
 
-  // 헤더
-  header: {
-    alignItems: "center",
-    marginBottom: spacing.xl,
-  },
-  headerEmoji: {
-    fontSize: 48,
-    marginBottom: spacing.sm,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    textAlign: "center",
-  },
 
   // 카드 섹션
   card: {

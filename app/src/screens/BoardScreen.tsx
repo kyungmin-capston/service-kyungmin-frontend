@@ -238,16 +238,16 @@ export function BoardScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View id="board-screen-header">
         <TouchableOpacity
-          style={styles.backButton}
+          id="board-screen-back-button"
           onPress={handleNavigateBack}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
-        <View style={styles.headerContent}>
-          <View style={styles.headerTitleWrap}>
-            <Text style={styles.headerTitle}>게시판</Text>
+        <View id="board-screen-header-content">
+          <View id="board-screen-header-title-wrap">
+            <Text id="board-screen-header-title">게시판</Text>
           </View>
           {isJoined !== null ? (
             <View style={styles.membershipRow}>
@@ -477,4 +477,3 @@ export function BoardScreen() {
     </View>
   );
 }
-
