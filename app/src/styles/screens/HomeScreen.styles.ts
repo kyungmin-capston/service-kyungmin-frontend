@@ -10,28 +10,12 @@ export const styles = StyleSheet.create({
     flex: 1,
   },
 
-  // 검색창
-  searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.gray100,
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    margin: spacing.lg,
-    gap: spacing.sm,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 14,
-    color: colors.textPrimary,
-  },
-
   // 펫 카드
   dogCardWrapper: {
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: spacing.lg,
+    marginTop: spacing.lg,
     marginBottom: spacing.lg,
     gap: spacing.sm,
   },
@@ -121,9 +105,13 @@ export const styles = StyleSheet.create({
   // 탭
   tabsContainer: {
     flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
     marginBottom: spacing.lg,
+  },
+  tabsContainerWithSort: {
+    marginBottom: spacing.lg + spacing.sm,
   },
   tab: {
     backgroundColor: colors.gray100,
@@ -144,12 +132,6 @@ export const styles = StyleSheet.create({
   },
 
   // 정렬 필터
-  sortRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.sm,
-  },
   sortButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -160,6 +142,9 @@ export const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
     borderWidth: 1,
     borderColor: colors.gray200,
+  },
+  sortButtonInline: {
+    marginLeft: "auto",
   },
   sortButtonText: {
     fontSize: 13,
@@ -179,9 +164,9 @@ export const styles = StyleSheet.create({
   },
   boardCard: {
     width: "46%",
-    height: 150,
+    height: 140,
     padding: spacing.sm,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.md,
     marginHorizontal: spacing.sm,
     backgroundColor: colors.white,
     borderRadius: borderRadius.lg,
@@ -204,8 +189,6 @@ export const styles = StyleSheet.create({
   },
   hotBadge: {
     position: "absolute",
-    top: spacing.sm,
-    left: spacing.sm,
     borderRadius: borderRadius.lg,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
@@ -350,111 +333,6 @@ export const styles = StyleSheet.create({
     color: colors.primary,
   },
 
-  // 검색 오버레이
-  searchOverlay: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.backgroundCream,
-    zIndex: 50,
-  },
-  searchOverlayHeader: {
-    backgroundColor: colors.dark,
-    paddingTop: spacing.xxxl,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  searchOverlayInput: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255,255,255,0.15)",
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: spacing.sm,
-  },
-  searchOverlayInputText: {
-    flex: 1,
-    fontSize: 15,
-    color: colors.white,
-  },
-  searchOverlayCancelText: {
-    color: colors.white,
-    fontSize: 15,
-  },
-  searchFilterRow: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray200,
-  },
-  searchFilterChip: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.full,
-    borderWidth: 1,
-    borderColor: colors.gray200,
-    backgroundColor: colors.white,
-    marginRight: spacing.sm,
-  },
-  searchFilterChipActive: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primaryLight,
-  },
-  searchFilterChipText: {
-    fontSize: 13,
-    color: colors.textSecondary,
-  },
-  searchFilterChipTextActive: {
-    color: colors.primary,
-  },
-  searchButton: {
-    marginHorizontal: spacing.lg,
-    marginTop: spacing.md,
-    backgroundColor: colors.primary,
-    borderRadius: borderRadius.lg,
-    paddingVertical: spacing.md,
-    alignItems: "center",
-  },
-  searchButtonText: {
-    color: colors.white,
-    fontWeight: "700",
-    fontSize: 15,
-  },
-  searchResultItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray200,
-    backgroundColor: colors.white,
-    marginBottom: 1,
-    gap: spacing.md,
-  },
-  searchResultImage: {
-    width: 52,
-    height: 52,
-    borderRadius: borderRadius.md,
-  },
-  searchResultTitle: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: colors.textPrimary,
-  },
-  searchResultMeta: {
-    fontSize: 12,
-    color: colors.textTertiary,
-    marginTop: 2,
-  },
-
   // 펫 등록 모달
   petModalOverlay: {
     flex: 1,
@@ -537,24 +415,6 @@ export const styles = StyleSheet.create({
   emptyStateText: {
     color: colors.textSecondary,
     fontSize: 14,
-  },
-  // floatingButton
-
-  floatingButton: {
-    position: "absolute",
-    bottom: spacing.xl,
-    right: spacing.xl,
-    backgroundColor: colors.accentYellow,
-    borderRadius: borderRadius.full,
-    width: 60,
-    height: 60,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
   },
   // 알러지 태그
   allergyInputRow: {
