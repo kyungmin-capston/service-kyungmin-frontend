@@ -319,7 +319,7 @@ export function PostDetailScreen() {
           </View>
 
           {post.title ? (
-            <Text style={[classStyle("post-detail-screen__post-content"), { fontWeight: "600" }]}>
+            <Text style={classStyle("post-detail-screen__post-content", "post-detail-screen__post-title-text")}>
               {post.title}
             </Text>
           ) : null}

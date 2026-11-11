@@ -265,12 +265,10 @@ export function GroupsScreen() {
 
             <View style={classStyle("groups-screen__search-dropdown-wrapper")}>
               <TouchableOpacity
-                style={[
-                  classStyle(
-                    "groups-screen__search-dropdown-half",
-                  ),
-                  !selectedRegion || details.length === 0 ? { opacity: 0.85 } : null,
-                ]}
+                style={classStyle(
+                  "groups-screen__search-dropdown-half",
+                  (!selectedRegion || details.length === 0) && "groups-screen__search-dropdown-half-disabled",
+                )}
                 onPress={() => {
                   if (!selectedRegion || details.length === 0) return;
                   setShowDetailDropdown((prev) => !prev);

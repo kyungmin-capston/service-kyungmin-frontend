@@ -121,9 +121,9 @@ export function AdminRegionsScreen() {
       </View>
 
       {loading ? (
-        <ActivityIndicator style={{ marginTop: 40 }} />
+        <ActivityIndicator style={classStyle("admin-screen__loading")} />
       ) : (
-        <ScrollView style={{ flex: 1, padding: 16 }}>
+        <ScrollView style={classStyle("admin-screen__list", "admin-screen__region-list")}>
           {regions.map((region) => (
             <View key={region.id} style={classStyle("admin-screen__region-card")}>
               <View style={classStyle("admin-screen__region-row")}>

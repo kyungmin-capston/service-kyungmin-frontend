@@ -136,7 +136,7 @@ export function CommunityManageScreen() {
     return (
       <View style={classStyle("community-manage-screen__container", "community-manage-screen__center")}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={{ marginTop: 12, color: colors.textSecondary }}>
+        <Text style={classStyle("community-manage-screen__loading-text")}>
           불러오는 중...
         </Text>
       </View>

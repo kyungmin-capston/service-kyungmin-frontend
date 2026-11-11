@@ -5,6 +5,7 @@ import { Trash2, Search, RefreshCw, Users, Tag, ChevronRight } from "lucide-reac
 import { searchCommunities, deleteCommunity } from "@/services";
 import type { CommunityDTO } from "@/types/community";
 import { classStyle } from "@/styles/classNames";
+import { colors } from "@/styles";
 
 export function AdminCommunitiesScreen() {
   const navigate = useNavigate();
@@ -92,9 +93,9 @@ export function AdminCommunitiesScreen() {
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : communities.length === 0 ? (
           <View style={classStyle("admin-screen__empty-container")}>
             <Text style={classStyle("admin-screen__empty-text")}>커뮤니티가 없어요</Text>
@@ -109,10 +110,10 @@ export function AdminCommunitiesScreen() {
             >
               <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-narrow")}>{c.id}</Text>
               <View style={classStyle("admin-screen__col-normal", "admin-screen__row-title-cell")}>
-                <Text style={[classStyle("admin-screen__table-cell"), { flex: 1 }]} numberOfLines={1}>
+                <Text style={classStyle("admin-screen__table-cell", "admin-screen__col-fill")} numberOfLines={1}>
                   {c.communityName}
                 </Text>
-                <ChevronRight size={14} color="#999" />
+                <ChevronRight size={14} color={colors.textTertiary} />
               </View>
               <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")} numberOfLines={1}>
                 {c.simpleIntroduce}
@@ -128,7 +129,7 @@ export function AdminCommunitiesScreen() {
                   style={classStyle("admin-screen__row-action-button")}
                   onPress={() => navigate(`/admin/communities/${c.id}/members`)}
                 >
-                  <Users size={14} color="#fff" />
+                  <Users size={14} color={colors.white} />
                   <Text style={classStyle("admin-screen__row-action-button-text")}>회원</Text>
                 </TouchableOpacity>
               </View>
@@ -137,7 +138,7 @@ export function AdminCommunitiesScreen() {
                   style={classStyle("admin-screen__row-action-button")}
                   onPress={() => navigate(`/admin/communities/${c.id}/categories`)}
                 >
-                  <Tag size={14} color="#fff" />
+                  <Tag size={14} color={colors.white} />
                   <Text style={classStyle("admin-screen__row-action-button-text")}>카테고리</Text>
                 </TouchableOpacity>
               </View>
@@ -146,7 +147,7 @@ export function AdminCommunitiesScreen() {
                   style={classStyle("admin-screen__delete-icon-button")}
                   onPress={() => void handleDelete(c.id, c.communityName)}
                 >
-                  <Trash2 size={16} color="#F44336" />
+                  <Trash2 size={16} color={colors.error} />
                 </TouchableOpacity>
               </View>
             </TouchableOpacity>

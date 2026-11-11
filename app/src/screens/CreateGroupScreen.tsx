@@ -84,7 +84,7 @@ export function CreateGroupScreen() {
       <ScrollView style={classStyle("create-group-screen__scroll-container")}>
         {/* 지역 선택 - 처음부터 나란히 */}
         <View style={classStyle("create-group-screen__location-row")}>
-        <View style={{ flex: 1 }}>
+        <View style={classStyle("create-group-screen__location-field")}>
           <CategorySelect
             categories={regionOptions}
             value={selectedRegionId}
@@ -97,7 +97,7 @@ export function CreateGroupScreen() {
             variant="inline"
           />
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={classStyle("create-group-screen__location-field")}>
         <CategorySelect
           categories={detailOptions}
           value={selectedDetailId}

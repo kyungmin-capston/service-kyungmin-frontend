@@ -516,7 +516,7 @@ export function HomeScreen() {
   <Text style={classStyle("home-screen__pet-modal-label")}>알러지</Text>
   <View style={classStyle("home-screen__allergy-input-row")}>
     <TextInput
-      style={[classStyle("home-screen__pet-modal-input"), { flex: 1 }]}
+      style={classStyle("home-screen__pet-modal-input", "home-screen__allergy-input")}
       placeholder="예) 토마토"
       placeholderTextColor={colors.placeholder}
       value={allergyInput}

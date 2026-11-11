@@ -12,7 +12,7 @@ import { useNavigate } from "react-router";
 import axios from "axios";
 import { getRegionDetails, getRegions, signup } from "@/services";
 import type { RegionDetailDTO, RegionDTO } from "@/types/region";
-import { classStyle } from "@/styles/classNames";
+import { classStyle, classNames } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { PASSWORD_PLACEHOLDER, validatePassword } from "@/utils/passwordValidation";
 
@@ -196,8 +196,7 @@ export function SignupScreen() {
             <Text style={classStyle("signup-screen__label")}>지역</Text>
           </View>
           <select
-            className="signup-screen__select"
-            style={{ color: region ? "#000" : colors.placeholder }}
+            className={classNames("signup-screen__select", !region && "signup-screen__select-empty")}
             value={region}
             onChange={(e) => handleRegionChange(e.target.value)}
             disabled={submitting}
@@ -211,8 +210,7 @@ export function SignupScreen() {
             <Text style={classStyle("signup-screen__label")}>상세 지역</Text>
           </View>
           <select
-            className="signup-screen__select"
-            style={{ color: regionDetail ? "#000" : colors.placeholder }}
+            className={classNames("signup-screen__select", !regionDetail && "signup-screen__select-empty")}
             value={regionDetail}
             onChange={(e) => setRegionDetail(e.target.value)}
             disabled={submitting || !region}

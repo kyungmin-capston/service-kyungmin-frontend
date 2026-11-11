@@ -168,4 +168,17 @@
   &__submit-button-text {
     @include action-submit-text;
   }
+
+  // 수정 화면 로딩
+  &__loading-container {
+    @include flex-center;
+  }
+
+  &__loading-text {
+    @include loading-text;
+  }
+
+  &__submit-button-disabled {
+    opacity: 0.6;
+  }
 }

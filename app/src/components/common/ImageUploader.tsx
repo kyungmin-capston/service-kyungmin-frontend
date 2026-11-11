@@ -305,9 +305,7 @@ export function ImageUploader({
               {cropSelection.size > 0 && (
                 <View
                   style={[
-                    classStyle(
-                      "image-uploader__crop-selection",
-                    ),
+                    classStyle("image-uploader__crop-selection"),
                     {
                       left: cropSelection.x,
                       top: cropSelection.y,

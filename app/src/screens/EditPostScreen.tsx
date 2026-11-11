@@ -117,14 +117,9 @@ export function EditPostScreen() {
 
   if (loading) {
     return (
-      <View style={[
-        classStyle(
-          "create-post-screen__container",
-        ),
-        { justifyContent: "center", alignItems: "center" },
-      ]}>
+      <View style={classStyle("create-post-screen__container", "create-post-screen__loading-container")}>
         <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={{ marginTop: 12, color: colors.textSecondary }}>불러오는 중...</Text>
+        <Text style={classStyle("create-post-screen__loading-text")}>불러오는 중...</Text>
       </View>
     );
   }
@@ -196,7 +191,7 @@ export function EditPostScreen() {
           <Text style={classStyle("create-post-screen__cancel-button-text")}>취소</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[classStyle("create-post-screen__submit-button"), submitting && { opacity: 0.6 }]}
+          style={classStyle("create-post-screen__submit-button", submitting && "create-post-screen__submit-button-disabled")}
           onPress={() => void handleSubmit()}
           disabled={submitting}
         >

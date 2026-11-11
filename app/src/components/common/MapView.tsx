@@ -26,11 +26,6 @@ interface MapViewProps {
   initialPosition?: GeolocationPosition;
 }
 
-const containerStyle = {
-  width: "100%",
-  height: "100%",
-};
-
 const defaultCenter = {
   lat: 37.5665,
   lng: 126.9780,
@@ -198,27 +193,16 @@ export function MapView({
   }
 
   return (
-    <View style={{ flex: 1, width: "100%", height: "100%" }}>
+    <View style={classStyle("map-view__container")}>
       {isWalkMockEnabled() && isTracking && (
-        <View
-          style={{
-            position: "absolute",
-            top: 8,
-            left: 8,
-            zIndex: 2,
-            backgroundColor: colors.warning,
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            borderRadius: 8,
-          }}
-        >
-          <Text style={{ fontSize: 12, fontWeight: "600", color: colors.white }}>
+        <View style={classStyle("map-view__mock-badge")}>
+          <Text style={classStyle("map-view__mock-badge-text")}>
             시뮬레이션 GPS
           </Text>
         </View>
       )}
     <GoogleMap
-      mapContainerStyle={containerStyle}
+      mapContainerClassName="map-view__google-map"
       center={initialPath && initialPath.length > 0 ? undefined : currentLocation}
       zoom={16}
       onLoad={onLoad}

@@ -4,6 +4,7 @@ import { Trash2, Search, RefreshCw } from "lucide-react";
 import { getUsers, deleteUser } from "@/services";
 import type { UserDTO } from "@/types/user";
 import { classStyle } from "@/styles/classNames";
+import { colors } from "@/styles";
 
 export function AdminUsersScreen() {
   const [users, setUsers] = useState<UserDTO[]>([]);
@@ -74,9 +75,9 @@ export function AdminUsersScreen() {
         <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-narrow")}></Text>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : users.length === 0 ? (
           <View style={classStyle("admin-screen__empty-container")}>
             <Text style={classStyle("admin-screen__empty-text")}>회원이 없어요</Text>
@@ -91,7 +92,7 @@ export function AdminUsersScreen() {
               <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")}>{user.region ?? "-"}</Text>
               <Text style={classStyle("admin-screen__table-cell-small", "admin-screen__col-normal")}>{user.createdAt?.slice(0, 10) ?? "-"}</Text>
               <TouchableOpacity style={classStyle("admin-screen__delete-button")} onPress={() => handleDelete(user.id, user.userName)}>
-                <Trash2 size={16} color="#F44336" />
+                <Trash2 size={16} color={colors.error} />
               </TouchableOpacity>
             </View>
           ))

@@ -91,4 +91,16 @@
   &__content {
     flex: 1;
   }
+
+  &__sidebar-open {
+    width: 220px;
+  }
+
+  &__sidebar-collapsed {
+    width: 60px;
+  }
+
+  &__home-icon {
+    font-size: $font-size-xl;
+  }
 }

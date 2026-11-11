@@ -387,9 +387,7 @@ export function WalkHistoryScreen() {
                       {item.walkDistance > 0 ? (
                         <View
                           style={[
-                            classStyle(
-                              "walk-history-screen__walk-bar",
-                            ),
+                            classStyle("walk-history-screen__walk-bar"),
                             { height: getWalkDistanceBarHeight(item.walkDistance, maxDistance) },
                             { backgroundColor: getWalkLevelDisplay(item.walkData?.intensityLevel)?.color ?? colors.backgroundBeige },
                           ]}
@@ -402,9 +400,7 @@ export function WalkHistoryScreen() {
                     )}>
                       <Text
                         style={[
-                          classStyle(
-                            "walk-history-screen__date-text",
-                          ),
+                          classStyle("walk-history-screen__date-text"),
                           selectedDate === item.date ? classStyle("walk-history-screen__date-text-active") : null,
                         ]}
                       >
@@ -504,9 +500,7 @@ export function WalkHistoryScreen() {
                           {walkLevel ? (
                             <Text
                               style={[
-                                classStyle(
-                                  "walk-history-screen__walk-level-badge",
-                                ),
+                                classStyle("walk-history-screen__walk-level-badge"),
                                 { color: walkLevel.color, borderColor: walkLevel.color },
                               ]}
                               accessibilityLabel={`산책 강도 ${walkLevel.label}`}

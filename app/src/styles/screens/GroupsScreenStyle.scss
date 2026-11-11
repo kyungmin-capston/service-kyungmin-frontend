@@ -443,4 +443,8 @@
     color: $color-text-tertiary;
     font-size: $font-size-md;
   }
+
+  &__search-dropdown-half-disabled {
+    opacity: 0.85;
+  }
 }

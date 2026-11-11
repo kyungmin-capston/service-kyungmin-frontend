@@ -312,4 +312,10 @@
     font-size: $font-size-xl;
     font-weight: $font-weight-bold;
   }
+
+  &__selected-pet-text {
+    margin-top: $spacing-xs;
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+  }
 }

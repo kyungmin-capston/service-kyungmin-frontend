@@ -486,7 +486,7 @@ export function WalkScreen() {
 
         {!petsConfirmed && !petsLoading && (
 
-          <Text style={{ marginTop: 4, fontSize: 13, color: colors.textSecondary }}>
+          <Text style={classStyle("walk-screen__selected-pet-text")}>
 
             산책할 펫: {selectedPetLabel || "미선택"}
 

@@ -103,7 +103,7 @@ export function AdminCommunityCategoriesScreen() {
           style={classStyle("admin-screen-back-row")}
           onPress={() => navigate("/admin/communities")}
         >
-          <ArrowLeft size={18} color="#333" />
+          <ArrowLeft size={18} color={colors.textPrimary} />
           <Text style={classStyle("admin-screen-back-text")}>커뮤니티 관리</Text>
         </TouchableOpacity>
         <View style={classStyle("admin-screen-header-row")}>
@@ -138,9 +138,9 @@ export function AdminCommunityCategoriesScreen() {
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : categories.length === 0 ? (
           <View style={classStyle("admin-screen__empty-container")}>
             <Text style={classStyle("admin-screen__empty-text")}>카테고리가 없어요</Text>
@@ -165,7 +165,7 @@ export function AdminCommunityCategoriesScreen() {
                   style={classStyle("admin-screen__delete-icon-button")}
                   onPress={() => void handleDelete(cat.id, cat.name)}
                 >
-                  <Trash2 size={16} color="#F44336" />
+                  <Trash2 size={16} color={colors.error} />
                 </TouchableOpacity>
               </View>
             </View>

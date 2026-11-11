@@ -16,3 +16,9 @@
   border-top-width: 1px;
   border-top-color: $color-gray-200;
 }
+
+// 로딩 중 안내 문구 (ActivityIndicator 아래)
+@mixin loading-text {
+  margin-top: $spacing-md;
+  color: $color-text-secondary;
+}

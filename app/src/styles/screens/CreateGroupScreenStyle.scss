@@ -101,4 +101,8 @@
   &__submit-button-text {
     @include action-submit-text;
   }
+
+  &__location-field {
+    flex: 1;
+  }
 }

@@ -161,4 +161,8 @@
     padding: $spacing-xl;
     flex: 1;
   }
+
+  &__loading-text {
+    @include loading-text;
+  }
 }

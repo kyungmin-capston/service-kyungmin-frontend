@@ -289,7 +289,7 @@ export function WalkResultScreen() {
           )}
         </View>
 
-        <View style={{ height: 260, width: "100%", marginTop: 12 }}>
+        <View style={classStyle("walk-result-screen__map-container")}>
           {path.length === 0 ? (
             <Text style={classStyle("walk-result-screen__detail-status-text")}>저장된 GPS 경로가 없습니다.</Text>
           ) : import.meta.env.VITE_KAKAO_MAP_API_KEY ? (

@@ -5,6 +5,7 @@ import { ArrowLeft, Trash2, RefreshCw } from "lucide-react";
 import { getCommunity, getPosts, deletePost } from "@/services";
 import type { PostDTO } from "@/types/post";
 import { classStyle } from "@/styles/classNames";
+import { colors } from "@/styles";
 
 export function AdminPostsScreen() {
   const navigate = useNavigate();
@@ -64,7 +65,7 @@ export function AdminPostsScreen() {
           style={classStyle("admin-screen-back-row")}
           onPress={() => navigate("/admin/communities")}
         >
-          <ArrowLeft size={18} color="#333" />
+          <ArrowLeft size={18} color={colors.textPrimary} />
           <Text style={classStyle("admin-screen-back-text")}>커뮤니티 관리</Text>
         </TouchableOpacity>
         <View style={classStyle("admin-screen-header-row")}>
@@ -86,9 +87,9 @@ export function AdminPostsScreen() {
         <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-narrow")}></Text>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : posts.length === 0 ? (
           <View style={classStyle("admin-screen__empty-container")}>
             <Text style={classStyle("admin-screen__empty-text")}>게시글이 없어요</Text>
@@ -115,7 +116,7 @@ export function AdminPostsScreen() {
                   handleDelete(post.id, post.title ?? post.content ?? "")
                 }
               >
-                <Trash2 size={16} color="#F44336" />
+                <Trash2 size={16} color={colors.error} />
               </TouchableOpacity>
             </View>
           ))

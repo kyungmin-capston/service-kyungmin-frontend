@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { View, Text } from "react-native";
 import { colors } from "@/styles";
-import { classStyle } from "@/styles/classNames";
+import { classStyle, classNames } from "@/styles/classNames";
 import { useKakaoMaps } from "@/hooks/useKakaoMaps";
 import type { WalkPathPoint } from "@/types/walk";
 import {
@@ -293,12 +293,7 @@ export function KakaoMapView({
     return (
       <View style={classStyle("map-view__error-container")}>
         <Text style={classStyle("map-view__error-text")}>카카오맵을 불러올 수 없습니다</Text>
-        <Text style={[
-          classStyle(
-            "map-view__error-text",
-          ),
-          { marginTop: 8, textAlign: "center", paddingHorizontal: 16 },
-        ]}>
+        <Text style={classStyle("map-view__error-text", "map-view__error-detail")}>
           {loadError}
         </Text>
       </View>
@@ -306,39 +301,22 @@ export function KakaoMapView({
   }
 
   return (
-    <View style={{ flex: 1, width: "100%", height: "100%", minHeight: 200 }}>
+    <View style={classStyle("map-view__container", "map-view__container-kakao")}>
       {!isLoaded && (
-        <View style={[classStyle("map-view__loading-container"), { position: "absolute", inset: 0, zIndex: 1 }]}>
+        <View style={classStyle("map-view__loading-container", "map-view__loading-overlay")}>
           <Text style={classStyle("map-view__loading-text")}>지도 로딩 중...</Text>
         </View>
       )}
       {isWalkMockEnabled() && isTracking && (
-        <View
-          style={{
-            position: "absolute",
-            top: 8,
-            left: 8,
-            zIndex: 2,
-            backgroundColor: colors.warning,
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            borderRadius: 8,
-          }}
-        >
-          <Text style={{ fontSize: 12, fontWeight: "600", color: colors.white }}>
+        <View style={classStyle("map-view__mock-badge")}>
+          <Text style={classStyle("map-view__mock-badge-text")}>
             시뮬레이션 GPS
           </Text>
         </View>
       )}
       <div
         ref={mapContainerRef}
-        style={{
-          width: "100%",
-          height: "100%",
-          minHeight: 240,
-          flex: 1,
-          visibility: isLoaded ? "visible" : "hidden",
-        }}
+        className={classNames("map-view__kakao-map", !isLoaded && "map-view__kakao-map-hidden")}
       />
     </View>
   );

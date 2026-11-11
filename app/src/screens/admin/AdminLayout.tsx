@@ -19,7 +19,7 @@ export function AdminLayout() {
   return (
     <View style={classStyle("admin-layout__container")}>
       {/* 사이드바 */}
-      <View style={[classStyle("admin-layout__sidebar"), { width: sidebarOpen ? 220 : 60 }]}>
+      <View style={classStyle("admin-layout__sidebar", sidebarOpen ? "admin-layout__sidebar-open" : "admin-layout__sidebar-collapsed")}>
         {/* 헤더 */}
         <View style={classStyle(sidebarOpen ? "admin-layout__sidebar-header" : "admin-layout__sidebar-header-center")}>
           {sidebarOpen && (
@@ -68,7 +68,7 @@ export function AdminLayout() {
 
         {/* 홈으로 */}
         <TouchableOpacity style={classStyle("admin-layout__home-button")} onPress={() => navigate("/home")}>
-          <Text style={{ fontSize: 16 }}>🏠</Text>
+          <Text style={classStyle("admin-layout__home-icon")}>🏠</Text>
           {sidebarOpen && <Text style={classStyle("admin-layout__home-button-text")}>홈으로</Text>}
         </TouchableOpacity>
       </View>

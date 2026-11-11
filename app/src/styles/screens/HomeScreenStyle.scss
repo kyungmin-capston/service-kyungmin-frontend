@@ -426,4 +426,8 @@
     color: $color-text-tertiary;
     margin-top: $spacing-xs;
   }
+
+  &__allergy-input {
+    flex: 1;
+  }
 }

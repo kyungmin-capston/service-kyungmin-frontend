@@ -374,4 +374,21 @@
     @include flex-center;
     flex: 1;
   }
+
+  // 목록 스크롤 영역
+  &__list {
+    flex: 1;
+  }
+
+  &__region-list {
+    padding: $spacing-lg;
+  }
+
+  &__loading {
+    margin-top: 40px;
+  }
+
+  &__col-fill {
+    flex: 1;
+  }
 }
