@@ -169,10 +169,10 @@ export function SignupScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* 헤더 */}
-        <View style={styles.header}>
-          <Text style={styles.headerEmoji}>🐾</Text>
-          <Text style={styles.title}>회원가입</Text>
-          <Text style={styles.subtitle}>필수 항목을 입력하고 가입을 완료하세요.</Text>
+        <View id="signup-screen-header">
+          <Text id="signup-screen-header-emoji">🐾</Text>
+          <Text id="auth-screen-header-title">회원가입</Text>
+          <Text id="auth-screen-header-subtitle">필수 항목을 입력하고 가입을 완료하세요.</Text>
         </View>
 
         {/* 필수 항목 카드 */}

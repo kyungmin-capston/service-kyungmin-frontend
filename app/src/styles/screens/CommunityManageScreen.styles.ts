@@ -6,24 +6,6 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.backgroundCream,
   },
-  header: {
-    backgroundColor: colors.dark,
-    paddingTop: spacing.xxxl,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  backButton: {
-    padding: spacing.sm,
-    marginRight: spacing.sm,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: colors.white,
-    flex: 1,
-  },
   scrollContainer: {
     flex: 1,
   },

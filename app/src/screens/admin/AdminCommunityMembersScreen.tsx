@@ -86,15 +86,15 @@ export function AdminCommunityMembersScreen() {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
+      <View id="admin-screen-header">
         <TouchableOpacity
-          style={styles.backRow}
+          id="admin-screen-back-row"
           onPress={() => navigate("/admin/communities")}
         >
           <ArrowLeft size={18} color="#333" />
-          <Text style={styles.backText}>커뮤니티 관리</Text>
+          <Text id="admin-screen-back-text">커뮤니티 관리</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>
+        <Text id="admin-screen-header-title">
           {communityName ? `${communityName} · 회원 관리` : "회원 관리"}
         </Text>
       </View>

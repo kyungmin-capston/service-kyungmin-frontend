@@ -1,0 +1,390 @@
+#home-screen-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 44px 16px 12px;
+  background-color: #2b2b2b;
+}
+
+#home-screen-header-content {
+  gap: 4px;
+}
+
+#home-screen-header-label {
+  color: #999;
+  font-size: 12px;
+}
+
+#home-screen-location-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+#home-screen-location-text {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#board-screen-header,
+#groups-screen-header,
+#community-manage-header,
+#walk-history-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 44px 16px 12px;
+  background-color: #2b2b2b;
+}
+
+#board-screen-header-content {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+}
+
+#board-screen-header-title-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 32px;
+}
+
+#walk-history-header-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: #e5e5e5;
+}
+
+#board-screen-header-title,
+#groups-screen-header-title,
+#community-manage-header-title,
+#create-group-header-title,
+#create-post-header-title,
+#walk-history-header-title {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#walk-result-header-title {
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#groups-screen-header {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+#community-manage-header-title {
+  flex: 1;
+}
+
+#create-group-screen-header,
+#create-post-screen-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 44px 16px 12px;
+  background-color: #2b2b2b;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+}
+
+#create-post-header-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background-color: #e5e5e5;
+}
+
+#groups-screen-header {
+  justify-content: center;
+}
+
+#walk-history-header-content {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+#walk-history-header-avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  background-color: #c9b8a0;
+}
+
+#walk-history-header-title {
+  flex-shrink: 1;
+}
+
+#walk-screen-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+#walk-screen-header-title,
+#settings-screen-header-title {
+  color: #333;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#walk-screen-header-badge {
+  margin-top: 4px;
+  color: #ff9800;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#walk-result-screen-header,
+#post-detail-screen-header,
+#shared-screen-header,
+#shared-screen-header-dark {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+#walk-result-header-spacer,
+#post-detail-header-spacer,
+#shared-header-spacer {
+  width: 40px;
+}
+
+#post-detail-header-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+#post-detail-header-action-button-edit,
+#post-detail-header-action-button-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+#ai-screen-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  padding: 19px 18px 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #ecf0ec;
+}
+
+#ai-screen-header-title-wrap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#ai-screen-header-title {
+  color: #24342b;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+#ai-screen-header-subtitle {
+  color: #7a8980;
+  font-size: 11px;
+}
+
+#ai-screen-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 15px;
+  background-color: #228b65;
+}
+
+#ai-screen-demo-badge {
+  padding: 6px 9px;
+  border-radius: 9999px;
+  background-color: #e8f6ee;
+}
+
+#ai-screen-demo-badge-text {
+  color: #176747;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+#login-screen-header,
+#signup-screen-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#login-screen-header {
+  margin-bottom: 44px;
+}
+
+#login-screen-header-emoji {
+  margin-bottom: 12px;
+  font-size: 56px;
+}
+
+#signup-screen-header {
+  margin-bottom: 24px;
+}
+
+#signup-screen-header-emoji {
+  margin-bottom: 8px;
+  font-size: 48px;
+}
+
+#auth-screen-header-title {
+  margin-bottom: 4px;
+  color: #333;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+#auth-screen-header-subtitle {
+  color: #666;
+  font-size: 14px;
+  text-align: center;
+}
+
+#settings-screen-header {
+  padding: 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+#settings-screen-header-title {
+  color: #333;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+#admin-screen-header,
+#admin-screen-header-row {
+  padding: 24px 24px 16px;
+  background-color: #fff;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+#admin-screen-header-title {
+  margin-bottom: 12px;
+  color: #333;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+#admin-screen-header-title-no-margin {
+  color: #333;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+#admin-screen-back-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#admin-screen-back-text {
+  color: #666;
+  font-size: 14px;
+}
+
+#header-back-button {
+  margin-right: 8px;
+  padding: 8px;
+}
+
+#community-manage-back-button {
+  margin-right: 8px;
+  padding: 8px;
+}
+
+#board-screen-back-button,
+#walk-history-back-button {
+  margin-right: 8px;
+  padding: 8px;
+}
+
+#walk-result-back-button {
+  margin-left: -8px;
+  padding: 8px;
+}
+
+#shared-header-avatar {
+  width: 32px;
+  height: 32px;
+  margin-right: 12px;
+  border-radius: 16px;
+  background-color: #e5e5e5;
+}
+
+#shared-header-title,
+#shared-header-title-dark {
+  flex: 1;
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+}
+
+#shared-header-title-dark {
+  color: #fff;
+}
+
+#groups-screen-header,
+#board-screen-header,
+#create-group-screen-header,
+#create-post-screen-header,
+#walk-history-header {
+  padding-top: 44px;
+}
+
+#home-screen-header {
+  padding-top: 44px;
+}
+
+#shared-screen-header-dark {
+  padding-top: 44px;
+  padding-bottom: 12px;
+  background-color: #2b2b2b;
+  border-bottom: 0;
+}

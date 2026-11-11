@@ -40,8 +40,8 @@ export function AdminUsersScreen() {
   return (
     <View style={styles.container}>
       {/* 헤더 */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>회원 관리</Text>
+      <View id="admin-screen-header">
+        <Text id="admin-screen-header-title">회원 관리</Text>
         <View style={styles.searchRow}>
           <View style={styles.searchBox}>
             <Search size={16} />

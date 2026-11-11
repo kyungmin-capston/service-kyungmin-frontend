@@ -94,12 +94,12 @@ export function CreatePostScreen() {
   return (
     <View style={styles.container}>
       {/* Header */}
-      <View style={styles.header}>
+      <View id="create-post-screen-header">
         <Image
           source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-          style={styles.headerAvatar}
+          id="create-post-header-avatar"
         />
-        <Text style={styles.headerTitle}>새로운 게시글 만들기</Text>
+        <Text id="create-post-header-title">새로운 게시글 만들기</Text>
       </View>
 
       <ScrollView style={styles.scrollContainer}>
@@ -227,4 +227,3 @@ export function CreatePostScreen() {
     </View>
   );
 }
-

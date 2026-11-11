@@ -10,25 +10,6 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
 
-  // 헤더
-  header: {
-    alignItems: "center",
-    marginBottom: spacing.xxxl,
-  },
-  headerEmoji: {
-    fontSize: 56,
-    marginBottom: spacing.md,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: colors.textSecondary,
-  },
 
   // 입력 카드
   card: {

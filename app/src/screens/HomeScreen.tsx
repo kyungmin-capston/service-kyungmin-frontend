@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import {
   View, Text, ScrollView, TouchableOpacity,
-  TextInput, Animated, Modal,
+  TextInput, Modal,
 } from "react-native";
 import {
-  Search, MapPin, Heart, ChevronLeft,
+  MapPin, Heart, Clock, ChevronLeft,
   ChevronRight, Users, Plus, X,
 } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -13,13 +13,11 @@ import { styles } from "@/styles/screens/HomeScreen.styles";
 import { colors } from "@/styles";
 import {
   searchCommunities, toggleCommunityLike, getPosts,
-  getRegions, getRegionDetails,
   createPet, updatePet, deletePet, getUserPets
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
 import { toImageDisplayUrl, getCommunityImageUrl } from "@/utils/imageUrl";
-import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 import type { Community, PopularPost } from "@/types/home";
 import type { UploadedImage } from "@/types/storage";
 import { ImageUploader, BirthDateCalendar, formatPetBirthDate } from "@/components/common";
@@ -58,17 +56,6 @@ export function HomeScreen() {
   const [petImageUrls, setPetImageUrls] = useState<Record<number, string>>({});  // 추가
   const [petBirthDate, setPetBirthDate] = useState<Date | null>(null);
 
-  // 검색 오버레이
-  const [showSearch, setShowSearch] = useState(false);
-  const [keyword, setKeyword] = useState("");
-  const [regions, setRegions] = useState<RegionDTO[]>([]);
-  const [details, setDetails] = useState<RegionDetailDTO[]>([]);
-  const [selectedRegion, setSelectedRegion] = useState<RegionDTO | null>(null);
-  const [selectedDetail, setSelectedDetail] = useState<RegionDetailDTO | null>(null);
-  const [searchResults, setSearchResults] = useState<Community[]>([]);
-  const [searching, setSearching] = useState(false);
-  const searchAnim = useRef(new Animated.Value(0)).current;
-
   // 커뮤니티
   const [selectedTab, setSelectedTab] = useState("hot");
   const [sortType, setSortType] = useState<"LATEST" | "MOST_LIKED">("LATEST");
@@ -78,14 +65,6 @@ export function HomeScreen() {
   useEffect(() => { loadPets(); }, []);
   useEffect(() => { loadCommunities(); }, [sortType]);
   useEffect(() => { loadPopularPosts(); }, []);
-  useEffect(() => {
-    getRegions().then((r) => setRegions(r.data ?? [])).catch(() => {});
-  }, []);
-  useEffect(() => {
-    if (!selectedRegion) { setDetails([]); return; }
-    getRegionDetails(selectedRegion.id!).then((r) => setDetails(r.data ?? [])).catch(() => {});
-  }, [selectedRegion]);
-
   const loadPets = async () => {
   try {
     const res = await getUserPets(userId);
@@ -147,57 +126,6 @@ export function HomeScreen() {
         )
       );
     } catch {}
-  };
-
-  const openSearch = () => {
-    setShowSearch(true);
-    Animated.spring(searchAnim, { toValue: 1, useNativeDriver: false }).start();
-  };
-
-  const closeSearch = () => {
-    Animated.timing(searchAnim, {
-      toValue: 0, duration: 200, useNativeDriver: false,
-    }).start(() => {
-      setShowSearch(false);
-      setKeyword("");
-      setSearchResults([]);
-      setSelectedRegion(null);
-      setSelectedDetail(null);
-    });
-  };
-
-  const dismissSearchAndNavigate = (path: string) => {
-    searchAnim.stopAnimation();
-    searchAnim.setValue(0);
-    setShowSearch(false);
-    setKeyword("");
-    setSearchResults([]);
-    setSelectedRegion(null);
-    setSelectedDetail(null);
-    navigate(path);
-  };
-
-  const handleSearch = async () => {
-    setSearching(true);
-    try {
-      const res = await searchCommunities({
-        page: 0, size: 20, sortType: "LATEST", userId,
-        keyword: keyword || undefined,
-        regionId: selectedRegion?.id,
-        regionDetailId: selectedDetail?.id,
-      });
-      setSearchResults(
-        (res.data.content ?? []).map((c) => ({
-          id: c.id,
-          title: c.communityName ?? "모임",
-          image: getCommunityImageUrl(c) ?? "",
-          likes: Number(c.likeCount ?? 0),
-          members: Number(c.memberCount ?? 0),
-          liked: c.liked ?? false,
-          isHot: false,
-        }))
-      );
-    } catch {} finally { setSearching(false); }
   };
 
   const handleAddAllergy = () => {
@@ -311,29 +239,17 @@ export function HomeScreen() {
   return (
     <View style={styles.container}>
       {/* 헤더 */}
-      <View style={styles.header}>
-        <View style={styles.headerContent}>
-          <Text style={styles.headerLabel}>Location</Text>
-          <View style={styles.locationRow}>
-            <Text style={styles.locationText}>{profileLocationText}</Text>
+      <View id="home-screen-header">
+        <View id="home-screen-header-content">
+          <Text id="home-screen-header-label">Location</Text>
+          <View id="home-screen-location-row">
+            <Text id="home-screen-location-text">{profileLocationText}</Text>
             <MapPin size={16} color={colors.white} />
           </View>
         </View>
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
-        {/* 검색창 */}
-        <TouchableOpacity
-          style={styles.searchContainer}
-          onPress={openSearch}
-          activeOpacity={0.8}
-        >
-          <Search size={20} color={colors.textTertiary} />
-          <Text style={[styles.searchInput, { color: colors.textTertiary }]}>
-            모임 · 모집
-          </Text>
-        </TouchableOpacity>
-
+      <ScrollView id="home-scroll" style={styles.scrollContainer}>
         {/* 펫 카드 */}
         <View style={styles.dogCardWrapper}>
           {pets.length > 0 ? (
@@ -402,10 +318,13 @@ export function HomeScreen() {
         </View>
 
         {/* 탭 */}
-        <View style={styles.tabsContainer}>
+        <View style={[
+          styles.tabsContainer,
+          selectedTab === "hot" && styles.tabsContainerWithSort,
+        ]}>
           {[
-            { key: "hot", label: "🔥 hot 모임" },
-            { key: "posts", label: "인기있는 게시물" },
+            { key: "hot", label: "🔥 HOT" },
+            { key: "posts", label: "인기글" },
           ].map((tab) => (
             <TouchableOpacity
               key={tab.key}
@@ -417,26 +336,26 @@ export function HomeScreen() {
               </Text>
             </TouchableOpacity>
           ))}
+          {selectedTab === "hot" && (
+            <TouchableOpacity
+              style={[styles.sortButton, styles.sortButtonInline]}
+              onPress={() => setSortType(sortType === "LATEST" ? "MOST_LIKED" : "LATEST")}
+            >
+              {sortType === "MOST_LIKED" ? (
+                <Heart size={14} color={colors.primary} fill={colors.primary} />
+              ) : (
+                <Clock size={14} color={colors.textSecondary} />
+              )}
+              <Text style={sortType === "MOST_LIKED" ? styles.sortButtonTextActive : styles.sortButtonText}>
+                {sortType === "MOST_LIKED" ? "하트순" : "최신순"}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* hot 모임 */}
         {selectedTab === "hot" && (
           <>
-            <View style={styles.sortRow}>
-              <TouchableOpacity
-                style={styles.sortButton}
-                onPress={() => setSortType(sortType === "LATEST" ? "MOST_LIKED" : "LATEST")}
-              >
-                <Heart
-                  size={14}
-                  color={sortType === "MOST_LIKED" ? colors.primary : colors.textSecondary}
-                  fill={sortType === "MOST_LIKED" ? colors.primary : "none"}
-                />
-                <Text style={sortType === "MOST_LIKED" ? styles.sortButtonTextActive : styles.sortButtonText}>
-                  {sortType === "MOST_LIKED" ? "하트순" : "최신순"}
-                </Text>
-              </TouchableOpacity>
-            </View>
             <View style={styles.boardsGrid}>
               {communities.map((community) => (
                 <TouchableOpacity
@@ -452,7 +371,7 @@ export function HomeScreen() {
                     />
                     {community.isHot && (
                       <View style={styles.hotBadge}>
-                        <Text style={styles.hotBadgeText}>🔥 hot</Text>
+                        <Text style={styles.hotBadgeText}>🔥HOT</Text>
                       </View>
                     )}
                     <View style={styles.membersBadge}>
@@ -511,144 +430,6 @@ export function HomeScreen() {
           </View>
         )}
       </ScrollView>
-
-      {/* 모임 생성 플로팅 버튼 */}
-      <TouchableOpacity
-        style={styles.floatingButton}
-        onPress={() => navigate("/groups/create")}
-      >
-        <Plus size={24} color={colors.textPrimary} />
-      </TouchableOpacity>
-
-      {/* 검색 오버레이 */}
-      {showSearch && (
-        <Animated.View
-          style={[
-            styles.searchOverlay,
-            {
-              opacity: searchAnim,
-              transform: [{
-                translateY: searchAnim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [-30, 0],
-                }),
-              }],
-            },
-          ]}
-        >
-          <View style={styles.searchOverlayHeader}>
-            <View style={styles.searchOverlayInput}>
-              <Search size={18} color={colors.white} />
-              <TextInput
-                style={styles.searchOverlayInputText}
-                placeholder="모임 이름으로 검색"
-                placeholderTextColor="rgba(255,255,255,0.5)"
-                value={keyword}
-                onChangeText={setKeyword}
-                onSubmitEditing={handleSearch}
-                autoFocus
-                returnKeyType="search"
-              />
-              {keyword.length > 0 && (
-                <TouchableOpacity onPress={() => setKeyword("")}>
-                  <X size={16} color={colors.white} />
-                </TouchableOpacity>
-              )}
-            </View>
-            <TouchableOpacity onPress={closeSearch}>
-              <Text style={styles.searchOverlayCancelText}>취소</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.searchFilterRow}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={{ flexDirection: "row" }}>
-                {regions.map((r) => (
-                  <TouchableOpacity
-                    key={r.id}
-                    style={[
-                      styles.searchFilterChip,
-                      selectedRegion?.id === r.id && styles.searchFilterChipActive,
-                    ]}
-                    onPress={() => {
-                      setSelectedRegion(selectedRegion?.id === r.id ? null : r);
-                      setSelectedDetail(null);
-                    }}
-                  >
-                    <Text style={[
-                      styles.searchFilterChipText,
-                      selectedRegion?.id === r.id && styles.searchFilterChipTextActive,
-                    ]}>
-                      {r.regionName}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
-          </View>
-
-          {selectedRegion && details.length > 0 && (
-            <View style={styles.searchFilterRow}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-                <View style={{ flexDirection: "row" }}>
-                  {details.map((d) => (
-                    <TouchableOpacity
-                      key={d.id}
-                      style={[
-                        styles.searchFilterChip,
-                        selectedDetail?.id === d.id && styles.searchFilterChipActive,
-                      ]}
-                      onPress={() => setSelectedDetail(selectedDetail?.id === d.id ? null : d)}
-                    >
-                      <Text style={[
-                        styles.searchFilterChipText,
-                        selectedDetail?.id === d.id && styles.searchFilterChipTextActive,
-                      ]}>
-                        {d.regionDetailName}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </ScrollView>
-            </View>
-          )}
-
-          <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
-            <Text style={styles.searchButtonText}>검색</Text>
-          </TouchableOpacity>
-
-          <ScrollView style={{ flex: 1, marginTop: 8 }}>
-            {searching && (
-              <View style={styles.emptyState}>
-                <Text style={styles.emptyStateText}>검색 중...</Text>
-              </View>
-            )}
-            {!searching && searchResults.length === 0 && keyword.length > 0 && (
-              <View style={styles.emptyState}>
-                <Text style={styles.emptyStateEmoji}>🐾</Text>
-                <Text style={styles.emptyStateText}>검색 결과가 없어요</Text>
-              </View>
-            )}
-            {!searching && searchResults.map((c) => (
-              <TouchableOpacity
-                key={c.id}
-                style={styles.searchResultItem}
-                onPress={() => dismissSearchAndNavigate(`/board/${c.id}`)}
-              >
-                <ImageWithFallback
-                  src={c.image}
-                  alt={c.title}
-                  style={styles.searchResultImage}
-                />
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.searchResultTitle}>{c.title}</Text>
-                  <Text style={styles.searchResultMeta}>❤️ {c.likes}  👥 {c.members}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </Animated.View>
-      )}
 
       {/* 펫 등록 모달 */}
       <Modal

@@ -77,8 +77,8 @@ export function CreateGroupScreen() {
   return (
     <View style={styles.container}>
       {/* 헤더 */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>새로운 모임 만들기</Text>
+      <View id="create-group-screen-header">
+        <Text id="create-group-header-title">새로운 모임 만들기</Text>
       </View>
 
       <ScrollView style={styles.scrollContainer}>

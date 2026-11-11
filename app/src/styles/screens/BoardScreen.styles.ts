@@ -16,42 +16,6 @@ export const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.backgroundCream,
   },
-  header: {
-    backgroundColor: colors.dark,
-    paddingTop: spacing.xxxl,
-    paddingBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  backButton: {
-    padding: spacing.sm,
-    marginRight: spacing.sm,
-  },
-  headerContent: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-    minHeight: 32,
-  },
-  headerTitleWrap: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "flex-start",
-    minHeight: 32,
-  },
-  headerAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: spacing.lg,
-    backgroundColor: colors.gray200,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: colors.white,
-  },
   scrollContainer: {
     flex: 1,
   },

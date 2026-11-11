@@ -82,10 +82,10 @@ export function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       {/* 헤더 */}
-      <View style={styles.header}>
-        <Text style={styles.headerEmoji}>🐾</Text>
-        <Text style={styles.title}>반려동물 커뮤니티</Text>
-        <Text style={styles.subtitle}>우리 아이들의 이야기를 나눠요</Text>
+      <View id="login-screen-header">
+        <Text id="login-screen-header-emoji">🐾</Text>
+        <Text id="auth-screen-header-title">반려동물 커뮤니티</Text>
+        <Text id="auth-screen-header-subtitle">우리 아이들의 이야기를 나눠요</Text>
       </View>
 
       {/* 입력 카드 */}

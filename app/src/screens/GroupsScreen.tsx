@@ -1,12 +1,18 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import {
+  View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
+  TextInput, Animated,
+} from "react-native";
+import { Search, UsersRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
-import { searchCommunities } from "@/services";
+import { getRegionDetails, getRegions, searchCommunities } from "@/services";
 import { styles } from "@/styles/screens/GroupsScreen.styles";
 import { colors } from "@/styles";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { getCommunityImageUrl } from "@/utils/imageUrl";
+import type { Community } from "@/types/home";
+import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 
 // const PLACEHOLDER_IMG =
 //   "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080";
@@ -22,11 +28,34 @@ interface Group {
 
 export function GroupsScreen() {
   const navigate = useNavigate();
+  const userId = getCurrentUserId();
   const [groups, setGroups] = useState<Group[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const loadingRef = useRef(false);
+
+  const [showSearch, setShowSearch] = useState(false);
+  const [keyword, setKeyword] = useState("");
+  const [regions, setRegions] = useState<RegionDTO[]>([]);
+  const [details, setDetails] = useState<RegionDetailDTO[]>([]);
+  const [selectedRegion, setSelectedRegion] = useState<RegionDTO | null>(null);
+  const [selectedDetail, setSelectedDetail] = useState<RegionDetailDTO | null>(null);
+  const [searchResults, setSearchResults] = useState<Community[]>([]);
+  const [searching, setSearching] = useState(false);
+  const searchAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    getRegions().then((res) => setRegions(res.data ?? [])).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!selectedRegion) {
+      setDetails([]);
+      return;
+    }
+    getRegionDetails(selectedRegion.id!).then((res) => setDetails(res.data ?? [])).catch(() => {});
+  }, [selectedRegion]);
 
   const loadMore = useCallback(async (pageToLoad: number, reset = false) => {
     if (loadingRef.current || (!hasMore && !reset)) return;
@@ -37,7 +66,7 @@ export function GroupsScreen() {
         page: pageToLoad,
         size: PAGE_SIZE,
         sortType: "LATEST",
-        userId: getCurrentUserId(),
+        userId,
       });
       const rows = res.data.content ?? [];
       const mapped: Group[] = rows.map((c) => ({
@@ -70,11 +99,80 @@ export function GroupsScreen() {
     }
   };
 
+  const openSearch = () => {
+    setShowSearch(true);
+    Animated.spring(searchAnim, { toValue: 1, useNativeDriver: false }).start();
+  };
+
+  const closeSearch = () => {
+    Animated.timing(searchAnim, {
+      toValue: 0,
+      duration: 200,
+      useNativeDriver: false,
+    }).start(() => {
+      setShowSearch(false);
+      setKeyword("");
+      setSearchResults([]);
+      setSelectedRegion(null);
+      setSelectedDetail(null);
+    });
+  };
+
+  const dismissSearchAndNavigate = (path: string) => {
+    searchAnim.stopAnimation();
+    searchAnim.setValue(0);
+    setShowSearch(false);
+    setKeyword("");
+    setSearchResults([]);
+    setSelectedRegion(null);
+    setSelectedDetail(null);
+    navigate(path);
+  };
+
+  const handleSearch = async () => {
+    setSearching(true);
+    try {
+      const res = await searchCommunities({
+        page: 0,
+        size: PAGE_SIZE,
+        sortType: "LATEST",
+        userId,
+        keyword: keyword || undefined,
+        regionId: selectedRegion?.id,
+        regionDetailId: selectedDetail?.id,
+      });
+      setSearchResults(
+        (res.data.content ?? []).map((community) => ({
+          id: community.id,
+          title: community.communityName ?? "모임",
+          image: getCommunityImageUrl(community) ?? "",
+          likes: Number(community.likeCount ?? 0),
+          members: Number(community.memberCount ?? 0),
+          liked: community.liked ?? false,
+          isHot: false,
+        }))
+      );
+    } catch {
+      setSearchResults([]);
+    } finally {
+      setSearching(false);
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>모임</Text>
+      <View id="groups-screen-header">
+        <Text id="groups-screen-header-title">모임</Text>
       </View>
+
+      <TouchableOpacity
+        style={styles.searchContainer}
+        onPress={openSearch}
+        activeOpacity={0.8}
+      >
+        <Search size={20} color={colors.textTertiary} />
+        <Text style={styles.searchInput}>모임 검색</Text>
+      </TouchableOpacity>
 
       <ScrollView
         style={styles.scrollContainer}
@@ -118,6 +216,145 @@ export function GroupsScreen() {
           </Text>
         )}
       </ScrollView>
+
+      <TouchableOpacity
+        style={styles.floatingButton}
+        onPress={() => navigate("/groups/create")}
+        accessibilityLabel="모임 생성"
+      >
+        <UsersRound size={24} color={colors.textPrimary} />
+      </TouchableOpacity>
+
+      {showSearch && (
+        <Animated.View
+          style={[
+            styles.searchOverlay,
+            {
+              opacity: searchAnim,
+              transform: [{
+                translateY: searchAnim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [-30, 0],
+                }),
+              }],
+            },
+          ]}
+        >
+          <View style={styles.searchOverlayHeader}>
+            <View style={styles.searchOverlayInput}>
+              <Search size={18} color={colors.white} />
+              <TextInput
+                style={styles.searchOverlayInputText}
+                placeholder="모임 이름으로 검색"
+                placeholderTextColor="rgba(255,255,255,0.5)"
+                value={keyword}
+                onChangeText={setKeyword}
+                onSubmitEditing={handleSearch}
+                autoFocus
+                returnKeyType="search"
+              />
+              {keyword.length > 0 && (
+                <TouchableOpacity onPress={() => setKeyword("")}>
+                  <X size={16} color={colors.white} />
+                </TouchableOpacity>
+              )}
+            </View>
+            <TouchableOpacity onPress={closeSearch}>
+              <Text style={styles.searchOverlayCancelText}>취소</Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.searchFilterRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+              <View style={{ flexDirection: "row" }}>
+                {regions.map((region) => (
+                  <TouchableOpacity
+                    key={region.id}
+                    style={[
+                      styles.searchFilterChip,
+                      selectedRegion?.id === region.id && styles.searchFilterChipActive,
+                    ]}
+                    onPress={() => {
+                      setSelectedRegion(selectedRegion?.id === region.id ? null : region);
+                      setSelectedDetail(null);
+                    }}
+                  >
+                    <Text style={[
+                      styles.searchFilterChipText,
+                      selectedRegion?.id === region.id && styles.searchFilterChipTextActive,
+                    ]}>
+                      {region.regionName}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+          </View>
+
+          {selectedRegion && details.length > 0 && (
+            <View style={styles.searchFilterRow}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                <View style={{ flexDirection: "row" }}>
+                  {details.map((detail) => (
+                    <TouchableOpacity
+                      key={detail.id}
+                      style={[
+                        styles.searchFilterChip,
+                        selectedDetail?.id === detail.id && styles.searchFilterChipActive,
+                      ]}
+                      onPress={() => setSelectedDetail(selectedDetail?.id === detail.id ? null : detail)}
+                    >
+                      <Text style={[
+                        styles.searchFilterChipText,
+                        selectedDetail?.id === detail.id && styles.searchFilterChipTextActive,
+                      ]}>
+                        {detail.regionDetailName}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </ScrollView>
+            </View>
+          )}
+
+          <TouchableOpacity style={styles.searchButton} onPress={handleSearch}>
+            <Text style={styles.searchButtonText}>검색</Text>
+          </TouchableOpacity>
+
+          <ScrollView style={{ flex: 1, marginTop: 8 }}>
+            {searching && (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateText}>검색 중...</Text>
+              </View>
+            )}
+            {!searching && searchResults.length === 0 && keyword.length > 0 && (
+              <View style={styles.emptyState}>
+                <Text style={styles.emptyStateEmoji}>🐾</Text>
+                <Text style={styles.emptyStateText}>검색 결과가 없어요</Text>
+              </View>
+            )}
+            {!searching && searchResults.map((community) => (
+              <TouchableOpacity
+                key={community.id}
+                style={styles.searchResultItem}
+                onPress={() => dismissSearchAndNavigate(`/board/${community.id}`)}
+              >
+                <ImageWithFallback
+                  src={community.image}
+                  alt={community.title}
+                  style={styles.searchResultImage}
+                />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.searchResultTitle}>{community.title}</Text>
+                  <Text style={styles.searchResultMeta}>
+                    ❤️ {community.likes}  👥 {community.members}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </Animated.View>
+      )}
     </View>
   );
 }
