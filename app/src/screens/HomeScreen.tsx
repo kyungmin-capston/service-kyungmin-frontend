@@ -39,6 +39,15 @@ function parsePetBirth(dateStr?: string | null): Date | null {
   return new Date(y, m - 1, d);
 }
 
+function formatPetBirthDisplay(dateStr?: string | null): string {
+  if (!dateStr) return "";
+  const match = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return dateStr;
+
+  const [, year, month, day] = match;
+  return `${year}년 ${Number(month)}월 ${Number(day)}일생`;
+}
+
 export function HomeScreen() {
   const navigate = useNavigate();
   const userId = getCurrentUserId();
@@ -319,12 +328,12 @@ export function HomeScreen() {
                   style={styles.dogImage}
                 />
                 <View style={styles.dogInfo}>
-                  <Text style={styles.dogName}>{`이름 · ${currentPet.petName}`}</Text>
+                  <Text style={styles.dogName}>{`${currentPet.petName}`}</Text>
                   {currentPet.petBirth && (
-                    <Text style={styles.dogDetails}>{`생일 · ${currentPet.petBirth}`}</Text>
+                    <Text style={styles.dogDetails}>{formatPetBirthDisplay(currentPet.petBirth)}</Text>
                   )}
                   {currentPet.petWeight && (
-                    <Text style={styles.dogDetails}>{`몸무게 · ${currentPet.petWeight}kg`}</Text>
+                    <Text style={styles.dogDetails}>{`${currentPet.petWeight}kg`}</Text>
                   )}
                 </View>
               </TouchableOpacity>
