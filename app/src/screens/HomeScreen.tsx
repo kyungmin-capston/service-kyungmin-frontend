@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
-import { styles } from "@/styles/screens/HomeScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import {
   searchCommunities, toggleCommunityLike, getPosts, getRegions, getRegionDetails,
@@ -279,98 +279,101 @@ export function HomeScreen() {
   const profileLocationText = formatProfileLocation(storedUser?.region, storedUser?.regionDetail);
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("home-screen__container")}>
       {/* 헤더 */}
-      <View id="home-screen-header">
-        <View id="home-screen-header-content">
-          <Text id="home-screen-header-label">Location</Text>
-          <View id="home-screen-location-row">
-            <Text id="home-screen-location-text">{profileLocationText}</Text>
+      <View style={classStyle("home-screen-header")}>
+        <View style={classStyle("home-screen-header-content")}>
+          <Text style={classStyle("home-screen-header-label")}>Location</Text>
+          <View style={classStyle("home-screen-location-row")}>
+            <Text style={classStyle("home-screen-location-text")}>{profileLocationText}</Text>
             <MapPin size={16} color={colors.white} />
           </View>
         </View>
       </View>
 
-      <ScrollView id="home-scroll" style={styles.scrollContainer}>
+      <ScrollView id="home-scroll" style={classStyle("home-screen__scroll-container")}>
         {/* 펫 카드 */}
-        <View style={styles.dogCardWrapper}>
+        <View style={classStyle("home-screen__dog-card-wrapper")}>
           {pets.length > 0 ? (
             <TouchableOpacity
-              style={styles.navArrowLeft}
+              style={classStyle("home-screen__nav-arrow-left")}
               onPress={() => setCurrentPetIndex((p) => Math.max(0, p - 1))}
             >
               <ChevronLeft size={20} color={colors.textPrimary} />
             </TouchableOpacity>
           ) : (
-            <View style={styles.dogCardNavSpacer} />
+            <View style={classStyle("home-screen__dog-card-nav-spacer")} />
           )}
 
           {pets.length === 0 ? (
-            <TouchableOpacity style={styles.emptyPetCard} onPress={openCreatePetModal}>
-              <Text style={styles.emptyPetText}>펫이 없습니다</Text>
-              <Text style={styles.emptyPetSubText}>펫을 등록해주세요</Text>
+            <TouchableOpacity style={classStyle("home-screen__empty-pet-card")} onPress={openCreatePetModal}>
+              <Text style={classStyle("home-screen__empty-pet-text")}>펫이 없습니다</Text>
+              <Text style={classStyle("home-screen__empty-pet-sub-text")}>펫을 등록해주세요</Text>
             </TouchableOpacity>
           ) : isAddSlide ? (
-            <TouchableOpacity style={styles.emptyPetCard} onPress={openCreatePetModal}>
+            <TouchableOpacity style={classStyle("home-screen__empty-pet-card")} onPress={openCreatePetModal}>
               <Plus size={28} color={colors.textPrimary} />
-              <Text style={styles.emptyPetText}>펫 추가</Text>
+              <Text style={classStyle("home-screen__empty-pet-text")}>펫 추가</Text>
             </TouchableOpacity>
           ) : (
-            <View style={styles.dogCard}>
+            <View style={classStyle("home-screen__dog-card")}>
               <TouchableOpacity
-                style={styles.dogCardMain}
+                style={classStyle("home-screen__dog-card-main")}
                 onPress={() => openEditPetModal(currentPet)}
                 activeOpacity={0.85}
               >
                 <ImageWithFallback
                   src={petImageUrls[currentPet.id] ?? ""}
                   alt={currentPet.petName}
-                  style={styles.dogImage}
+                  className="home-screen__dog-image"
                 />
-                <View style={styles.dogInfo}>
-                  <Text style={styles.dogName}>{`${currentPet.petName}`}</Text>
+                <View style={classStyle("home-screen__dog-info")}>
+                  <Text style={classStyle("home-screen__dog-name")}>{`${currentPet.petName}`}</Text>
                   {currentPet.petBirth && (
-                    <Text style={styles.dogDetails}>{formatPetBirthDisplay(currentPet.petBirth)}</Text>
+                    <Text style={classStyle("home-screen__dog-details")}>{formatPetBirthDisplay(currentPet.petBirth)}</Text>
                   )}
                   {currentPet.petWeight && (
-                    <Text style={styles.dogDetails}>{`${currentPet.petWeight}kg`}</Text>
+                    <Text style={classStyle("home-screen__dog-details")}>{`${currentPet.petWeight}kg`}</Text>
                   )}
                 </View>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.walkButton}
+                style={classStyle("home-screen__walk-button")}
                 onPress={() => navigate("/walk", { state: { pet: currentPet } })}
               >
-                <Text style={styles.walkButtonText}>산책</Text>
-                <Text style={styles.walkButtonText}>하기</Text>
+                <Text style={classStyle("home-screen__walk-button-text")}>산책</Text>
+                <Text style={classStyle("home-screen__walk-button-text")}>하기</Text>
               </TouchableOpacity>
             </View>
           )}
 
           {pets.length > 0 ? (
             <TouchableOpacity
-              style={styles.navArrowRight}
+              style={classStyle("home-screen__nav-arrow-right")}
               onPress={() => setCurrentPetIndex((p) => Math.min(pets.length, p + 1))}
             >
               <ChevronRight size={20} color={colors.textPrimary} />
             </TouchableOpacity>
           ) : (
-            <View style={styles.dogCardNavSpacer} />
+            <View style={classStyle("home-screen__dog-card-nav-spacer")} />
           )}
         </View>
 
         {/* 탭 */}
-        <View style={styles.tabsContainer}>
+        <View style={classStyle("home-screen__tabs-container")}>
           {[
             { key: "hot", label: "🔥 HOT" },
             { key: "posts", label: "인기글" },
           ].map((tab) => (
             <TouchableOpacity
               key={tab.key}
-              style={[styles.tab, selectedTab === tab.key && styles.tabActive]}
+              style={classStyle("home-screen__tab", selectedTab === tab.key && "home-screen__tab-active")}
               onPress={() => setSelectedTab(tab.key)}
             >
-              <Text style={[styles.tabText, selectedTab === tab.key && styles.tabTextActive]}>
+              <Text style={classStyle(
+                "home-screen__tab-text",
+                selectedTab === tab.key && "home-screen__tab-text-active",
+              )}>
                 {tab.label}
               </Text>
             </TouchableOpacity>
@@ -380,25 +383,25 @@ export function HomeScreen() {
         {/* hot 모임 */}
         {selectedTab === "hot" && (
           <>
-            <View style={styles.boardsGrid}>
+            <View style={classStyle("home-screen__boards-grid")}>
               {communities.map((community) => (
                 <TouchableOpacity
                   key={community.id}
-                  style={styles.boardCard}
+                  style={classStyle("home-screen__board-card")}
                   onPress={() => navigate(`/board/${community.id}`)}
                 >
-                  <View style={styles.boardImageContainer}>
+                  <View style={classStyle("home-screen__board-image-container")}>
                     <ImageWithFallback
                       src={community.image}
                       alt={community.title}
-                      style={styles.boardImage}
+                      className="home-screen__board-image"
                     />
-                    <View style={styles.membersBadge}>
+                    <View style={classStyle("home-screen__members-badge")}>
                       <Users size={12} color={colors.white} />
-                      <Text style={styles.membersText}>{community.members}</Text>
+                      <Text style={classStyle("home-screen__members-text")}>{community.members}</Text>
                     </View>
                     <TouchableOpacity
-                      style={styles.likeBadge}
+                      style={classStyle("home-screen__like-badge")}
                       onPress={(e) => { e.stopPropagation(); handleLike(community.id); }}
                     >
                       <Heart
@@ -406,13 +409,13 @@ export function HomeScreen() {
                         color={colors.white}
                         fill={community.liked ? colors.white : "none"}
                       />
-                      <Text style={styles.likeText}>{community.likes}</Text>
+                      <Text style={classStyle("home-screen__like-text")}>{community.likes}</Text>
                     </TouchableOpacity>
                   </View>
-                  <View style={styles.boardTitleRow}>
-                    <Text style={styles.boardTitle} numberOfLines={1}>{community.title}</Text>
+                  <View style={classStyle("home-screen__board-title-row")}>
+                    <Text style={classStyle("home-screen__board-title")} numberOfLines={1}>{community.title}</Text>
                     {community.location ? (
-                      <Text style={styles.boardLocation} numberOfLines={1}>
+                      <Text style={classStyle("home-screen__board-location")} numberOfLines={1}>
                         {community.location}
                       </Text>
                     ) : null}
@@ -425,22 +428,22 @@ export function HomeScreen() {
 
         {/* 인기 게시물 */}
         {selectedTab === "posts" && (
-          <View style={styles.postsContainer}>
+          <View style={classStyle("home-screen__posts-container")}>
             {popularPosts.map((post) => (
               <TouchableOpacity
                 key={post.id}
-                style={styles.postCard}
+                style={classStyle("home-screen__post-card")}
                 onPress={() => navigate(`/post/${post.id}`)}
               >
-                <View style={styles.postInfo}>
-                  <Text style={styles.postTitle} numberOfLines={2}>{post.title}</Text>
-                  <Text style={styles.postAuthor}>{post.author}</Text>
-                  <View style={styles.postStats}>
-                    <View style={styles.postStat}>
+                <View style={classStyle("home-screen__post-info")}>
+                  <Text style={classStyle("home-screen__post-title")} numberOfLines={2}>{post.title}</Text>
+                  <Text style={classStyle("home-screen__post-author")}>{post.author}</Text>
+                  <View style={classStyle("home-screen__post-stats")}>
+                    <View style={classStyle("home-screen__post-stat")}>
                       <Heart size={14} color={colors.primary} />
-                      <Text style={styles.postStatText}>{post.likes}</Text>
+                      <Text style={classStyle("home-screen__post-stat-text")}>{post.likes}</Text>
                     </View>
-                    <Text style={styles.postStatText}>{`조회 ${post.views}`}</Text>
+                    <Text style={classStyle("home-screen__post-stat-text")}>{`조회 ${post.views}`}</Text>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -450,9 +453,9 @@ export function HomeScreen() {
 
         {/* 인기 답변 */}
         {selectedTab === "answers" && (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateEmoji}>🐾</Text>
-            <Text style={styles.emptyStateText}>준비 중이에요</Text>
+          <View style={classStyle("home-screen__empty-state")}>
+            <Text style={classStyle("home-screen__empty-state-emoji")}>🐾</Text>
+            <Text style={classStyle("home-screen__empty-state-text")}>준비 중이에요</Text>
           </View>
         )}
       </ScrollView>
@@ -464,20 +467,19 @@ export function HomeScreen() {
         animationType="slide"
         onRequestClose={closePetModal}
       >
-        <View style={styles.petModalOverlay}>
+        <View style={classStyle("home-screen__pet-modal-overlay")}>
           <ScrollView>
-            <View style={styles.petModalContent}>
-              <Text style={styles.petModalTitle}>
+            <View style={classStyle("home-screen__pet-modal-content")}>
+              <Text style={classStyle("home-screen__pet-modal-title")}>
                 {editingPetId != null ? "🐾 펫 수정" : "🐾 펫 등록"}
               </Text>
-
 
 {/* 이름/몸무게 필드 */}
 {PET_FIELDS.map((field) => (
   <View key={field.key}>
-    <Text style={styles.petModalLabel}>{field.label}</Text>
+    <Text style={classStyle("home-screen__pet-modal-label")}>{field.label}</Text>
     <TextInput
-      style={styles.petModalInput}
+      style={classStyle("home-screen__pet-modal-input")}
       placeholder={field.placeholder}
       placeholderTextColor={colors.placeholder}
       value={petForm[field.key]}
@@ -490,7 +492,7 @@ export function HomeScreen() {
 
 {/* 생년월일 */}
 <View>
-  <Text style={styles.petModalLabel}>생년월일</Text>
+  <Text style={classStyle("home-screen__pet-modal-label")}>생년월일</Text>
   <BirthDateCalendar
     value={petBirthDate}
     onChange={setPetBirthDate}
@@ -500,7 +502,7 @@ export function HomeScreen() {
 
 {/* 펫 사진 */}
 <View>
-  <Text style={styles.petModalLabel}>펫 사진</Text>
+  <Text style={classStyle("home-screen__pet-modal-label")}>펫 사진</Text>
   <ImageUploader
     value={petImage}
     onChange={setPetImage}
@@ -511,10 +513,10 @@ export function HomeScreen() {
 
 {/* 알러지 */}
 <View>
-  <Text style={styles.petModalLabel}>알러지</Text>
-  <View style={styles.allergyInputRow}>
+  <Text style={classStyle("home-screen__pet-modal-label")}>알러지</Text>
+  <View style={classStyle("home-screen__allergy-input-row")}>
     <TextInput
-      style={[styles.petModalInput, { flex: 1 }]}
+      style={[classStyle("home-screen__pet-modal-input"), { flex: 1 }]}
       placeholder="예) 토마토"
       placeholderTextColor={colors.placeholder}
       value={allergyInput}
@@ -523,36 +525,36 @@ export function HomeScreen() {
       returnKeyType="done"
       editable={!petSubmitting}
     />
-    <TouchableOpacity style={styles.allergyAddButton} onPress={handleAddAllergy}>
+    <TouchableOpacity style={classStyle("home-screen__allergy-add-button")} onPress={handleAddAllergy}>
       <Plus size={18} color={colors.white} />
     </TouchableOpacity>
   </View>
   {allergies.length > 0 && (
-    <View style={styles.allergyTagsRow}>
+    <View style={classStyle("home-screen__allergy-tags-row")}>
       {allergies.map((item) => (
         <TouchableOpacity
           key={item}
-          style={styles.allergyTag}
+          style={classStyle("home-screen__allergy-tag")}
           onPress={() => handleRemoveAllergy(item)}
         >
-          <Text style={styles.allergyTagText}>{item}</Text>
+          <Text style={classStyle("home-screen__allergy-tag-text")}>{item}</Text>
           <X size={12} color={colors.primary} />
         </TouchableOpacity>
       ))}
     </View>
   )}
-  <Text style={styles.allergyHint}>태그를 누르면 삭제돼요</Text>
+  <Text style={classStyle("home-screen__allergy-hint")}>태그를 누르면 삭제돼요</Text>
 </View>
 
 <TouchableOpacity
-  style={[
-    styles.petModalSubmit,
-    editingPetId != null && styles.petModalSubmitEdit,
-  ]}
+  style={classStyle(
+    "home-screen__pet-modal-submit",
+    editingPetId != null && "home-screen__pet-modal-submit-edit",
+  )}
   onPress={handleSubmitPet}
   disabled={petSubmitting}
 >
-  <Text style={styles.petModalSubmitText}>
+  <Text style={classStyle("home-screen__pet-modal-submit-text")}>
     {petSubmitting
       ? editingPetId != null
         ? "수정 중..."
@@ -564,19 +566,19 @@ export function HomeScreen() {
 </TouchableOpacity>
 {editingPetId != null && (
   <TouchableOpacity
-    style={styles.petModalDelete}
+    style={classStyle("home-screen__pet-modal-delete")}
     onPress={() => void handleDeletePet()}
     disabled={petSubmitting}
   >
-    <Text style={styles.petModalDeleteText}>삭제하기</Text>
+    <Text style={classStyle("home-screen__pet-modal-delete-text")}>삭제하기</Text>
   </TouchableOpacity>
 )}
 <TouchableOpacity
-  style={styles.petModalCancel}
+  style={classStyle("home-screen__pet-modal-cancel")}
   onPress={closePetModal}
   disabled={petSubmitting}
 >
-  <Text style={styles.petModalCancelText}>취소</Text>
+  <Text style={classStyle("home-screen__pet-modal-cancel-text")}>취소</Text>
 </TouchableOpacity>
             </View>
           </ScrollView>

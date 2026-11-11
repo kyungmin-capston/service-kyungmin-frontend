@@ -7,7 +7,7 @@ import {
 } from "@/services";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 import { colors } from "@/styles";
-import { styles } from "@/styles/screens/admin/AdminScreen.styles";
+import { classStyle } from "@/styles/classNames";
 
 export function AdminRegionsScreen() {
   const [regions, setRegions] = useState<RegionDTO[]>([]);
@@ -111,12 +111,12 @@ export function AdminRegionsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View id="admin-screen-header-row">
-        <Text id="admin-screen-header-title-no-margin">지역 관리</Text>
-        <TouchableOpacity style={styles.addButton} onPress={openCreateRegion}>
+    <View style={classStyle("admin-screen__container")}>
+      <View style={classStyle("admin-screen-header-row")}>
+        <Text style={classStyle("admin-screen-header-title-no-margin")}>지역 관리</Text>
+        <TouchableOpacity style={classStyle("admin-screen__add-button")} onPress={openCreateRegion}>
           <Plus size={16} color={colors.white} />
-          <Text style={styles.addButtonText}>지역 추가</Text>
+          <Text style={classStyle("admin-screen__add-button-text")}>지역 추가</Text>
         </TouchableOpacity>
       </View>
 
@@ -125,19 +125,19 @@ export function AdminRegionsScreen() {
       ) : (
         <ScrollView style={{ flex: 1, padding: 16 }}>
           {regions.map((region) => (
-            <View key={region.id} style={styles.regionCard}>
-              <View style={styles.regionRow}>
+            <View key={region.id} style={classStyle("admin-screen__region-card")}>
+              <View style={classStyle("admin-screen__region-row")}>
                 <TouchableOpacity
-                  style={styles.regionToggle}
+                  style={classStyle("admin-screen__region-toggle")}
                   onPress={() => handleToggleRegion(region.id!)}
                 >
                   {expandedRegionId === region.id
                     ? <ChevronDown size={16} color={colors.textSecondary} />
                     : <ChevronRight size={16} color={colors.textSecondary} />
                   }
-                  <Text style={styles.regionName}>{region.regionName}</Text>
+                  <Text style={classStyle("admin-screen__region-name")}>{region.regionName}</Text>
                 </TouchableOpacity>
-                <TouchableOpacity style={styles.editButton} onPress={() => openEditRegion(region)}>
+                <TouchableOpacity style={classStyle("admin-screen__edit-button")} onPress={() => openEditRegion(region)}>
                   <Edit2 size={15} color={colors.info} />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => handleDeleteRegion(region.id!, region.regionName ?? "")}>
@@ -146,11 +146,11 @@ export function AdminRegionsScreen() {
               </View>
 
               {expandedRegionId === region.id && (
-                <View style={styles.detailDivider}>
+                <View style={classStyle("admin-screen__detail-divider")}>
                   {(regionDetails[region.id!] ?? []).map((detail) => (
-                    <View key={detail.id} style={styles.detailRow}>
-                      <Text style={styles.detailName}>{detail.regionDetailName}</Text>
-                      <TouchableOpacity style={styles.editButton} onPress={() => openEditDetail(detail, region.id!)}>
+                    <View key={detail.id} style={classStyle("admin-screen__detail-row")}>
+                      <Text style={classStyle("admin-screen__detail-name")}>{detail.regionDetailName}</Text>
+                      <TouchableOpacity style={classStyle("admin-screen__edit-button")} onPress={() => openEditDetail(detail, region.id!)}>
                         <Edit2 size={14} color={colors.info} />
                       </TouchableOpacity>
                       <TouchableOpacity onPress={() => handleDeleteDetail(detail.id!, detail.regionDetailName ?? "", region.id!)}>
@@ -158,9 +158,9 @@ export function AdminRegionsScreen() {
                       </TouchableOpacity>
                     </View>
                   ))}
-                  <TouchableOpacity style={styles.addDetailButton} onPress={() => openCreateDetail(region.id!)}>
+                  <TouchableOpacity style={classStyle("admin-screen__add-detail-button")} onPress={() => openCreateDetail(region.id!)}>
                     <Plus size={14} color={colors.primary} />
-                    <Text style={styles.addDetailText}>구/군 추가</Text>
+                    <Text style={classStyle("admin-screen__add-detail-text")}>구/군 추가</Text>
                   </TouchableOpacity>
                 </View>
               )}
@@ -170,24 +170,24 @@ export function AdminRegionsScreen() {
       )}
 
       <Modal visible={showModal} transparent animationType="fade" onRequestClose={() => setShowModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>
+        <View style={classStyle("admin-screen__modal-overlay")}>
+          <View style={classStyle("admin-screen__modal-content")}>
+            <Text style={classStyle("admin-screen__modal-title")}>
               {modalType === "create" ? "추가" : "수정"} — {modalMode === "region" ? "지역" : "구/군"}
             </Text>
             <TextInput
-              style={styles.modalInput}
+              style={classStyle("admin-screen__modal-input")}
               placeholder={modalMode === "region" ? "예) 서울" : "예) 강남구"}
               value={modalValue}
               onChangeText={setModalValue}
               autoFocus
             />
-            <View style={styles.modalButtons}>
-              <TouchableOpacity style={styles.modalCancelButton} onPress={() => setShowModal(false)}>
-                <Text style={styles.modalCancelText}>취소</Text>
+            <View style={classStyle("admin-screen__modal-buttons")}>
+              <TouchableOpacity style={classStyle("admin-screen__modal-cancel-button")} onPress={() => setShowModal(false)}>
+                <Text style={classStyle("admin-screen__modal-cancel-text")}>취소</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.modalSubmitButton} onPress={handleSubmit}>
-                <Text style={styles.modalSubmitText}>저장</Text>
+              <TouchableOpacity style={classStyle("admin-screen__modal-submit-button")} onPress={handleSubmit}>
+                <Text style={classStyle("admin-screen__modal-submit-text")}>저장</Text>
               </TouchableOpacity>
             </View>
           </View>

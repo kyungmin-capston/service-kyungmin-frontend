@@ -14,7 +14,7 @@ import { deleteImage, uploadImage } from "@/services";
 import type { UploadedImage } from "@/types/storage";
 import { toImageDisplayUrl } from "@/utils/imageUrl";
 import { colors } from "@/styles";
-import { styles } from "@/styles/components/ImageUploader.styles";
+import { classStyle } from "@/styles/classNames";
 
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_COUNT = 10;
@@ -239,9 +239,9 @@ export function ImageUploader({
   ).current;
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("image-uploader__container")}>
       <TouchableOpacity
-        style={styles.cropArea}
+        style={classStyle("image-uploader__crop-area")}
         onPress={handlePick}
         disabled={!canPick || isBusy}
         activeOpacity={0.9}
@@ -250,18 +250,18 @@ export function ImageUploader({
         {value.length > 0 ? (
           <Image
             source={{ uri: value[0].previewUrl }}
-            style={styles.cropImage}
+            style={classStyle("image-uploader__crop-image")}
             resizeMode="cover"
           />
         ) : (
-          <View style={styles.previewPlaceholder}>
+          <View style={classStyle("image-uploader__preview-placeholder")}>
             <ImagePlus size={28} color={colors.textTertiary} />
           </View>
         )}
 
         {value.length > 0 && !deletingKeys.has(value[0].objectKey) ? (
           <TouchableOpacity
-            style={styles.removeIconButton}
+            style={classStyle("image-uploader__remove-icon-button")}
             onPress={(event) => {
               event.stopPropagation();
               void handleRemove(value[0].objectKey);
@@ -273,39 +273,41 @@ export function ImageUploader({
         ) : null}
       </TouchableOpacity>
 
-      <View style={styles.meta}>
-        <Text style={styles.statusText}>
+      <View style={classStyle("image-uploader__meta")}>
+        <Text style={classStyle("image-uploader__status-text")}>
           {value.length}/{maxCount}장
         </Text>
         {(uploading || isDeleting) && (
-          <View style={styles.uploadingRow}>
+          <View style={classStyle("image-uploader__uploading-row")}>
             <ActivityIndicator size="small" color={colors.primary} />
-            <Text style={styles.statusText}>
+            <Text style={classStyle("image-uploader__status-text")}>
               {uploading ? "업로드 중..." : "삭제 중..."}
             </Text>
           </View>
         )}
-        {error && <Text style={styles.errorText}>{error}</Text>}
+        {error && <Text style={classStyle("image-uploader__error-text")}>{error}</Text>}
       </View>
 
       <Modal visible={Boolean(pendingCrop)} transparent animationType="fade" onRequestClose={closeCropModal}>
-        <View style={styles.cropModalOverlay}>
-          <View style={styles.cropModalCard}>
-            <Text style={styles.cropModalTitle}>사진 자르기</Text>
-            <Text style={styles.cropModalHint}>영역을 드래그해서 원하는 위치를 맞춰주세요</Text>
+        <View style={classStyle("image-uploader__crop-modal-overlay")}>
+          <View style={classStyle("image-uploader__crop-modal-card")}>
+            <Text style={classStyle("image-uploader__crop-modal-title")}>사진 자르기</Text>
+            <Text style={classStyle("image-uploader__crop-modal-hint")}>영역을 드래그해서 원하는 위치를 맞춰주세요</Text>
 
-            <View style={styles.cropModalFrame} {...cropModalPanResponder.panHandlers}>
+            <View style={classStyle("image-uploader__crop-modal-frame")} {...cropModalPanResponder.panHandlers}>
               {pendingCrop ? (
                 <Image
                   source={{ uri: pendingCrop.previewUrl }}
-                  style={styles.cropModalImage}
+                  style={classStyle("image-uploader__crop-modal-image")}
                   resizeMode="cover"
                 />
               ) : null}
               {cropSelection.size > 0 && (
                 <View
                   style={[
-                    styles.cropSelection,
+                    classStyle(
+                      "image-uploader__crop-selection",
+                    ),
                     {
                       left: cropSelection.x,
                       top: cropSelection.y,
@@ -318,16 +320,16 @@ export function ImageUploader({
               )}
             </View>
 
-            <View style={styles.cropModalActions}>
-              <TouchableOpacity style={styles.cropCancelButton} onPress={closeCropModal}>
-                <Text style={styles.cropCancelText}>취소</Text>
+            <View style={classStyle("image-uploader__crop-modal-actions")}>
+              <TouchableOpacity style={classStyle("image-uploader__crop-cancel-button")} onPress={closeCropModal}>
+                <Text style={classStyle("image-uploader__crop-cancel-text")}>취소</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.cropConfirmButton}
+                style={classStyle("image-uploader__crop-confirm-button")}
                 onPress={() => void handleCropConfirm()}
                 disabled={uploading || cropSelection.size === 0}
               >
-                <Text style={styles.cropConfirmText}>{uploading ? "업로드 중..." : "완료"}</Text>
+                <Text style={classStyle("image-uploader__crop-confirm-text")}>{uploading ? "업로드 중..." : "완료"}</Text>
               </TouchableOpacity>
             </View>
           </View>

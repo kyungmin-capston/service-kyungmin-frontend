@@ -21,7 +21,7 @@ import {
   toDailyWalkSummary,
   toLocalDateKey,
 } from "@/utils/walkHistory";
-import { styles } from "@/styles/screens/WalkHistoryScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 export function WalkHistoryScreen() {
@@ -254,93 +254,96 @@ export function WalkHistoryScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View id="walk-history-header">
+    <View style={classStyle("walk-history-screen__container")}>
+      <View style={classStyle("walk-history-header")}>
         <TouchableOpacity
-          id="walk-history-back-button"
+          style={classStyle("walk-history-back-button")}
           onPress={() => navigate("/walk", { state: { pet: selectedPet ?? undefined } })}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
-        <View id="walk-history-header-content">
+        <View style={classStyle("walk-history-header-content")}>
           {petImageUrl && selectedPet ? (
             <ImageWithFallback
               key={selectedPet.id}
               src={petImageUrl}
               alt={selectedPet.petName}
-              id="walk-history-header-avatar"
+              className="walk-history-header-avatar"
             />
           ) : (
-            <View id="walk-history-header-avatar-placeholder">
+            <View style={classStyle("walk-history-header-avatar-placeholder")}>
               <PawPrint size={18} color={colors.white} />
             </View>
           )}
-          <Text id="walk-history-header-title" numberOfLines={1}>
+          <Text style={classStyle("walk-history-header-title")} numberOfLines={1}>
             {selectedPet ? `${selectedPet.petName} 산책 기록` : "산책 기록"}
           </Text>
         </View>
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
+      <ScrollView style={classStyle("walk-history-screen__scroll-container")}>
         {petsLoading ? (
-          <Text style={styles.loadingText}>반려동물 목록을 불러오는 중...</Text>
+          <Text style={classStyle("walk-history-screen__loading-text")}>반려동물 목록을 불러오는 중...</Text>
         ) : petsError ? (
-          <View style={styles.petStatusCard}>
-            <Text style={styles.errorText}>반려동물 목록을 불러오지 못했습니다.</Text>
-            <TouchableOpacity style={styles.retryButton} onPress={() => setPetsReloadToken((value) => value + 1)}>
-              <Text style={styles.retryButtonText}>다시 시도</Text>
+          <View style={classStyle("walk-history-screen__pet-status-card")}>
+            <Text style={classStyle("walk-history-screen__error-text")}>반려동물 목록을 불러오지 못했습니다.</Text>
+            <TouchableOpacity style={classStyle("walk-history-screen__retry-button")} onPress={() => setPetsReloadToken((value) => value + 1)}>
+              <Text style={classStyle("walk-history-screen__retry-button-text")}>다시 시도</Text>
             </TouchableOpacity>
           </View>
         ) : pets.length === 0 ? (
-          <View style={styles.petStatusCard}>
-            <Text style={styles.errorText}>등록된 반려동물이 없어요. 홈에서 먼저 등록해 주세요.</Text>
-            <TouchableOpacity style={styles.retryButton} onPress={() => navigate("/home")}>
-              <Text style={styles.retryButtonText}>홈으로 이동</Text>
+          <View style={classStyle("walk-history-screen__pet-status-card")}>
+            <Text style={classStyle("walk-history-screen__error-text")}>등록된 반려동물이 없어요. 홈에서 먼저 등록해 주세요.</Text>
+            <TouchableOpacity style={classStyle("walk-history-screen__retry-button")} onPress={() => navigate("/home")}>
+              <Text style={classStyle("walk-history-screen__retry-button-text")}>홈으로 이동</Text>
             </TouchableOpacity>
           </View>
         ) : (
           <>
             {pets.length > 1 ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.petSelectorContent}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={classStyle("walk-history-screen__pet-selector-content")}>
                 {pets.map((pet) => {
                   const imageUrl = toImageDisplayUrl(pet.petImage);
                   const selected = pet.id === selectedPetId;
                   return (
                     <TouchableOpacity
                       key={pet.id}
-                      style={[styles.petOption, selected && styles.petOptionSelected]}
+                      style={classStyle(
+                        "walk-history-screen__pet-option",
+                        selected && "walk-history-screen__pet-option-selected",
+                      )}
                       onPress={() => selectPet(pet.id)}
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
                       accessibilityLabel={`${pet.petName} 산책 기록 선택`}
                     >
                       {imageUrl ? (
-                        <ImageWithFallback src={imageUrl} alt={pet.petName} style={styles.petOptionImage} />
+                        <ImageWithFallback src={imageUrl} alt={pet.petName} className="walk-history-screen__pet-option-image" />
                       ) : (
-                        <View style={styles.petOptionPlaceholder}>
+                        <View style={classStyle("walk-history-screen__pet-option-placeholder")}>
                           <PawPrint size={16} color={colors.textSecondary} />
                         </View>
                       )}
-                      <Text style={styles.petOptionName} numberOfLines={1}>{pet.petName}</Text>
+                      <Text style={classStyle("walk-history-screen__pet-option-name")} numberOfLines={1}>{pet.petName}</Text>
                     </TouchableOpacity>
                   );
                 })}
               </ScrollView>
             ) : null}
-        <View style={styles.calendarSection}>
-          <View style={styles.monthHeader}>
-            <Text style={styles.monthSectionTitle}>산책 기록</Text>
-            <View style={styles.monthControls}>
+        <View style={classStyle("walk-history-screen__calendar-section")}>
+          <View style={classStyle("walk-history-screen__month-header")}>
+            <Text style={classStyle("walk-history-screen__month-section-title")}>산책 기록</Text>
+            <View style={classStyle("walk-history-screen__month-controls")}>
               <TouchableOpacity
-                style={styles.monthButton}
+                style={classStyle("walk-history-screen__month-button")}
                 onPress={() => changeMonth(-1)}
                 accessibilityLabel="이전 달"
               >
                 <ChevronLeft size={20} color={colors.textPrimary} />
               </TouchableOpacity>
-              <Text style={styles.monthLabel}>{`${currentYear}년 ${currentMonth}월`}</Text>
+              <Text style={classStyle("walk-history-screen__month-label")}>{`${currentYear}년 ${currentMonth}월`}</Text>
               <TouchableOpacity
-                style={styles.monthButton}
+                style={classStyle("walk-history-screen__month-button")}
                 onPress={() => changeMonth(1)}
                 disabled={isCurrentMonth}
                 accessibilityLabel="다음 달"
@@ -352,15 +355,15 @@ export function WalkHistoryScreen() {
           </View>
 
           {summaryLoading ? (
-            <Text style={styles.loadingText}>로딩 중...</Text>
+            <Text style={classStyle("walk-history-screen__loading-text")}>로딩 중...</Text>
           ) : errorMessage ? (
-            <View style={styles.statusCard}>
-              <Text style={styles.errorText}>{errorMessage}</Text>
+            <View style={classStyle("walk-history-screen__status-card")}>
+              <Text style={classStyle("walk-history-screen__error-text")}>{errorMessage}</Text>
               <TouchableOpacity
-                style={styles.retryButton}
+                style={classStyle("walk-history-screen__retry-button")}
                 onPress={() => setReloadToken((value) => value + 1)}
               >
-                <Text style={styles.retryButtonText}>다시 시도</Text>
+                <Text style={classStyle("walk-history-screen__retry-button-text")}>다시 시도</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -369,44 +372,51 @@ export function WalkHistoryScreen() {
                 ref={calendarScrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.weekScrollContainer}
+                contentContainerStyle={classStyle("walk-history-screen__week-scroll-container")}
               >
                 {calendarDays.map((item) => (
                   <TouchableOpacity
                     key={item.date}
-                    style={styles.dayColumn}
+                    style={classStyle("walk-history-screen__day-column")}
                     onPress={() => setSelectedDate(item.date)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: selectedDate === item.date }}
                     accessibilityLabel={`${currentMonth}월 ${item.date}일`}
                   >
-                    <View style={styles.barContainer}>
+                    <View style={classStyle("walk-history-screen__bar-container")}>
                       {item.walkDistance > 0 ? (
                         <View
                           style={[
-                            styles.walkBar,
+                            classStyle(
+                              "walk-history-screen__walk-bar",
+                            ),
                             { height: getWalkDistanceBarHeight(item.walkDistance, maxDistance) },
                             { backgroundColor: getWalkLevelDisplay(item.walkData?.intensityLevel)?.color ?? colors.backgroundBeige },
                           ]}
                         />
                       ) : null}
                     </View>
-                    <View style={[styles.dateBadge, selectedDate === item.date && styles.dateBadgeActive]}>
+                    <View style={classStyle(
+                      "walk-history-screen__date-badge",
+                      selectedDate === item.date && "walk-history-screen__date-badge-active",
+                    )}>
                       <Text
                         style={[
-                          styles.dateText,
-                          selectedDate === item.date ? styles.dateTextActive : null,
+                          classStyle(
+                            "walk-history-screen__date-text",
+                          ),
+                          selectedDate === item.date ? classStyle("walk-history-screen__date-text-active") : null,
                         ]}
                       >
                         {item.date}
                       </Text>
                     </View>
-                    <Text style={styles.todayLabel}>{item.isToday ? "오늘" : " "}</Text>
+                    <Text style={classStyle("walk-history-screen__today-label")}>{item.isToday ? "오늘" : " "}</Text>
                   </TouchableOpacity>
                 ))}
               </ScrollView>
               {!hasVisibleWalks ? (
-                <Text style={styles.emptyText}>이 달에는 산책 기록이 없어요.</Text>
+                <Text style={classStyle("walk-history-screen__empty-text")}>이 달에는 산책 기록이 없어요.</Text>
               ) : null}
             </>
           )}
@@ -414,86 +424,91 @@ export function WalkHistoryScreen() {
 
         {!summaryLoading && !errorMessage ? (
           <>
-            <View style={styles.summarySection}>
-              <Text style={styles.sectionTitle}>{`${currentMonth}월 ${selectedDate}일 요약`}</Text>
-              <View style={styles.statsCard}>
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>{formatWalkDistanceKm(selectedDistance)}</Text>
-                  <Text style={styles.statLabel}>이동 거리</Text>
+            <View style={classStyle("walk-history-screen__summary-section")}>
+              <Text style={classStyle("walk-history-screen__section-title")}>{`${currentMonth}월 ${selectedDate}일 요약`}</Text>
+              <View style={classStyle("walk-history-screen__stats-card")}>
+                <View style={classStyle("walk-history-screen__stat-item")}>
+                  <Text style={classStyle("walk-history-screen__stat-value")}>{formatWalkDistanceKm(selectedDistance)}</Text>
+                  <Text style={classStyle("walk-history-screen__stat-label")}>이동 거리</Text>
                 </View>
-                <View style={styles.divider} />
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>{formatWalkDuration(selectedTime)}</Text>
-                  <Text style={styles.statLabel}>산책 시간</Text>
+                <View style={classStyle("walk-history-screen__divider")} />
+                <View style={classStyle("walk-history-screen__stat-item")}>
+                  <Text style={classStyle("walk-history-screen__stat-value")}>{formatWalkDuration(selectedTime)}</Text>
+                  <Text style={classStyle("walk-history-screen__stat-label")}>산책 시간</Text>
                 </View>
               </View>
-              <View style={[styles.statsCard, styles.secondaryStatsCard]}>
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>{selectedDayData?.walkCount ?? 0}</Text>
-                  <Text style={styles.statLabel}>산책 횟수</Text>
+              <View style={classStyle("walk-history-screen__stats-card", "walk-history-screen__secondary-stats-card")}>
+                <View style={classStyle("walk-history-screen__stat-item")}>
+                  <Text style={classStyle("walk-history-screen__stat-value")}>{selectedDayData?.walkCount ?? 0}</Text>
+                  <Text style={classStyle("walk-history-screen__stat-label")}>산책 횟수</Text>
                 </View>
-                <View style={styles.divider} />
-                <View style={styles.statItem}>
-                  <Text style={styles.statValue}>
+                <View style={classStyle("walk-history-screen__divider")} />
+                <View style={classStyle("walk-history-screen__stat-item")}>
+                  <Text style={classStyle("walk-history-screen__stat-value")}>
                     {formatEstimatedCalories(selectedDayData?.totalCalories)}
                   </Text>
-                  <Text style={styles.statLabel}>예상 소모 칼로리</Text>
+                  <Text style={classStyle("walk-history-screen__stat-label")}>예상 소모 칼로리</Text>
                 </View>
               </View>
               {(selectedDayData?.walkCount ?? 0) > 0 ? (
-                <Text style={styles.dailyIntensityText}>
+                <Text style={classStyle("walk-history-screen__daily-intensity-text")}>
                   일별 산책 강도: {selectedDayLevel?.label ?? "평가 없음"}
                 </Text>
               ) : null}
             </View>
 
-            <View style={styles.walkListSection}>
-              <Text style={styles.sectionTitle}>상세 산책 기록</Text>
+            <View style={classStyle("walk-history-screen__walk-list-section")}>
+              <Text style={classStyle("walk-history-screen__section-title")}>상세 산책 기록</Text>
               {walksLoading ? (
-                <Text style={styles.listStatusText}>산책 목록을 불러오는 중...</Text>
+                <Text style={classStyle("walk-history-screen__list-status-text")}>산책 목록을 불러오는 중...</Text>
               ) : walksError ? (
-                <View style={styles.statusCard}>
-                  <Text style={styles.errorText}>산책 목록을 불러오지 못했습니다.</Text>
+                <View style={classStyle("walk-history-screen__status-card")}>
+                  <Text style={classStyle("walk-history-screen__error-text")}>산책 목록을 불러오지 못했습니다.</Text>
                   <TouchableOpacity
-                    style={styles.retryButton}
+                    style={classStyle("walk-history-screen__retry-button")}
                     onPress={() => setWalksReloadToken((value) => value + 1)}
                   >
-                    <Text style={styles.retryButtonText}>다시 시도</Text>
+                    <Text style={classStyle("walk-history-screen__retry-button-text")}>다시 시도</Text>
                   </TouchableOpacity>
                 </View>
               ) : walksPetId !== selectedPetId ? (
-                <Text style={styles.listStatusText}>산책 목록을 불러오는 중...</Text>
+                <Text style={classStyle("walk-history-screen__list-status-text")}>산책 목록을 불러오는 중...</Text>
               ) : selectedWalks.length === 0 ? (
-                <Text style={styles.listStatusText}>산책 기록이 없어요.</Text>
+                <Text style={classStyle("walk-history-screen__list-status-text")}>산책 기록이 없어요.</Text>
               ) : (
-                <View style={styles.walkCards}>
+                <View style={classStyle("walk-history-screen__walk-cards")}>
                   {selectedWalks.map((walk) => {
                     const walkLevel = getWalkLevelDisplay(walk.level);
                     return (
                       <TouchableOpacity
                         key={walk.id}
-                        style={styles.walkCard}
+                        style={classStyle("walk-history-screen__walk-card")}
                         onPress={() => navigate(`/walk-result/${walk.id}`, {
                           state: { pet: selectedPet, historyDate: selectedDateKey },
                         })}
                         accessibilityRole="button"
                         accessibilityLabel={`${selectedPet?.petName ?? "반려동물"} 산책 ${formatWalkStartTime(walk.startAt)} 상세 보기`}
                       >
-                        <View style={styles.walkCardHeader}>
+                        <View style={classStyle("walk-history-screen__walk-card-header")}>
                           {petImageUrl ? (
-                            <ImageWithFallback src={petImageUrl} alt={selectedPet?.petName ?? "반려동물"} style={styles.walkPetImage} />
+                            <ImageWithFallback src={petImageUrl} alt={selectedPet?.petName ?? "반려동물"} className="walk-history-screen__walk-pet-image" />
                           ) : (
-                            <View style={styles.walkPetPlaceholder}>
+                            <View style={classStyle("walk-history-screen__walk-pet-placeholder")}>
                               <PawPrint size={20} color={colors.textSecondary} />
                             </View>
                           )}
-                          <View style={styles.walkCardHeading}>
-                            <Text style={styles.walkPetName} numberOfLines={1}>{selectedPet?.petName ?? "반려동물"}</Text>
-                            <Text style={styles.walkStartTime}>{formatWalkStartTime(walk.startAt)}</Text>
+                          <View style={classStyle("walk-history-screen__walk-card-heading")}>
+                            <Text style={classStyle("walk-history-screen__walk-pet-name")} numberOfLines={1}>{selectedPet?.petName ?? "반려동물"}</Text>
+                            <Text style={classStyle("walk-history-screen__walk-start-time")}>{formatWalkStartTime(walk.startAt)}</Text>
                           </View>
                           {walkLevel ? (
                             <Text
-                              style={[styles.walkLevelBadge, { color: walkLevel.color, borderColor: walkLevel.color }]}
+                              style={[
+                                classStyle(
+                                  "walk-history-screen__walk-level-badge",
+                                ),
+                                { color: walkLevel.color, borderColor: walkLevel.color },
+                              ]}
                               accessibilityLabel={`산책 강도 ${walkLevel.label}`}
                             >
                               {walkLevel.label}
@@ -501,7 +516,7 @@ export function WalkHistoryScreen() {
                           ) : null}
                           <ChevronRight size={20} color={colors.textSecondary} />
                         </View>
-                        <Text style={styles.walkCardStats}>
+                        <Text style={classStyle("walk-history-screen__walk-card-stats")}>
                           {`${formatWalkDistanceKm(Number.isFinite(walk.distance) ? walk.distance / 1000 : 0)} · ${formatWalkDuration(getWalkDurationSeconds(walk))} · ${walk.estimatedCaloriesKcal == null ? "칼로리 계산 불가" : formatEstimatedCalories(walk.estimatedCaloriesKcal)}`}
                         </Text>
                       </TouchableOpacity>
@@ -511,13 +526,13 @@ export function WalkHistoryScreen() {
               )}
             </View>
 
-            <View style={styles.aiSection}>
-              <View style={styles.aiHeader}>
+            <View style={classStyle("walk-history-screen__ai-section")}>
+              <View style={classStyle("walk-history-screen__ai-header")}>
                 <MessageCircle size={24} color={colors.textPrimary} />
-                <Text style={styles.aiTitle}>산책 피드백</Text>
+                <Text style={classStyle("walk-history-screen__ai-title")}>산책 피드백</Text>
               </View>
-              <View style={styles.aiContent}>
-                <Text style={styles.aiText}>{getWalkFeedback()}</Text>
+              <View style={classStyle("walk-history-screen__ai-content")}>
+                <Text style={classStyle("walk-history-screen__ai-text")}>{getWalkFeedback()}</Text>
               </View>
             </View>
           </>

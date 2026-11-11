@@ -1,0 +1,255 @@
+@use "../abstracts" as *;
+
+.post-detail-screen {
+  &__container {
+    @include screen-container($color-background);
+  }
+
+  &__edit-button {
+    @include flex-center;
+    width: 40px;
+    height: 40px;
+  }
+
+  &__delete-post-button {
+    border-radius: $border-radius-lg;
+    padding-block: $spacing-md;
+    margin-top: $spacing-md;
+    background-color: $color-primary-light;
+    align-items: center;
+  }
+
+  &__delete-post-button-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-primary;
+  }
+
+  &__content {
+    flex: 1;
+  }
+
+  &__post-card {
+    padding: $spacing-lg;
+    background-color: $color-white;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-200;
+  }
+
+  &__post-header {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__avatar {
+    border-radius: $border-radius-xxl;
+    width: 40px;
+    height: 40px;
+    background-color: $color-gray-200;
+  }
+
+  &__post-header-text {
+    flex: 1;
+    gap: 2px;
+  }
+
+  &__author-name {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    line-height: 18px;
+  }
+
+  &__post-time {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+    line-height: 16px;
+  }
+
+  &__category-badge {
+    border-radius: $border-radius-lg;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-xs;
+    background-color: $color-primary-light;
+  }
+
+  &__category-badge-text {
+    font-size: $font-size-sm;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__post-views {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+    line-height: 16px;
+  }
+
+  &__post-content {
+    font-size: $font-size-lg;
+    line-height: 22px;
+    color: $color-text-primary;
+    margin-bottom: $spacing-md;
+  }
+
+  &__post-images {
+    gap: $spacing-sm;
+    margin-bottom: $spacing-md;
+  }
+
+  &__post-image {
+    border-radius: $border-radius-lg;
+    width: 100%;
+    height: 200px;
+    background-color: $color-gray-200;
+  }
+
+  &__vote-container {
+    @include flex-row($spacing-lg);
+    @include flex-center;
+    margin-top: $spacing-sm;
+  }
+
+  &__vote-button {
+    @include flex-row-center($border-radius-sm);
+    border-radius: $border-radius-xxl;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-sm;
+  }
+
+  &__like-button {
+    background-color: $color-accent-yellow-light;
+  }
+
+  &__like-button-active {
+    background-color: $color-accent-yellow;
+  }
+
+  &__dislike-button {
+    background-color: #FFE6F0;
+  }
+
+  &__dislike-button-active {
+    background-color: #FFB3D9;
+  }
+
+  &__vote-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__vote-text-active {
+    color: $color-text-primary;
+  }
+
+  &__comments-section {
+    padding: $spacing-lg;
+    background-color: $color-white;
+    margin-top: $spacing-sm;
+  }
+
+  &__comments-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__comment-card {
+    flex-direction: row;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__reply-card {
+    flex-direction: row;
+    margin-bottom: $spacing-lg;
+    margin-left: 40px;
+  }
+
+  &__comment-avatar {
+    border-radius: $border-radius-xl;
+    width: 32px;
+    height: 32px;
+    background-color: $color-gray-200;
+  }
+
+  &__comment-content {
+    flex: 1;
+    margin-left: $spacing-md;
+  }
+
+  &__comment-header {
+    @include flex-row-center($spacing-sm);
+    margin-bottom: $spacing-xs;
+  }
+
+  &__comment-author {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__comment-time {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+  }
+
+  &__comment-text {
+    font-size: $font-size-base;
+    line-height: 20px;
+    color: $color-text-primary;
+    margin-bottom: $border-radius-sm;
+  }
+
+  &__reply-button {
+    font-size: $font-size-sm;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__input-container {
+    padding: $spacing-md;
+    background-color: $color-white;
+    border-top-width: 1px;
+    border-top-color: $color-gray-200;
+  }
+
+  &__reply-indicator {
+    @include flex-row-between;
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+    background-color: $color-primary-light;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__reply-indicator-text {
+    font-size: $font-size-sm;
+    color: $color-primary;
+  }
+
+  &__reply-cancel {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__input-row {
+    @include flex-row-center($spacing-sm);
+  }
+
+  &__input {
+    border-radius: $border-radius-xxl;
+    padding-inline: $spacing-lg;
+    padding-block: 10px;
+    flex: 1;
+    background-color: $color-background;
+    font-size: $font-size-base;
+    max-height: 100px;
+  }
+
+  &__send-button {
+    padding: $spacing-sm;
+  }
+}

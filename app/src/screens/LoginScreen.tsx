@@ -11,7 +11,7 @@ import { useNavigate } from "react-router";
 import axios from "axios";
 import { login } from "@/services";
 import { setStoredUser } from "@/utils/authStorage";
-import { styles } from "@/styles/screens/LoginScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 function getErrorMessage(err: unknown): string {
@@ -37,11 +37,11 @@ function Field({
   const [focused, setFocused] = useState(false);
   return (
     <>
-      <View style={styles.labelRow}>
-        <Text style={styles.label}>{label}</Text>
+      <View style={classStyle("login-screen__label-row")}>
+        <Text style={classStyle("login-screen__label")}>{label}</Text>
       </View>
       <TextInput
-        style={[styles.input, focused && styles.inputFocused]}
+        style={classStyle("login-screen__input", focused && "login-screen__input-focused")}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         {...props}
@@ -78,18 +78,18 @@ export function LoginScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={classStyle("login-screen__container")}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       {/* 헤더 */}
-      <View id="login-screen-header">
-        <Text id="login-screen-header-emoji">🐾</Text>
-        <Text id="auth-screen-header-title">반려동물 커뮤니티</Text>
-        <Text id="auth-screen-header-subtitle">우리 아이들의 이야기를 나눠요</Text>
+      <View style={classStyle("login-screen-header")}>
+        <Text style={classStyle("login-screen-header-emoji")}>🐾</Text>
+        <Text style={classStyle("auth-screen-header-title")}>반려동물 커뮤니티</Text>
+        <Text style={classStyle("auth-screen-header-subtitle")}>우리 아이들의 이야기를 나눠요</Text>
       </View>
 
       {/* 입력 카드 */}
-      <View style={styles.card}>
+      <View style={classStyle("login-screen__card")}>
         <Field
           label="아이디"
           value={userName}
@@ -111,43 +111,43 @@ export function LoginScreen() {
         />
       </View>
 
-      {errorMsg ? <Text style={styles.error}>{errorMsg}</Text> : null}
+      {errorMsg ? <Text style={classStyle("login-screen__error")}>{errorMsg}</Text> : null}
 
       <TouchableOpacity
-        style={styles.submit}
+        style={classStyle("login-screen__submit")}
         onPress={handleSubmit}
         disabled={submitting}
       >
-        <Text style={styles.submitText}>
+        <Text style={classStyle("login-screen__submit-text")}>
           {submitting ? "로그인 중…" : "로그인"}
         </Text>
       </TouchableOpacity>
 
       {/* 회원가입 */}
       <TouchableOpacity
-        style={styles.signupButton}
+        style={classStyle("login-screen__signup-button")}
         onPress={() => navigate("/signup")}
         disabled={submitting}
       >
-        <Text style={styles.signupText}>아직 계정이 없으신가요? 회원가입</Text>
+        <Text style={classStyle("login-screen__signup-text")}>아직 계정이 없으신가요? 회원가입</Text>
       </TouchableOpacity>
 
       {/* 아이디 찾기 / 비밀번호 재설정 */}
-      <View style={styles.linkRow}>
+      <View style={classStyle("login-screen__link-row")}>
         <TouchableOpacity
-          style={styles.secondary}
+          style={classStyle("login-screen__secondary")}
           onPress={() => navigate("/find-id")}
           disabled={submitting}
         >
-          <Text style={styles.secondaryText}>아이디 찾기</Text>
+          <Text style={classStyle("login-screen__secondary-text")}>아이디 찾기</Text>
         </TouchableOpacity>
-        <Text style={styles.divider}>|</Text>
+        <Text style={classStyle("login-screen__divider")}>|</Text>
         <TouchableOpacity
-          style={styles.secondary}
+          style={classStyle("login-screen__secondary")}
           onPress={() => navigate("/reset-password")}
           disabled={submitting}
         >
-          <Text style={styles.secondaryText}>비밀번호 재설정</Text>
+          <Text style={classStyle("login-screen__secondary-text")}>비밀번호 재설정</Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

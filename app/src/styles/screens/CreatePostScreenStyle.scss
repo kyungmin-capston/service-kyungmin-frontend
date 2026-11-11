@@ -1,0 +1,171 @@
+@use "../abstracts" as *;
+
+.create-post-screen {
+  &__container {
+    @include screen-container;
+  }
+
+  &__scroll-container {
+    flex: 1;
+  }
+
+  &__category-section {
+    margin-inline: $spacing-lg;
+    margin-top: $spacing-lg;
+  }
+
+  &__category-section-label {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__category-select {
+    @include flex-row-between($spacing-sm);
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-lg;
+    padding-block: 14px;
+    background-color: $color-white;
+  }
+
+  &__category-select-disabled {
+    opacity: 0.7;
+  }
+
+  &__category-select-text {
+    flex: 1;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__category-select-text-muted {
+    font-weight: $font-weight-medium;
+    color: $color-text-tertiary;
+  }
+
+  &__category-modal-root {
+    @include flex-center;
+    flex: 1;
+    background-color: rgba(0,0,0,0.45);
+  }
+
+  &__category-modal-sheet {
+    border-radius: $border-radius-xl;
+    padding: $spacing-lg;
+    width: 88%;
+    max-width: 360px;
+    max-height: 55%;
+    background-color: $color-white;
+    z-index: 1;
+  }
+
+  &__category-modal-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-md;
+  }
+
+  &__category-modal-list {
+    max-height: 280px;
+  }
+
+  &__category-option {
+    border-radius: $border-radius-md;
+    padding-block: $spacing-md;
+    padding-inline: $spacing-sm;
+  }
+
+  &__category-option-selected {
+    background-color: $color-primary-light;
+  }
+
+  &__category-option-text {
+    font-size: $font-size-lg;
+    color: $color-text-primary;
+  }
+
+  &__category-option-text-selected {
+    font-weight: $font-weight-semibold;
+    color: $color-primary;
+  }
+
+  &__input-section {
+    margin-inline: $spacing-lg;
+    margin-top: $spacing-lg;
+  }
+
+  &__input-label {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__title-input {
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-lg;
+    padding-block: 14px;
+    background-color: $color-white;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+  }
+
+  &__content-input {
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-lg;
+    padding-block: 14px;
+    background-color: $color-white;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+    height: 150px;
+  }
+
+  &__image-section {
+    gap: $spacing-md;
+  }
+
+  &__attached-image {
+    border-radius: $border-radius-lg;
+    width: 80px;
+    height: 80px;
+    background-color: $color-gray-200;
+  }
+
+  &__image-url-input {
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-lg;
+    padding-block: 14px;
+    background-color: $color-white;
+    font-size: $font-size-sm;
+    color: $color-text-primary;
+  }
+
+  &__actions-container {
+    @include bottom-action-bar;
+  }
+
+  &__cancel-button {
+    @include action-cancel-button;
+  }
+
+  &__cancel-button-text {
+    @include action-cancel-text;
+  }
+
+  &__submit-button {
+    @include action-submit-button;
+  }
+
+  &__submit-button-text {
+    @include action-submit-text;
+  }
+}

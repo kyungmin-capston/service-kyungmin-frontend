@@ -1,0 +1,82 @@
+@use "../abstracts" as *;
+
+.card {
+  &__card {
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    background-color: $color-white;
+  }
+
+  &__image-container {
+    position: relative;
+    width: 100%;
+    height: 180px;
+  }
+
+  &__image {
+    width: 100%;
+    height: 100%;
+    background-color: $color-gray-200;
+  }
+
+  &__badge {
+    border-radius: $border-radius-lg;
+    padding-inline: $spacing-sm;
+    padding-block: $spacing-xs;
+    position: absolute;
+    top: $spacing-sm;
+    left: $spacing-sm;
+    background-color: $color-accent;
+  }
+
+  &__badge-text {
+    font-size: $font-size-2xs;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+
+  &__stats-container {
+    @include flex-row($spacing-sm);
+    position: absolute;
+    bottom: $spacing-sm;
+    left: $spacing-sm;
+    right: $spacing-sm;
+  }
+
+  &__stat {
+    @include flex-row-center($spacing-xs);
+    border-radius: $border-radius-lg;
+    padding-inline: $spacing-sm;
+    padding-block: $spacing-xs;
+    background-color: $color-overlay;
+  }
+
+  &__stat-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+
+  &__content {
+    padding: $spacing-md;
+  }
+
+  &__title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    line-height: 20px;
+    margin-bottom: $spacing-xs;
+  }
+
+  &__description {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    margin-bottom: $spacing-xs;
+  }
+
+  &__location {
+    font-size: $font-size-2xs;
+    color: $color-text-tertiary;
+  }
+}

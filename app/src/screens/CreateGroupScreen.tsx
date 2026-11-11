@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput } from "react-native";
 import { useNavigate } from "react-router";
-import { styles } from "@/styles/screens/CreateGroupScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { createCommunity, getRegions, getRegionDetails } from "@/services";
 import { getCurrentUserId } from "@/utils/authStorage";
@@ -75,15 +75,15 @@ export function CreateGroupScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("create-group-screen__container")}>
       {/* 헤더 */}
-      <View id="create-group-screen-header">
-        <Text id="create-group-header-title">새로운 모임 만들기</Text>
+      <View style={classStyle("create-group-screen-header")}>
+        <Text style={classStyle("create-group-header-title")}>새로운 모임 만들기</Text>
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
+      <ScrollView style={classStyle("create-group-screen__scroll-container")}>
         {/* 지역 선택 - 처음부터 나란히 */}
-        <View style={styles.locationRow}>
+        <View style={classStyle("create-group-screen__location-row")}>
         <View style={{ flex: 1 }}>
           <CategorySelect
             categories={regionOptions}
@@ -111,8 +111,8 @@ export function CreateGroupScreen() {
       </View>
     </View>
         {/* 모임 이미지 */}
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>모임 이미지</Text>
+        <View style={classStyle("create-group-screen__input-section")}>
+          <Text style={classStyle("create-group-screen__input-label")}>모임 이미지</Text>
           <ImageUploader
             value={uploadedImage}
             onChange={(imgs) => setUploadedImage(imgs.slice(0, 1))}
@@ -121,10 +121,10 @@ export function CreateGroupScreen() {
         </View>
 
         {/* 모임 이름 */}
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>모임 이름 *</Text>
+        <View style={classStyle("create-group-screen__input-section")}>
+          <Text style={classStyle("create-group-screen__input-label")}>모임 이름 *</Text>
           <TextInput
-            style={styles.inputBox}
+            style={classStyle("create-group-screen__input-box")}
             placeholder="모임 이름을 입력하세요"
             placeholderTextColor={colors.placeholder}
             value={communityName}
@@ -134,10 +134,10 @@ export function CreateGroupScreen() {
         </View>
 
         {/* 간단 소개 */}
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>모임 간단 소개 *</Text>
+        <View style={classStyle("create-group-screen__input-section")}>
+          <Text style={classStyle("create-group-screen__input-label")}>모임 간단 소개 *</Text>
           <TextInput
-            style={styles.inputBox}
+            style={classStyle("create-group-screen__input-box")}
             placeholder="한 줄로 모임을 소개해주세요"
             placeholderTextColor={colors.placeholder}
             value={simpleIntroduce}
@@ -147,10 +147,10 @@ export function CreateGroupScreen() {
         </View>
 
         {/* 소개글 */}
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>모임 소개글</Text>
+        <View style={classStyle("create-group-screen__input-section")}>
+          <Text style={classStyle("create-group-screen__input-label")}>모임 소개글</Text>
           <TextInput
-            style={styles.textArea}
+            style={classStyle("create-group-screen__text-area")}
             placeholder="모임을 자세히 소개해주세요 (선택사항)"
             placeholderTextColor={colors.placeholder}
             value={introduce}
@@ -163,20 +163,20 @@ export function CreateGroupScreen() {
       </ScrollView>
 
       {/* 하단 버튼 */}
-      <View style={styles.actionsContainer}>
+      <View style={classStyle("create-group-screen__actions-container")}>
         <TouchableOpacity
-          style={styles.cancelButton}
+          style={classStyle("create-group-screen__cancel-button")}
           onPress={() => navigate("/groups")}
           disabled={submitting}
         >
-          <Text style={styles.cancelButtonText}>취소</Text>
+          <Text style={classStyle("create-group-screen__cancel-button-text")}>취소</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={styles.submitButton}
+          style={classStyle("create-group-screen__submit-button")}
           onPress={handleSubmit}
           disabled={submitting}
         >
-          <Text style={styles.submitButtonText}>
+          <Text style={classStyle("create-group-screen__submit-button-text")}>
             {submitting ? "생성 중..." : "확인"}
           </Text>
         </TouchableOpacity>

@@ -123,18 +123,24 @@ app/src/
 │   ├── index.ts               # 통합 export
 │   ├── post.ts                # 게시물/댓글 타입
 │   └── walk.ts                # 산책 기록 타입
-├── styles/                     # 스타일 시스템
+├── styles/                     # 스타일 시스템 (SCSS, service-backoffice-web 구조와 동일)
+│   ├── index.scss             # SCSS 진입점 (모든 스타일 @use)
+│   ├── index.css              # Tailwind 진입점 (shadcn ui 컴포넌트용)
+│   ├── Common.scss            # 전역 기본 스타일 + 유틸리티 클래스
+│   ├── classNames.ts          # classStyle() / classNames() 헬퍼
+│   ├── colors.ts              # JS 에서 필요한 색상 값 (아이콘 color 등)
 │   ├── index.ts               # 통합 export
-│   ├── colors.ts              # 색상 상수
-│   ├── spacing.ts             # Spacing/BorderRadius 상수
-│   ├── common.ts              # 공통 스타일
+│   ├── abstracts/
+│   │   ├── _index.scss        # 변수 + mixin forward
+│   │   ├── _variables.scss    # 디자인 토큰 (색상, 간격, 폰트, 그림자 ...)
+│   │   └── mixins/            # 공통 mixin (flex, header, forms, cards, modal ...)
 │   ├── components/            # 컴포넌트별 스타일
-│   │   ├── Header.styles.ts
-│   │   ├── Button.styles.ts
+│   │   ├── common/HeaderStyle.scss
+│   │   ├── ButtonStyle.scss
 │   │   └── ...
 │   └── screens/               # 화면별 스타일
-│       ├── HomeScreen.styles.ts
-│       ├── WalkScreen.styles.ts
+│       ├── HomeScreenStyle.scss
+│       ├── WalkScreenStyle.scss
 │       └── ...
 └── routes.tsx                 # 라우팅 설정
 
@@ -170,7 +176,7 @@ import { useState, useEffect } from "react";
 import { View, Text } from "react-native";
 import { Header, StatCard } from "@/components/common";
 import { colors } from "@/styles";
-import { styles } from "@/styles/screens/WalkScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { createUserPetWalk } from "@/services";
 import type { UserPetWalkCreateDTO } from "@/types/walk";
 
@@ -180,7 +186,7 @@ export function WalkScreen() {
   }, []);
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("walk-screen__container")}>
       <Header title="산책" />
       <StatCard label="거리" value="2.5 km" />
     </View>
@@ -191,35 +197,48 @@ export function WalkScreen() {
 ## 스타일 분리
 
 ### 원칙
-- **모든 스타일은 별도 파일로 분리**
-- 인라인 스타일(`style={{ ... }}`) 사용 금지
-- `StyleSheet.create`은 `.styles.ts` 파일에만 작성
+- **모든 스타일은 `styles/` 아래 SCSS 파일로 분리** (컴포넌트 파일에 스타일 정의 금지)
+- 인라인 스타일(`style={{ ... }}`)은 런타임에 계산되는 값(진행률 width 등)에만 사용
+- 색상/간격/폰트 등은 `abstracts/_variables.scss` 변수 사용, 하드코딩 금지
+- 두 곳 이상에서 반복되는 선언 묶음은 `abstracts/mixins/` 에 mixin 으로 만들고 `@include` 로 공유
+- 클래스명: `화면/컴포넌트(kebab-case)__요소` (예: `walk-screen__container`)
+
+### react-native-web 에서 클래스 적용 방법
+- RN 컴포넌트(View, Text, TouchableOpacity, TextInput, Image ...): `style={classStyle("클래스", 조건 && "클래스")}`
+  - react-native-web 의 `$$css` 스타일 객체로 변환되어 DOM className 으로 출력된다
+  - 동적 값과 함께 쓸 때: `style={[classStyle("a"), { width: percent + "%" }]}`
+- DOM 요소(div, img, select) 및 DOM 을 렌더링하는 컴포넌트(lucide 아이콘, ImageWithFallback): `className="클래스"` 또는 `className={classNames(...)}`
+- react-native-web 의 View 는 기본값이 `display: flex; flex-direction: column` 이므로 SCSS 에 다시 쓸 필요 없다
+- 여러 클래스를 함께 적용할 때 우선순위는 배열 순서가 아니라 SCSS 선언 순서로 정해진다 (modifier 클래스는 기본 클래스 뒤에 선언)
 
 ### 구조
 
-```typescript
+```tsx
 // src/screens/WalkScreen.tsx (컴포넌트)
-import { styles } from "@/styles/screens/WalkScreen.styles";
+import { classStyle } from "@/styles/classNames";
 
 export function WalkScreen() {
-  return <View style={styles.container}>...</View>;
+  return <View style={classStyle("walk-screen__container")}>...</View>;
 }
-
-// src/styles/screens/WalkScreen.styles.ts (스타일)
-import { StyleSheet } from "react-native";
-import { colors } from "@/styles/colors";
-import { spacing } from "@/styles/spacing";
-
-export const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    padding: spacing.lg,
-  },
-});
 ```
+
+```scss
+// src/styles/screens/WalkScreenStyle.scss (스타일)
+@use "../abstracts" as *;
+
+.walk-screen {
+  &__container {
+    @include screen-container($color-background);
+  }
+
+  &__header {
+    @include flex-row-between;
+    padding: $spacing-lg;
+  }
+}
+```
+
+새 SCSS 파일은 `styles/index.scss` 에 `@use` 로 등록한다 (공통 컴포넌트 -> 컴포넌트 -> 스크린 순서, 뒤에 등록된 파일이 우선).
 
 ## API 서비스 레이어
 
@@ -254,8 +273,9 @@ const res = await createUserPetWalk(payload);
 - [ ] 하나의 명확한 역할만 수행하는가?
 - [ ] 재사용 가능한 부분은 분리했는가?
 - [ ] useState, useEffect 등 Hooks를 적절히 사용했는가?
-- [ ] 인라인 스타일이 아닌 StyleSheet를 사용했는가?
-- [ ] 스타일은 별도 `.styles.ts` 파일로 분리했는가?
+- [ ] 인라인 스타일이 아닌 SCSS 클래스를 사용했는가?
+- [ ] 스타일은 `styles/` 아래 `*Style.scss` 파일로 분리하고 `index.scss` 에 등록했는가?
+- [ ] 반복되는 스타일은 mixin 으로 공유했는가?
 - [ ] 절대 경로 (`@/`)를 사용했는가?
 - [ ] 하드코딩된 색상/spacing 대신 상수를 사용했는가?
 - [ ] PropTypes 또는 TypeScript 타입을 정의했는가?
@@ -264,7 +284,7 @@ const res = await createUserPetWalk(payload);
 
 ### 파일명
 - 컴포넌트: `PascalCase.tsx` (예: `WalkScreen.tsx`)
-- 스타일: `PascalCase.styles.ts` (예: `WalkScreen.styles.ts`)
+- 스타일: `PascalCaseStyle.scss` (예: `WalkScreenStyle.scss`)
 - API 서비스: `camelCaseServices.ts` (예: `walkServices.ts`)
 - 타입: `camelCase.ts` (예: `post.ts`, `walk.ts`)
 
@@ -362,7 +382,7 @@ export function WalkScreen(props: any) {
 
 ### 컴포넌트 추가 시
 1. 적절한 폴더에 컴포넌트 생성
-2. 스타일 파일 생성 (`.styles.ts`)
+2. 스타일 파일 생성 (`*Style.scss`) 후 `styles/index.scss` 에 등록
 3. 재사용 가능하면 `components/common/`에 배치
 4. `index.ts`에 export 추가
 
@@ -372,5 +392,5 @@ export function WalkScreen(props: any) {
 3. `services/index.ts`에 export 추가
 
 ### 스타일 수정 시
-- 컴포넌트 파일이 아닌 `.styles.ts` 파일 수정
-- 하드코딩 금지, `colors`, `spacing` 상수 사용
+- 컴포넌트 파일이 아닌 `*Style.scss` 파일 수정
+- 하드코딩 금지, `_variables.scss` 변수와 mixin 사용 (JS 에서 색상이 필요하면 `colors.ts`, 두 파일 값은 동일하게 유지)

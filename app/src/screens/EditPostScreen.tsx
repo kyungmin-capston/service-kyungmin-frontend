@@ -17,7 +17,7 @@ import {
   getPostImageObjectKeys,
   toImageDisplayUrl,
 } from "@/utils/imageUrl";
-import { styles } from "@/styles/screens/CreatePostScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 export function EditPostScreen() {
@@ -117,7 +117,12 @@ export function EditPostScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.container, { justifyContent: "center", alignItems: "center" }]}>
+      <View style={[
+        classStyle(
+          "create-post-screen__container",
+        ),
+        { justifyContent: "center", alignItems: "center" },
+      ]}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={{ marginTop: 12, color: colors.textSecondary }}>불러오는 중...</Text>
       </View>
@@ -125,18 +130,18 @@ export function EditPostScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <View id="create-post-screen-header">
+    <View style={classStyle("create-post-screen__container")}>
+      <View style={classStyle("create-post-screen-header")}>
         <Image
           source={{
             uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral",
           }}
-          id="create-post-header-avatar"
+          style={classStyle("create-post-header-avatar")}
         />
-        <Text id="create-post-header-title">게시글 수정</Text>
+        <Text style={classStyle("create-post-header-title")}>게시글 수정</Text>
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
+      <ScrollView style={classStyle("create-post-screen__scroll-container")}>
         <CategorySelect
           categories={categories}
           value={categoryId}
@@ -146,10 +151,10 @@ export function EditPostScreen() {
           disabled={submitting}
         />
 
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>게시글 제목</Text>
+        <View style={classStyle("create-post-screen__input-section")}>
+          <Text style={classStyle("create-post-screen__input-label")}>게시글 제목</Text>
           <TextInput
-            style={styles.titleInput}
+            style={classStyle("create-post-screen__title-input")}
             placeholder="게시글 제목"
             placeholderTextColor={colors.placeholder}
             value={title}
@@ -158,10 +163,10 @@ export function EditPostScreen() {
           />
         </View>
 
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>게시글 내용</Text>
+        <View style={classStyle("create-post-screen__input-section")}>
+          <Text style={classStyle("create-post-screen__input-label")}>게시글 내용</Text>
           <TextInput
-            style={styles.contentInput}
+            style={classStyle("create-post-screen__content-input")}
             placeholder="게시글 내용"
             placeholderTextColor={colors.placeholder}
             value={content}
@@ -172,8 +177,8 @@ export function EditPostScreen() {
           />
         </View>
 
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>사진 첨부</Text>
+        <View style={classStyle("create-post-screen__input-section")}>
+          <Text style={classStyle("create-post-screen__input-label")}>사진 첨부</Text>
           <ImageUploader
             value={uploadedImages}
             onChange={setUploadedImages}
@@ -182,20 +187,20 @@ export function EditPostScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.actionsContainer}>
+      <View style={classStyle("create-post-screen__actions-container")}>
         <TouchableOpacity
-          style={styles.cancelButton}
+          style={classStyle("create-post-screen__cancel-button")}
           onPress={handleCancel}
           disabled={submitting}
         >
-          <Text style={styles.cancelButtonText}>취소</Text>
+          <Text style={classStyle("create-post-screen__cancel-button-text")}>취소</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.submitButton, submitting && { opacity: 0.6 }]}
+          style={[classStyle("create-post-screen__submit-button"), submitting && { opacity: 0.6 }]}
           onPress={() => void handleSubmit()}
           disabled={submitting}
         >
-          <Text style={styles.submitButtonText}>
+          <Text style={classStyle("create-post-screen__submit-button-text")}>
             {submitting ? "저장 중..." : "저장"}
           </Text>
         </TouchableOpacity>

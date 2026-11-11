@@ -24,7 +24,7 @@ import { getCurrentUserId } from "@/utils/authStorage";
 import { canDeletePost } from "@/utils/community";
 import { nestComments, type CommentThread } from "@/utils/comments";
 import { getPostImageUrls } from "@/utils/imageUrl";
-import { styles } from "@/styles/screens/PostDetailScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 export function PostDetailScreen() {
@@ -94,16 +94,16 @@ export function PostDetailScreen() {
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.postContent}>로딩 중...</Text>
+      <View style={classStyle("post-detail-screen__container")}>
+        <Text style={classStyle("post-detail-screen__post-content")}>로딩 중...</Text>
       </View>
     );
   }
 
   if (!post) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.postContent}>게시물을 찾을 수 없습니다.</Text>
+      <View style={classStyle("post-detail-screen__container")}>
+        <Text style={classStyle("post-detail-screen__post-content")}>게시물을 찾을 수 없습니다.</Text>
       </View>
     );
   }
@@ -271,20 +271,20 @@ export function PostDetailScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View id="post-detail-screen-header">
+    <View style={classStyle("post-detail-screen__container")}>
+      <View style={classStyle("post-detail-screen-header")}>
         <TouchableOpacity
-          id="walk-result-back-button"
+          style={classStyle("walk-result-back-button")}
           onPress={() => navigate(-1)}
         >
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text id="walk-result-header-title">게시글</Text>
+        <Text style={classStyle("walk-result-header-title")}>게시글</Text>
         {isAuthor || canDelete ? (
-          <View id="post-detail-header-actions">
+          <View style={classStyle("post-detail-header-actions")}>
             {isAuthor ? (
               <TouchableOpacity
-                id="post-detail-header-action-button-edit"
+                style={classStyle("post-detail-header-action-button-edit")}
                 onPress={() => navigate(`/post/${post.id}/edit`)}
                 disabled={deleting}
               >
@@ -293,7 +293,7 @@ export function PostDetailScreen() {
             ) : null}
             {canDelete ? (
               <TouchableOpacity
-                id="post-detail-header-action-button-delete"
+                style={classStyle("post-detail-header-action-button-delete")}
                 onPress={() => void handleDeletePost()}
                 disabled={deleting}
               >
@@ -302,48 +302,48 @@ export function PostDetailScreen() {
             ) : null}
           </View>
         ) : (
-          <View id="post-detail-header-spacer" />
+          <View style={classStyle("post-detail-header-spacer")} />
         )}
       </View>
 
-      <ScrollView style={styles.content}>
-        <View style={styles.postCard}>
-          <View style={styles.postHeader}>
-            <View style={styles.postHeaderText}>
-              <Text style={styles.authorName}>사용자 {post.userId}</Text>
-              <Text style={styles.postTime}>
+      <ScrollView style={classStyle("post-detail-screen__content")}>
+        <View style={classStyle("post-detail-screen__post-card")}>
+          <View style={classStyle("post-detail-screen__post-header")}>
+            <View style={classStyle("post-detail-screen__post-header-text")}>
+              <Text style={classStyle("post-detail-screen__author-name")}>사용자 {post.userId}</Text>
+              <Text style={classStyle("post-detail-screen__post-time")}>
                 {new Date(post.createdAt).toLocaleString("ko-KR")}
               </Text>
-              <Text style={styles.postViews}>{`조회수 ${post.viewCount}`}</Text>
+              <Text style={classStyle("post-detail-screen__post-views")}>{`조회수 ${post.viewCount}`}</Text>
             </View>
           </View>
 
           {post.title ? (
-            <Text style={[styles.postContent, { fontWeight: "600" }]}>
+            <Text style={[classStyle("post-detail-screen__post-content"), { fontWeight: "600" }]}>
               {post.title}
             </Text>
           ) : null}
-          <Text style={styles.postContent}>{post.content}</Text>
+          <Text style={classStyle("post-detail-screen__post-content")}>{post.content}</Text>
 
           {postImageUrls.length > 0 ? (
-            <View style={styles.postImages}>
+            <View style={classStyle("post-detail-screen__post-images")}>
               {postImageUrls.map((url) => (
                 <Image
                   key={url}
                   source={{ uri: url }}
-                  style={styles.postImage}
+                  style={classStyle("post-detail-screen__post-image")}
                 />
               ))}
             </View>
           ) : null}
 
-          <View style={styles.voteContainer}>
+          <View style={classStyle("post-detail-screen__vote-container")}>
             <TouchableOpacity
-              style={[
-                styles.voteButton,
-                styles.likeButton,
-                userVote === "like" && styles.likeButtonActive,
-              ]}
+              style={classStyle(
+                "post-detail-screen__vote-button",
+                "post-detail-screen__like-button",
+                userVote === "like" && "post-detail-screen__like-button-active",
+              )}
               onPress={() => void handleLike()}
               disabled={reactionSaving}
             >
@@ -355,20 +355,20 @@ export function PostDetailScreen() {
                 fill={userVote === "like" ? colors.textPrimary : "transparent"}
               />
               <Text
-                style={[
-                  styles.voteText,
-                  userVote === "like" && styles.voteTextActive,
-                ]}
+                style={classStyle(
+                  "post-detail-screen__vote-text",
+                  userVote === "like" && "post-detail-screen__vote-text-active",
+                )}
               >
                 {likes}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[
-                styles.voteButton,
-                styles.dislikeButton,
-                userVote === "dislike" && styles.dislikeButtonActive,
-              ]}
+              style={classStyle(
+                "post-detail-screen__vote-button",
+                "post-detail-screen__dislike-button",
+                userVote === "dislike" && "post-detail-screen__dislike-button-active",
+              )}
               onPress={() => void handleDislike()}
               disabled={reactionSaving}
             >
@@ -384,10 +384,10 @@ export function PostDetailScreen() {
                 }
               />
               <Text
-                style={[
-                  styles.voteText,
-                  userVote === "dislike" && styles.voteTextActive,
-                ]}
+                style={classStyle(
+                  "post-detail-screen__vote-text",
+                  userVote === "dislike" && "post-detail-screen__vote-text-active",
+                )}
               >
                 {dislikes}
               </Text>
@@ -395,49 +395,49 @@ export function PostDetailScreen() {
           </View>
         </View>
 
-        <View style={styles.commentsSection}>
-          <Text style={styles.commentsTitle}>
+        <View style={classStyle("post-detail-screen__comments-section")}>
+          <Text style={classStyle("post-detail-screen__comments-title")}>
             전체 댓글 ({comments.length})
           </Text>
 
           {comments.map((comment) => (
             <View key={comment.id}>
               <TouchableOpacity
-                style={styles.commentCard}
+                style={classStyle("post-detail-screen__comment-card")}
                 onPress={() => setReplyTo(comment.id)}
               >
                 <Image
                   source={{ uri: comment.author.avatar }}
-                  style={styles.commentAvatar}
+                  style={classStyle("post-detail-screen__comment-avatar")}
                 />
-                <View style={styles.commentContent}>
-                  <View style={styles.commentHeader}>
-                    <Text style={styles.commentAuthor}>
+                <View style={classStyle("post-detail-screen__comment-content")}>
+                  <View style={classStyle("post-detail-screen__comment-header")}>
+                    <Text style={classStyle("post-detail-screen__comment-author")}>
                       {comment.author.name}
                     </Text>
-                    <Text style={styles.commentTime}>{comment.time}</Text>
+                    <Text style={classStyle("post-detail-screen__comment-time")}>{comment.time}</Text>
                   </View>
-                  <Text style={styles.commentText}>{comment.content}</Text>
+                  <Text style={classStyle("post-detail-screen__comment-text")}>{comment.content}</Text>
                   <TouchableOpacity onPress={() => setReplyTo(comment.id)}>
-                    <Text style={styles.replyButton}>답글 달기</Text>
+                    <Text style={classStyle("post-detail-screen__reply-button")}>답글 달기</Text>
                   </TouchableOpacity>
                 </View>
               </TouchableOpacity>
 
               {comment.replies.map((reply) => (
-                <View key={reply.id} style={styles.replyCard}>
+                <View key={reply.id} style={classStyle("post-detail-screen__reply-card")}>
                   <Image
                     source={{ uri: reply.author.avatar }}
-                    style={styles.commentAvatar}
+                    style={classStyle("post-detail-screen__comment-avatar")}
                   />
-                  <View style={styles.commentContent}>
-                    <View style={styles.commentHeader}>
-                      <Text style={styles.commentAuthor}>
+                  <View style={classStyle("post-detail-screen__comment-content")}>
+                    <View style={classStyle("post-detail-screen__comment-header")}>
+                      <Text style={classStyle("post-detail-screen__comment-author")}>
                         {reply.author.name}
                       </Text>
-                      <Text style={styles.commentTime}>{reply.time}</Text>
+                      <Text style={classStyle("post-detail-screen__comment-time")}>{reply.time}</Text>
                     </View>
-                    <Text style={styles.commentText}>{reply.content}</Text>
+                    <Text style={classStyle("post-detail-screen__comment-text")}>{reply.content}</Text>
                   </View>
                 </View>
               ))}
@@ -446,21 +446,21 @@ export function PostDetailScreen() {
         </View>
       </ScrollView>
 
-      <View style={styles.inputContainer}>
+      <View style={classStyle("post-detail-screen__input-container")}>
         {replyTo !== null && (
-          <View style={styles.replyIndicator}>
-            <Text style={styles.replyIndicatorText}>
+          <View style={classStyle("post-detail-screen__reply-indicator")}>
+            <Text style={classStyle("post-detail-screen__reply-indicator-text")}>
               {findCommentAuthorName(replyTo)}님에게 답글
               작성 중
             </Text>
             <TouchableOpacity onPress={() => setReplyTo(null)}>
-              <Text style={styles.replyCancel}>취소</Text>
+              <Text style={classStyle("post-detail-screen__reply-cancel")}>취소</Text>
             </TouchableOpacity>
           </View>
         )}
-        <View style={styles.inputRow}>
+        <View style={classStyle("post-detail-screen__input-row")}>
           <TextInput
-            style={styles.input}
+            style={classStyle("post-detail-screen__input")}
             placeholder={
               replyTo !== null ? "답글을 입력하세요..." : "댓글을 입력하세요..."
             }
@@ -469,7 +469,7 @@ export function PostDetailScreen() {
             multiline
           />
           <TouchableOpacity
-            style={styles.sendButton}
+            style={classStyle("post-detail-screen__send-button")}
             onPress={handleAddComment}
           >
             <Send

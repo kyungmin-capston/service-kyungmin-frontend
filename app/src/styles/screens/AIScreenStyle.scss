@@ -1,0 +1,337 @@
+@use "../abstracts" as *;
+
+.ai-screen {
+  &__container {
+    flex: 1;
+    background-color: $chat-bg;
+    min-height: 0;
+  }
+
+  &__pet-area {
+    padding-inline: 18px;
+    padding-top: $spacing-lg;
+    padding-bottom: 14px;
+    background-color: $color-white;
+    gap: 10px;
+    z-index: 2;
+  }
+
+  &__section-eyebrow {
+    color: $chat-muted;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+  }
+
+  &__pet-card {
+    @include flex-row-center(11px);
+    border-width: 1px;
+    border-color: #E6EBE7;
+    border-radius: $border-radius-xl;
+    padding: 11px;
+    background-color: $color-white;
+  }
+
+  &__pet-avatar {
+    @include flex-center;
+    border-radius: 15px;
+    width: 44px;
+    height: 44px;
+    background-color: #FFF0DF;
+  }
+
+  &__pet-avatar-text {
+    font-size: 25px;
+  }
+
+  &__pet-description {
+    flex: 1;
+    gap: $spacing-xs;
+  }
+
+  &__pet-name {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-extrabold;
+    color: $chat-ink;
+  }
+
+  &__pet-subtext {
+    font-size: $font-size-xs;
+    color: $chat-muted;
+  }
+
+  &__picker {
+    border-width: 1px;
+    border-color: $chat-green-border;
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: $color-white;
+  }
+
+  &__picker-item {
+    @include flex-row-center(10px);
+    padding: $spacing-md;
+    border-bottom-color: #EFF3F0;
+    border-bottom-width: 1px;
+  }
+
+  &__picker-item-active {
+    background-color: $chat-green-light;
+  }
+
+  &__picker-emoji {
+    font-size: 23px;
+  }
+
+  &__picker-text-wrap {
+    flex: 1;
+    gap: 3px;
+  }
+
+  &__picker-name {
+    color: $chat-ink;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-md;
+  }
+
+  &__picker-detail {
+    color: $chat-muted;
+    font-size: $font-size-2xs;
+  }
+
+  &__selected-indicator {
+    color: $chat-green-dark;
+    font-size: $font-size-2xs;
+    font-weight: $font-weight-bold;
+  }
+
+  &__demo-notice {
+    @include flex-row-center(7px);
+    padding-inline: 19px;
+    padding-block: 10px;
+    background-color: $chat-notice;
+  }
+
+  &__demo-notice-text {
+    font-size: $font-size-2xs;
+    flex: 1;
+    color: $chat-notice-text;
+    line-height: 15px;
+  }
+
+  &__chat-scroll {
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__chat-content {
+    padding-inline: 15px;
+    padding-top: 22px;
+    padding-bottom: $spacing-xxl;
+    gap: $spacing-lg;
+    flex-grow: 1;
+  }
+
+  &__welcome-row {
+    @include flex-row(9px);
+    align-items: flex-start;
+  }
+
+  &__bot-avatar {
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    width: 33px;
+    height: 33px;
+    background-color: $chat-green-light;
+  }
+
+  &__welcome-card {
+    padding: 15px;
+    border-radius: 17px;
+    border-width: 1px;
+    border-color: #EDF0ED;
+    flex: 1;
+    gap: $spacing-sm;
+    background-color: $color-white;
+    border-top-left-radius: 5px;
+  }
+
+  &__welcome-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-extrabold;
+    color: $chat-ink;
+  }
+
+  &__welcome-description {
+    font-size: $font-size-md;
+    line-height: 21px;
+    color: #5D6C61;
+  }
+
+  &__suggestions-area {
+    margin-left: 42px;
+    gap: 9px;
+  }
+
+  &__suggestion-heading {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+    color: $chat-muted;
+  }
+
+  &__suggestions-wrap {
+    @include flex-row(7px);
+    flex-wrap: wrap;
+  }
+
+  &__suggestion-chip {
+    border-width: 1px;
+    border-color: $chat-green-border;
+    border-radius: 18px;
+    padding-inline: $spacing-md;
+    padding-block: 9px;
+    background-color: $color-white;
+  }
+
+  &__suggestion-text {
+    font-size: $font-size-xs;
+    color: $chat-green-dark;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__message-row {
+    @include flex-row($spacing-sm);
+    align-items: flex-start;
+    padding-right: 36px;
+  }
+
+  &__message-row-user {
+    justify-content: flex-end;
+    padding-right: 0;
+    padding-left: 36px;
+  }
+
+  &__bot-avatar-small {
+    @include flex-center;
+    border-radius: 10px;
+    width: 28px;
+    height: 28px;
+    background-color: $chat-green-light;
+  }
+
+  &__bubble {
+    border-radius: $border-radius-xl;
+    padding-inline: 13px;
+    padding-block: $spacing-md;
+    max-width: 100%;
+  }
+
+  &__assistant-bubble {
+    border-width: 1px;
+    border-color: #EDF0ED;
+    background-color: $color-white;
+    border-top-left-radius: 5px;
+    flex-shrink: 1;
+  }
+
+  &__user-bubble {
+    background-color: $chat-green;
+    border-top-right-radius: 5px;
+    flex-shrink: 1;
+  }
+
+  &__bubble-text {
+    font-size: $font-size-md;
+    line-height: 21px;
+    color: $chat-ink;
+  }
+
+  &__user-bubble-text {
+    color: $color-white;
+  }
+
+  &__loading-bubble {
+    @include flex-row-center($spacing-sm);
+    border-width: 1px;
+    border-color: #EDF0ED;
+    padding: $spacing-md;
+    border-radius: 14px;
+    background-color: $color-white;
+  }
+
+  &__loading-text {
+    color: $chat-muted;
+    font-size: $font-size-xs;
+  }
+
+  &__composer-area {
+    padding-inline: 14px;
+    background-color: $color-white;
+    padding-top: 11px;
+    padding-bottom: $spacing-md;
+    border-top-width: 1px;
+    border-top-color: #EDF0ED;
+    gap: 10px;
+  }
+
+  &__new-chat-button {
+    @include flex-row-center($spacing-xs);
+    padding-inline: $spacing-xs;
+    padding-block: 3px;
+    align-self: flex-end;
+  }
+
+  &__new-chat-button-text {
+    color: $chat-green-dark;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+  }
+
+  &__input-row {
+    @include flex-row(9px);
+    align-items: flex-end;
+  }
+
+  &__input-wrap {
+    @include flex-row-center($spacing-sm);
+    border-radius: 19px;
+    border-width: 1px;
+    border-color: #E3E9E4;
+    padding-inline: 13px;
+    padding-block: $spacing-sm;
+    flex: 1;
+    min-height: 48px;
+    max-height: 124px;
+    background-color: #F8FAF8;
+  }
+
+  &__input {
+    padding-block: $spacing-xs;
+    flex: 1;
+    min-height: 30px;
+    max-height: 108px;
+    font-size: $font-size-md;
+    color: $chat-ink;
+  }
+
+  &__send-button {
+    @include flex-center;
+    border-radius: $border-radius-xl;
+    width: 48px;
+    height: 48px;
+    background-color: $chat-green;
+  }
+
+  &__send-button-disabled {
+    background-color: #B7C9BD;
+  }
+
+  &__disclaimer-row {
+    @include flex-row(5px);
+    @include flex-center;
+  }
+
+  &__disclaimer-text {
+    color: $chat-muted;
+    font-size: $font-size-2xs;
+  }
+}

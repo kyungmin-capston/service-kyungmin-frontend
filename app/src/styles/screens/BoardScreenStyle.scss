@@ -1,0 +1,400 @@
+@use "../abstracts" as *;
+
+.board-screen {
+  &__container {
+    @include screen-container;
+  }
+
+  &__scroll-container {
+    flex: 1;
+  }
+
+  &__scroll-content {
+    padding-bottom: 120px;
+  }
+
+  &__scroll-content-compact {
+    padding-bottom: $spacing-xl;
+  }
+
+  &__members-only-banner {
+    padding: $spacing-md;
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    margin-inline: $spacing-lg;
+    margin-bottom: $spacing-md;
+    background-color: $color-gray-100;
+  }
+
+  &__members-only-banner-text {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  &__title-section {
+    @include flex-row-center($spacing-md);
+    padding-inline: $spacing-lg;
+    padding-top: 20px;
+    padding-bottom: $spacing-md;
+  }
+
+  &__icon-container {
+    @include flex-center;
+    border-radius: $spacing-xl;
+    width: 48px;
+    height: 48px;
+    background-color: #FFE5B4;
+  }
+
+  &__community-image {
+    border-radius: $spacing-xl;
+    width: 48px;
+    height: 48px;
+    background-color: $color-gray-200;
+  }
+
+  &__icon-text {
+    font-size: $font-size-4xl;
+  }
+
+  &__board-title {
+    flex: 1;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    line-height: 22px;
+  }
+
+  &__fire-emoji {
+    font-size: $font-size-xl;
+  }
+
+  &__membership-row {
+    flex-shrink: 0;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  &__join-community-button {
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    padding-inline: $spacing-md;
+    background-color: $color-primary;
+    height: 32px;
+  }
+
+  &__join-community-button-text {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+
+  &__leave-community-button {
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-md;
+    background-color: $color-white;
+    height: 32px;
+  }
+
+  &__leave-community-button-text {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-text-secondary;
+  }
+
+  &__join-pending-pill {
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    padding-inline: $spacing-md;
+    background-color: $color-gray-100;
+    height: 32px;
+  }
+
+  &__join-pending-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text-secondary;
+  }
+
+  &__tags-scroll {
+    flex-grow: 0;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__tags-container {
+    @include flex-row-center($spacing-sm);
+    padding-inline: $spacing-lg;
+  }
+
+  &__tag {
+    border-radius: $border-radius-lg;
+    padding-inline: $spacing-md;
+    padding-block: 6px;
+    flex-shrink: 0;
+    background-color: $color-gray-100;
+  }
+
+  &__tag-active {
+    background-color: $color-primary;
+  }
+
+  &__tag-text {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__tag-text-active {
+    color: $color-white;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__manage-row {
+    padding-inline: $spacing-lg;
+    padding-top: $spacing-md;
+  }
+
+  &__manage-button {
+    @include flex-row($spacing-sm);
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-accent-yellow;
+    padding-block: $spacing-md;
+    padding-inline: $spacing-lg;
+    background-color: $color-accent-yellow-light;
+  }
+
+  &__manage-button-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__actions-row {
+    @include flex-row-between;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-md;
+    background-color: $color-white;
+  }
+
+  &__category-container {
+    @include flex-row-center($spacing-sm);
+  }
+
+  &__category-label {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+
+  &__category-value {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__arrow {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+  }
+
+  &__write-button {
+    @include flex-row-center($spacing-xs);
+    border-radius: $border-radius-xxl;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-sm;
+    background-color: $color-background;
+  }
+
+  &__write-button-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-medium;
+    color: $color-text-primary;
+  }
+
+  &__search-row {
+    @include flex-row-center($spacing-sm);
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-md;
+  }
+
+  &__search-input-wrap {
+    @include flex-row-center($spacing-sm);
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    padding-block: 6px;
+    flex: 1;
+    background-color: $color-gray-100;
+  }
+
+  &__search-input {
+    padding-block: 6px;
+    flex: 1;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+    min-height: 36px;
+  }
+
+  &__search-submit {
+    @include flex-center;
+    padding: $spacing-xs;
+  }
+
+  &__search-clear-symbol {
+    padding-inline: $spacing-xs;
+    font-size: $font-size-3xl;
+    line-height: 22px;
+    color: $color-text-tertiary;
+  }
+
+  &__filter-button {
+    @include flex-row-center($spacing-xs);
+    border-radius: $border-radius-md;
+    padding-block: 10px;
+    padding-inline: $spacing-md;
+    background-color: $color-gray-100;
+  }
+
+  &__filter-text {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+
+  &__table-container {
+    padding-inline: $spacing-lg;
+    padding-bottom: $spacing-lg;
+  }
+
+  &__table-header {
+    padding-block: $spacing-md;
+    padding-inline: $spacing-md;
+    flex-direction: row;
+    background-color: $color-background;
+    border-top-left-radius: $border-radius-md;
+    border-top-right-radius: $border-radius-md;
+  }
+
+  &__table-header-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-secondary;
+  }
+
+  &__table-row {
+    @include flex-row-center;
+    padding-block: 14px;
+    background-color: $color-white;
+    padding-right: $spacing-sm;
+    padding-left: $spacing-md;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-100;
+  }
+
+  &__table-row-main {
+    @include flex-row-center;
+    flex: 1;
+  }
+
+  &__row-delete-button {
+    @include flex-center;
+    width: 36px;
+    height: 36px;
+  }
+
+  &__table-cell {
+    font-size: $font-size-md;
+    color: $color-text-primary;
+  }
+
+  &__col-1 {
+    flex: 2;
+  }
+
+  &__col-2 {
+    flex: 1;
+    text-align: center;
+  }
+
+  &__col-3 {
+    width: 50px;
+    text-align: center;
+  }
+
+  &__floating-button {
+    @include flex-center;
+    border-radius: 30px;
+    position: absolute;
+    bottom: $spacing-xl;
+    right: $spacing-xl;
+    z-index: 20;
+    background-color: $color-accent-yellow;
+    width: 60px;
+    height: 60px;
+    box-shadow: $shadow-md;
+  }
+
+  &__leave-modal-root {
+    @include flex-center;
+    padding-inline: $spacing-lg;
+    flex: 1;
+    background-color: rgba(0,0,0,0.45);
+  }
+
+  &__leave-modal-card {
+    border-radius: $border-radius-xl;
+    padding: $spacing-xl;
+    width: 100%;
+    max-width: 340px;
+    background-color: $color-white;
+  }
+
+  &__leave-modal-title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__leave-modal-message {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+    line-height: 22px;
+    margin-bottom: $spacing-xl;
+  }
+
+  &__leave-modal-actions {
+    @include flex-row($spacing-md);
+    justify-content: flex-end;
+  }
+
+  &__leave-modal-cancel {
+    border-radius: $border-radius-lg;
+    padding-block: $spacing-sm;
+    padding-inline: $spacing-lg;
+    background-color: $color-gray-100;
+  }
+
+  &__leave-modal-cancel-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-secondary;
+  }
+
+  &__leave-modal-confirm {
+    border-radius: $border-radius-lg;
+    padding-block: $spacing-sm;
+    padding-inline: $spacing-lg;
+    background-color: $color-primary;
+  }
+
+  &__leave-modal-confirm-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+}

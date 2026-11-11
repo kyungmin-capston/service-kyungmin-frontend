@@ -23,7 +23,7 @@ import type { CommunityDetailDTO, CommunityMemberDTO } from "@/types/community";
 import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { isCommunityManager, memberRankLabel, memberStatusLabel } from "@/utils/community";
-import { styles } from "@/styles/screens/CommunityManageScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 export function CommunityManageScreen() {
@@ -134,7 +134,7 @@ export function CommunityManageScreen() {
 
   if (loading) {
     return (
-      <View style={[styles.container, styles.center]}>
+      <View style={classStyle("community-manage-screen__container", "community-manage-screen__center")}>
         <ActivityIndicator size="large" color={colors.primary} />
         <Text style={{ marginTop: 12, color: colors.textSecondary }}>
           불러오는 중...
@@ -148,36 +148,36 @@ export function CommunityManageScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <View id="community-manage-header">
+    <View style={classStyle("community-manage-screen__container")}>
+      <View style={classStyle("community-manage-header")}>
         <TouchableOpacity
-          id="community-manage-back-button"
+          style={classStyle("community-manage-back-button")}
           onPress={() => navigate(`/board/${communityId}`)}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
-        <Text id="community-manage-header-title">커뮤니티 관리</Text>
+        <Text style={classStyle("community-manage-header-title")}>커뮤니티 관리</Text>
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
-        <View style={styles.summaryCard}>
-          <Text style={styles.summaryTitle}>{community.communityName}</Text>
-          <Text style={styles.summaryMeta}>
+      <ScrollView style={classStyle("community-manage-screen__scroll-container")}>
+        <View style={classStyle("community-manage-screen__summary-card")}>
+          <Text style={classStyle("community-manage-screen__summary-title")}>{community.communityName}</Text>
+          <Text style={classStyle("community-manage-screen__summary-meta")}>
             내 역할: {community.myRank ? memberRankLabel(community.myRank) : "-"}
           </Text>
-          <Text style={styles.summaryMeta}>멤버 {community.memberCount}명</Text>
+          <Text style={classStyle("community-manage-screen__summary-meta")}>멤버 {community.memberCount}명</Text>
           {community.simpleIntroduce ? (
-            <Text style={styles.summaryMeta}>{community.simpleIntroduce}</Text>
+            <Text style={classStyle("community-manage-screen__summary-meta")}>{community.simpleIntroduce}</Text>
           ) : null}
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
+        <View style={classStyle("community-manage-screen__section")}>
+          <Text style={classStyle("community-manage-screen__section-title")}>
             게시판 카테고리 ({categories.length})
           </Text>
-          <View style={styles.categoryAddRow}>
+          <View style={classStyle("community-manage-screen__category-add-row")}>
             <TextInput
-              style={styles.categoryInput}
+              style={classStyle("community-manage-screen__category-input")}
               placeholder="새 카테고리 이름"
               placeholderTextColor={colors.textTertiary}
               value={newCategoryName}
@@ -187,10 +187,10 @@ export function CommunityManageScreen() {
               onSubmitEditing={() => void handleAddCategory()}
             />
             <TouchableOpacity
-              style={[
-                styles.categoryAddButton,
-                categorySubmitting && styles.categoryAddButtonDisabled,
-              ]}
+              style={classStyle(
+                "community-manage-screen__category-add-button",
+                categorySubmitting && "community-manage-screen__category-add-button-disabled",
+              )}
               onPress={() => void handleAddCategory()}
               disabled={categorySubmitting}
               activeOpacity={0.8}
@@ -200,19 +200,19 @@ export function CommunityManageScreen() {
               ) : (
                 <>
                   <Plus size={16} color={colors.textPrimary} />
-                  <Text style={styles.categoryAddButtonText}>추가</Text>
+                  <Text style={classStyle("community-manage-screen__category-add-button-text")}>추가</Text>
                 </>
               )}
             </TouchableOpacity>
           </View>
           {categories.length === 0 ? (
-            <Text style={styles.emptyText}>등록된 카테고리가 없습니다.</Text>
+            <Text style={classStyle("community-manage-screen__empty-text")}>등록된 카테고리가 없습니다.</Text>
           ) : (
             categories.map((category) => (
-              <View key={category.id} style={styles.categoryCard}>
-                <Text style={styles.categoryName}>{category.name}</Text>
+              <View key={category.id} style={classStyle("community-manage-screen__category-card")}>
+                <Text style={classStyle("community-manage-screen__category-name")}>{category.name}</Text>
                 <TouchableOpacity
-                  style={styles.categoryDeleteButton}
+                  style={classStyle("community-manage-screen__category-delete-button")}
                   onPress={() => void handleDeleteCategory(category)}
                   disabled={deletingCategoryId === category.id}
                   activeOpacity={0.8}
@@ -228,24 +228,27 @@ export function CommunityManageScreen() {
           )}
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
+        <View style={classStyle("community-manage-screen__section")}>
+          <Text style={classStyle("community-manage-screen__section-title")}>
             가입 대기 ({pendingMembers.length})
           </Text>
           {pendingMembers.length === 0 ? (
-            <Text style={styles.emptyText}>대기 중인 가입 신청이 없습니다.</Text>
+            <Text style={classStyle("community-manage-screen__empty-text")}>대기 중인 가입 신청이 없습니다.</Text>
           ) : (
             pendingMembers.map((member) => (
-              <View key={member.id} style={styles.memberCard}>
-                <View style={styles.memberInfo}>
-                  <Text style={styles.memberName}>회원 #{member.userId}</Text>
-                  <Text style={styles.memberMeta}>
+              <View key={member.id} style={classStyle("community-manage-screen__member-card")}>
+                <View style={classStyle("community-manage-screen__member-info")}>
+                  <Text style={classStyle("community-manage-screen__member-name")}>회원 #{member.userId}</Text>
+                  <Text style={classStyle("community-manage-screen__member-meta")}>
                     {memberStatusLabel(member.status)}
                   </Text>
                 </View>
-                <View style={styles.memberActions}>
+                <View style={classStyle("community-manage-screen__member-actions")}>
                   <TouchableOpacity
-                    style={[styles.actionButton, styles.approveButton]}
+                    style={classStyle(
+                      "community-manage-screen__action-button",
+                      "community-manage-screen__approve-button",
+                    )}
                     disabled={actingUserId === member.userId}
                     onPress={() =>
                       void runMemberAction(member.userId, () =>
@@ -253,10 +256,13 @@ export function CommunityManageScreen() {
                       )
                     }
                   >
-                    <Text style={styles.actionButtonText}>승인</Text>
+                    <Text style={classStyle("community-manage-screen__action-button-text")}>승인</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.actionButton, styles.rejectButton]}
+                    style={classStyle(
+                      "community-manage-screen__action-button",
+                      "community-manage-screen__reject-button",
+                    )}
                     disabled={actingUserId === member.userId}
                     onPress={() =>
                       void runMemberAction(member.userId, () =>
@@ -264,7 +270,7 @@ export function CommunityManageScreen() {
                       )
                     }
                   >
-                    <Text style={styles.actionButtonText}>거절</Text>
+                    <Text style={classStyle("community-manage-screen__action-button-text")}>거절</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -272,12 +278,12 @@ export function CommunityManageScreen() {
           )}
         </View>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
+        <View style={classStyle("community-manage-screen__section")}>
+          <Text style={classStyle("community-manage-screen__section-title")}>
             멤버 ({approvedMembers.length})
           </Text>
           {approvedMembers.length === 0 ? (
-            <Text style={styles.emptyText}>승인된 멤버가 없습니다.</Text>
+            <Text style={classStyle("community-manage-screen__empty-text")}>승인된 멤버가 없습니다.</Text>
           ) : (
             approvedMembers.map((member) => {
               const isSelf = member.userId === getCurrentUserId();
@@ -288,20 +294,23 @@ export function CommunityManageScreen() {
                   (community.myRank === "ADMIN" && member.rank === "MEMBER"));
 
               return (
-                <View key={member.id} style={styles.memberCard}>
-                  <View style={styles.memberInfo}>
-                    <Text style={styles.memberName}>
+                <View key={member.id} style={classStyle("community-manage-screen__member-card")}>
+                  <View style={classStyle("community-manage-screen__member-info")}>
+                    <Text style={classStyle("community-manage-screen__member-name")}>
                       회원 #{member.userId}
                       {isSelf ? " (나)" : ""}
                     </Text>
-                    <Text style={styles.memberMeta}>
+                    <Text style={classStyle("community-manage-screen__member-meta")}>
                       {memberRankLabel(member.rank)} ·{" "}
                       {memberStatusLabel(member.status)}
                     </Text>
                   </View>
                   {canKick ? (
                     <TouchableOpacity
-                      style={[styles.actionButton, styles.kickButton]}
+                      style={classStyle(
+                        "community-manage-screen__action-button",
+                        "community-manage-screen__kick-button",
+                      )}
                       disabled={actingUserId === member.userId}
                       onPress={() => {
                         if (
@@ -316,7 +325,7 @@ export function CommunityManageScreen() {
                         );
                       }}
                     >
-                      <Text style={styles.actionButtonText}>강퇴</Text>
+                      <Text style={classStyle("community-manage-screen__action-button-text")}>강퇴</Text>
                     </TouchableOpacity>
                   ) : null}
                 </View>

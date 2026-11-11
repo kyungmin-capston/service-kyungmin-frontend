@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import { useNavigate, useLocation } from "react-router";
 import { Home, Users, Map, Sparkles, Settings } from "lucide-react";
-import { styles } from "@/styles/components/BottomNavigation.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 export function BottomNavigation() {
@@ -17,7 +17,7 @@ export function BottomNavigation() {
   ];
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("bottom-navigation__container")}>
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const isActive = location.pathname === tab.path;
@@ -25,7 +25,7 @@ export function BottomNavigation() {
         return (
           <TouchableOpacity
             key={tab.path}
-            style={styles.tab}
+            style={classStyle("bottom-navigation__tab")}
             onPress={() => navigate(tab.path)}
           >
             <Icon
@@ -33,7 +33,7 @@ export function BottomNavigation() {
               color={isActive ? colors.primary : colors.textTertiary}
               strokeWidth={2}
             />
-            <Text style={[styles.label, isActive && styles.activeLabel]}>
+            <Text style={classStyle("bottom-navigation__label", isActive && "bottom-navigation__active-label")}>
               {tab.label}
             </Text>
           </TouchableOpacity>

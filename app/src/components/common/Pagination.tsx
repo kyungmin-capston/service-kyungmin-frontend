@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity } from "react-native";
-import { styles } from "@/styles/components/Pagination.styles";
+import { classStyle } from "@/styles/classNames";
 
 export type PaginationProps = {
   /** 1-based */
@@ -42,35 +42,38 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
   const canGoNext = currentPage < totalPages;
 
   return (
-    <View style={styles.root}>
+    <View style={classStyle("pagination__root")}>
       {canGoPrev && (
         <TouchableOpacity
-          style={styles.navButton}
+          style={classStyle("pagination__nav-button")}
           onPress={() => onPageChange(currentPage - 1)}
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="이전 페이지"
         >
-          <Text style={styles.navLabel}>{"‹"}</Text>
+          <Text style={classStyle("pagination__nav-label")}>{"‹"}</Text>
         </TouchableOpacity>
       )}
 
       {items.map((item, index) =>
         item === "ellipsis" ? (
-          <Text key={`ellipsis-${index}`} style={styles.ellipsis}>
+          <Text key={`ellipsis-${index}`} style={classStyle("pagination__ellipsis")}>
             …
           </Text>
         ) : (
           <TouchableOpacity
             key={item}
-            style={[styles.pageButton, item === currentPage && styles.pageButtonActive]}
+            style={classStyle(
+              "pagination__page-button",
+              item === currentPage && "pagination__page-button-active",
+            )}
             onPress={() => onPageChange(item)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityState={{ selected: item === currentPage }}
             accessibilityLabel={`${item}페이지`}
           >
-            <Text style={item === currentPage ? styles.pageButtonText : styles.pageLabel}>
+            <Text style={classStyle(item === currentPage ? "pagination__page-button-text" : "pagination__page-label")}>
               {item}
             </Text>
           </TouchableOpacity>
@@ -79,13 +82,13 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
 
       {canGoNext && (
         <TouchableOpacity
-          style={styles.navButton}
+          style={classStyle("pagination__nav-button")}
           onPress={() => onPageChange(currentPage + 1)}
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="다음 페이지"
         >
-          <Text style={styles.navLabel}>{"›"}</Text>
+          <Text style={classStyle("pagination__nav-label")}>{"›"}</Text>
         </TouchableOpacity>
       )}
     </View>

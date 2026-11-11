@@ -1,0 +1,64 @@
+@use "../abstracts" as *;
+
+.pagination {
+  &__root {
+    @include flex-row(6px);
+    @include flex-center;
+    padding-block: $spacing-xl;
+    flex-wrap: nowrap;
+    align-self: center;
+  }
+
+  &__nav-button {
+    @include flex-center;
+    border-radius: 999px;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    width: 32px;
+    height: 32px;
+    background-color: $color-white;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  &__nav-label {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-secondary;
+    line-height: 18px;
+  }
+
+  &__page-button {
+    @include flex-center;
+    border-radius: 999px;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    width: 34px;
+    height: 34px;
+    background-color: $color-white;
+  }
+
+  &__page-button-active {
+    border-color: $color-text-primary;
+    background-color: $color-text-primary;
+  }
+
+  &__page-button-text {
+    font-size: $font-size-md;
+    font-weight: $font-weight-bold;
+    color: $color-white;
+  }
+
+  &__page-label {
+    font-size: $font-size-md;
+    font-weight: $font-weight-medium;
+    color: $color-text-secondary;
+  }
+
+  &__ellipsis {
+    width: 20px;
+    text-align: center;
+    font-size: $font-size-xl;
+    color: $color-text-tertiary;
+    line-height: 18px;
+  }
+}

@@ -1,0 +1,25 @@
+@use "../abstracts" as *;
+
+.map-view {
+  &__error-container {
+    @include flex-center;
+    flex: 1;
+    background-color: $color-background;
+  }
+
+  &__error-text {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+
+  &__loading-container {
+    @include flex-center;
+    flex: 1;
+    background-color: $color-background;
+  }
+
+  &__loading-text {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+}

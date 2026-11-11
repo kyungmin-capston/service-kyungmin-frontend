@@ -12,7 +12,7 @@ import { useNavigate } from "react-router";
 import axios from "axios";
 import { getRegionDetails, getRegions, signup } from "@/services";
 import type { RegionDetailDTO, RegionDTO } from "@/types/region";
-import { selectWeb, styles } from "@/styles/screens/SignupScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { PASSWORD_PLACEHOLDER, validatePassword } from "@/utils/passwordValidation";
 
@@ -37,16 +37,16 @@ function Field({
   const [focused, setFocused] = useState(false);
   return (
     <>
-      <View style={styles.labelRow}>
-        <Text style={styles.label}>{label}</Text>
+      <View style={classStyle("signup-screen__label-row")}>
+        <Text style={classStyle("signup-screen__label")}>{label}</Text>
         {required && (
-          <View style={styles.requiredBadge}>
-            <Text style={styles.requiredText}>필수</Text>
+          <View style={classStyle("signup-screen__required-badge")}>
+            <Text style={classStyle("signup-screen__required-text")}>필수</Text>
           </View>
         )}
       </View>
       <TextInput
-        style={[styles.input, focused && styles.inputFocused]}
+        style={classStyle("signup-screen__input", focused && "signup-screen__input-focused")}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         {...props}
@@ -161,22 +161,22 @@ export function SignupScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={classStyle("signup-screen__container")}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={classStyle("signup-screen__scroll-content")}
         keyboardShouldPersistTaps="handled"
       >
         {/* 헤더 */}
-        <View id="signup-screen-header">
-          <Text id="signup-screen-header-emoji">🐾</Text>
-          <Text id="auth-screen-header-title">회원가입</Text>
-          <Text id="auth-screen-header-subtitle">필수 항목을 입력하고 가입을 완료하세요.</Text>
+        <View style={classStyle("signup-screen-header")}>
+          <Text style={classStyle("signup-screen-header-emoji")}>🐾</Text>
+          <Text style={classStyle("auth-screen-header-title")}>회원가입</Text>
+          <Text style={classStyle("auth-screen-header-subtitle")}>필수 항목을 입력하고 가입을 완료하세요.</Text>
         </View>
 
         {/* 필수 항목 카드 */}
-        <View style={styles.card}>
+        <View style={classStyle("signup-screen__card")}>
           <Field label="아이디" required value={userName} onChangeText={setUserName}
             placeholder="아이디" placeholderTextColor={colors.placeholder}
             autoCapitalize="none" autoCorrect={false} editable={!submitting} />
@@ -192,39 +192,27 @@ export function SignupScreen() {
           <Field label="이메일" required value={userEmail} onChangeText={setUserEmail}
             placeholder="example@email.com" placeholderTextColor={colors.placeholder}
             autoCapitalize="none" keyboardType="email-address" editable={!submitting} />
-          <View style={styles.labelRow}>
-            <Text style={styles.label}>지역</Text>
+          <View style={classStyle("signup-screen__label-row")}>
+            <Text style={classStyle("signup-screen__label")}>지역</Text>
           </View>
           <select
-            style={{ 
-              ...(styles.input as any), 
-              ...(selectWeb as any), 
-              width: '100%', 
-              outline: 'none',
-              backgroundColor: colors.backgroundCream,
-              color: region ? '#000' : colors.placeholder 
-            }}
+            className="signup-screen__select"
+            style={{ color: region ? "#000" : colors.placeholder }}
             value={region}
             onChange={(e) => handleRegionChange(e.target.value)}
             disabled={submitting}
           >
             <option value="" disabled hidden>예) 서울</option>
             {regionData.map((r) => (
-              <option key={r.id} value={r.regionName} style={{ backgroundColor: '#ffffff', color: '#000000' }} >{r.regionName}</option>
+              <option key={r.id} value={r.regionName}>{r.regionName}</option>
             ))}
           </select>
-          <View style={styles.labelRow}>
-            <Text style={styles.label}>상세 지역</Text>
+          <View style={classStyle("signup-screen__label-row")}>
+            <Text style={classStyle("signup-screen__label")}>상세 지역</Text>
           </View>
           <select
-            style={{ 
-              ...(styles.input as any), 
-              ...(selectWeb as any), 
-              width: '100%', 
-              outline: 'none',
-              backgroundColor: colors.backgroundCream,
-              color: regionDetail ? '#000' : colors.placeholder 
-            }}
+            className="signup-screen__select"
+            style={{ color: regionDetail ? "#000" : colors.placeholder }}
             value={regionDetail}
             onChange={(e) => setRegionDetail(e.target.value)}
             disabled={submitting || !region}
@@ -233,21 +221,19 @@ export function SignupScreen() {
               {region ? "예) 강남구" : "지역을 먼저 선택하세요"}
             </option>
             {availableDetails.map((d) => (
-              <option key={d.id} value={d.regionDetailName} style={{ backgroundColor: '#ffffff', color: '#000000' }} >{d.regionDetailName}</option>
+              <option key={d.id} value={d.regionDetailName}>{d.regionDetailName}</option>
             ))}
           </select>
         </View>
 
+        {errorMsg ? <Text style={classStyle("signup-screen__error")}>{errorMsg}</Text> : null}
 
-
-        {errorMsg ? <Text style={styles.error}>{errorMsg}</Text> : null}
-
-        <TouchableOpacity style={styles.submit} onPress={handleSubmit} disabled={submitting}>
-          <Text style={styles.submitText}>{submitting ? "가입 중…" : "가입 완료하기 🐾"}</Text>
+        <TouchableOpacity style={classStyle("signup-screen__submit")} onPress={handleSubmit} disabled={submitting}>
+          <Text style={classStyle("signup-screen__submit-text")}>{submitting ? "가입 중…" : "가입 완료하기 🐾"}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.secondary} onPress={() => navigate("/login")} disabled={submitting}>
-          <Text style={styles.secondaryText}>로그인으로 돌아가기</Text>
+        <TouchableOpacity style={classStyle("signup-screen__secondary")} onPress={() => navigate("/login")} disabled={submitting}>
+          <Text style={classStyle("signup-screen__secondary-text")}>로그인으로 돌아가기</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>

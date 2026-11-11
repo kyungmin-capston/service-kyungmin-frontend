@@ -1,0 +1,65 @@
+@use "../abstracts" as *;
+
+.find-id-screen {
+  &__container {
+    @include account-form-container;
+  }
+
+  &__title {
+    @include account-form-title;
+  }
+
+  &__subtitle {
+    @include account-form-subtitle;
+  }
+
+  &__label {
+    @include account-form-label;
+  }
+
+  &__input {
+    @include account-form-input;
+  }
+
+  &__error {
+    @include account-form-error;
+  }
+
+  &__result-box {
+    border-width: 1px;
+    border-color: $color-gray-200;
+    border-radius: $border-radius-lg;
+    padding: $spacing-lg;
+    margin-top: $spacing-lg;
+    background-color: $color-white;
+  }
+
+  &__result-title {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+    margin-bottom: $spacing-xs;
+  }
+
+  &__result-value {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__submit {
+    @include account-form-submit;
+  }
+
+  &__submit-text {
+    @include account-form-submit-text;
+  }
+
+  &__secondary {
+    @include auth-link-button;
+  }
+
+  &__secondary-text {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+}

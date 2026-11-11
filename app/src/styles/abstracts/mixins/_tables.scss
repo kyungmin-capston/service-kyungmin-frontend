@@ -1,0 +1,13 @@
+// 테이블 공통 mixin
+@use "../variables" as *;
+@use "./flex" as *;
+
+// 관리자 테이블 행
+@mixin table-row {
+  @include flex-row-center;
+  padding-inline: $spacing-xl;
+  padding-block: $spacing-md;
+  border-bottom-width: 1px;
+  border-bottom-color: $color-gray-200;
+  background-color: $color-white;
+}

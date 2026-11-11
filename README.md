@@ -92,11 +92,12 @@ app/
     │   ├── post.ts              # 게시물/댓글 타입
     │   └── walk.ts              # 산책 기록 타입
     ├── styles/
-    │   ├── colors.ts            # 색상 시스템
-    │   ├── spacing.ts           # Spacing 시스템
-    │   ├── common.ts            # 공통 스타일
-    │   ├── components/          # 컴포넌트별 스타일
-    │   └── screens/             # 스크린별 스타일
+    │   ├── index.scss           # SCSS 진입점
+    │   ├── abstracts/           # 변수(_variables.scss) + 공통 mixin
+    │   ├── classNames.ts        # classStyle() / classNames() 헬퍼
+    │   ├── colors.ts            # JS 에서 쓰는 색상 값 (아이콘 color 등)
+    │   ├── components/          # 컴포넌트별 스타일 (*Style.scss)
+    │   └── screens/             # 스크린별 스타일 (*Style.scss)
     └── routes.tsx               # 라우팅 설정
 ```
 
@@ -227,9 +228,10 @@ import { Header, StatCard, Button, Card } from "./components/common";
 
 ### 스타일 가이드
 
-- 인라인 스타일 대신 StyleSheet 사용
-- 하드코딩된 색상/spacing 대신 상수 사용
-- 공통 스타일은 `styles/common.ts` 활용
+- 스타일은 SCSS(`app/src/styles/**/*Style.scss`)로 작성하고 RN 컴포넌트에는 `classStyle(...)` 로 적용
+- 하드코딩된 색상/spacing 대신 `abstracts/_variables.scss` 변수 사용
+- 반복되는 스타일은 `abstracts/mixins/` 의 mixin 으로 공유
+- 자세한 규칙은 [ARCHITECTURE.md](ARCHITECTURE.md) 의 "스타일 분리" 참고
 
 ## 📄 라이선스
 

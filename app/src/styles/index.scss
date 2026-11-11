@@ -1,0 +1,37 @@
+@use "./Common.scss";
+
+// 공통 컴포넌트
+@use "./components/common/HeaderStyle.scss";
+@use "./components/BirthDateCalendarStyle.scss";
+@use "./components/BottomNavigationStyle.scss";
+@use "./components/ButtonStyle.scss";
+@use "./components/CardStyle.scss";
+@use "./components/CategorySelectStyle.scss";
+@use "./components/ImageUploaderStyle.scss";
+@use "./components/MapViewStyle.scss";
+@use "./components/PaginationStyle.scss";
+@use "./components/RootStyle.scss";
+@use "./components/StatCardStyle.scss";
+
+// 스크린
+@use "./screens/AIScreenStyle.scss";
+@use "./screens/BoardScreenStyle.scss";
+@use "./screens/CommunityManageScreenStyle.scss";
+@use "./screens/CreateGroupScreenStyle.scss";
+@use "./screens/CreatePostScreenStyle.scss";
+@use "./screens/FindIdScreenStyle.scss";
+@use "./screens/GroupsScreenStyle.scss";
+@use "./screens/HomeScreenStyle.scss";
+@use "./screens/LoginScreenStyle.scss";
+@use "./screens/PostDetailScreenStyle.scss";
+@use "./screens/ProfileSettingsScreenStyle.scss";
+@use "./screens/ResetPasswordScreenStyle.scss";
+@use "./screens/SettingsScreenStyle.scss";
+@use "./screens/SignupScreenStyle.scss";
+@use "./screens/WalkHistoryScreenStyle.scss";
+@use "./screens/WalkResultScreenStyle.scss";
+@use "./screens/WalkScreenStyle.scss";
+
+// 관리자 스크린
+@use "./screens/admin/AdminLayoutStyle.scss";
+@use "./screens/admin/AdminScreenStyle.scss";

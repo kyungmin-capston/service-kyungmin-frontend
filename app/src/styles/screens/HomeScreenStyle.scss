@@ -1,0 +1,429 @@
+@use "../abstracts" as *;
+
+.home-screen {
+  &__container {
+    @include screen-container;
+  }
+
+  &__scroll-container {
+    flex: 1;
+  }
+
+  &__dog-card-wrapper {
+    @include flex-row-center($spacing-sm);
+    margin-inline: $spacing-lg;
+    margin-top: $spacing-lg;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__dog-card-nav-spacer {
+    width: 36px;
+  }
+
+  &__dog-card {
+    @include flex-row-center($spacing-md);
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding: $spacing-md;
+    flex: 1;
+    background-color: $color-white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  &__dog-card-main {
+    @include flex-row-center($spacing-md);
+    flex: 1;
+  }
+
+  &__dog-image {
+    border-radius: 36px;
+    width: 72px;
+    height: 72px;
+    background-color: $color-gray-200;
+    object-fit: cover;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  &__dog-info {
+    flex: 1;
+    gap: $spacing-xs;
+  }
+
+  &__dog-name {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__dog-details {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    line-height: 16px;
+  }
+
+  &__walk-button {
+    @include flex-center;
+    border-radius: $border-radius-full;
+    border-width: 1px;
+    border-color: rgba(0,0,0,0.04);
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+    background-color: $color-accent-yellow-light;
+    min-width: 58px;
+  }
+
+  &__walk-button-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__nav-arrow-left {
+    border-radius: $border-radius-xl;
+    padding: $spacing-xs;
+    background-color: rgba(255,255,255,0.9);
+  }
+
+  &__nav-arrow-right {
+    border-radius: $border-radius-xl;
+    padding: $spacing-xs;
+    background-color: rgba(255,255,255,0.9);
+  }
+
+  &__empty-pet-card {
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding: $spacing-md;
+    flex: 1;
+    height: 88px;
+    min-height: 98px;
+    background-color: $color-white;
+    gap: $spacing-xs;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  &__empty-pet-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    text-align: center;
+  }
+
+  &__empty-pet-sub-text {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+    text-align: center;
+  }
+
+  &__tabs-container {
+    @include flex-row-center($spacing-sm);
+    padding-inline: $spacing-lg;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__tab {
+    border-radius: $border-radius-xl;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+    background-color: $color-gray-100;
+  }
+
+  &__tab-active {
+    background-color: $color-accent;
+  }
+
+  &__tab-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-secondary;
+  }
+
+  &__tab-text-active {
+    color: $color-white;
+  }
+
+  &__boards-grid {
+    @include board-card-grid;
+  }
+
+  &__board-card {
+    @include board-card;
+  }
+
+  &__board-image-container {
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: $spacing-sm;
+    color: $color-gray-200;
+  }
+
+  &__board-image {
+    @include board-card-image;
+  }
+
+  &__like-badge {
+    @include board-card-badge;
+    right: $spacing-sm;
+  }
+
+  &__like-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+
+  &__members-badge {
+    @include board-card-badge;
+    left: $spacing-sm;
+  }
+
+  &__members-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+
+  &__board-title-row {
+    @include flex-row-center($spacing-xs);
+  }
+
+  &__board-title {
+    @include board-card-title;
+  }
+
+  &__board-location {
+    @include board-card-location;
+  }
+
+  &__posts-container {
+    padding-inline: $spacing-lg;
+    gap: $spacing-md;
+    padding-bottom: $spacing-lg;
+  }
+
+  &__post-card {
+    border-radius: $border-radius-lg;
+    padding: $spacing-md;
+    background-color: $color-white;
+    flex-direction: column;
+    gap: $spacing-sm;
+  }
+
+  &__post-info {
+    justify-content: space-between;
+  }
+
+  &__post-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    line-height: 20px;
+  }
+
+  &__post-author {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+  }
+
+  &__post-stats {
+    @include flex-row-center($spacing-md);
+  }
+
+  &__post-stat {
+    @include flex-row-center($spacing-xs);
+  }
+
+  &__post-stat-text {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__answers-container {
+    padding-inline: $spacing-lg;
+    gap: $spacing-md;
+    padding-bottom: $spacing-lg;
+  }
+
+  &__answer-card {
+    @include flex-row($spacing-md);
+    border-radius: $border-radius-lg;
+    padding: $spacing-md;
+    background-color: $color-white;
+  }
+
+  &__answer-image {
+    border-radius: $border-radius-md;
+    width: 60px;
+    height: 60px;
+    background-color: $color-gray-200;
+  }
+
+  &__answer-info {
+    flex: 1;
+    gap: $spacing-xs;
+  }
+
+  &__answer-question {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__answer-text {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    line-height: 18px;
+  }
+
+  &__answer-meta {
+    @include flex-row-between;
+    margin-top: $spacing-xs;
+  }
+
+  &__answer-author {
+    font-size: $font-size-xs;
+    color: $color-text-tertiary;
+  }
+
+  &__answer-likes {
+    @include flex-row-center($spacing-xs);
+  }
+
+  &__answer-likes-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-primary;
+  }
+
+  &__pet-modal-overlay {
+    flex: 1;
+    background-color: $color-overlay;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  &__pet-modal-content {
+    border-radius: $border-radius-xl;
+    padding: $spacing-lg;
+    overflow: hidden;
+    background-color: $color-white;
+    gap: $spacing-md;
+    width: 100%;
+    align-self: stretch;
+  }
+
+  &__pet-modal-title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    text-align: center;
+  }
+
+  &__pet-modal-label {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+    margin-bottom: $spacing-xs;
+  }
+
+  &__pet-modal-input {
+    @include modal-input;
+  }
+
+  &__pet-modal-submit {
+    border-radius: $border-radius-lg;
+    padding-block: 14px;
+    background-color: $color-primary;
+    align-items: center;
+    margin-top: $spacing-sm;
+  }
+
+  &__pet-modal-submit-text {
+    color: $color-white;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-xl;
+  }
+
+  &__pet-modal-submit-edit {
+    background-color: $color-dark;
+  }
+
+  &__pet-modal-cancel {
+    padding-block: $spacing-sm;
+    align-items: center;
+  }
+
+  &__pet-modal-cancel-text {
+    color: $color-text-secondary;
+    font-size: $font-size-base;
+  }
+
+  &__pet-modal-delete {
+    border-radius: $border-radius-lg;
+    padding-block: 14px;
+    background-color: $color-error;
+    align-items: center;
+    margin-top: $spacing-sm;
+  }
+
+  &__pet-modal-delete-text {
+    color: $color-white;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-xl;
+  }
+
+  &__empty-state {
+    padding: $spacing-xxxl;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+
+  &__empty-state-emoji {
+    font-size: 32px;
+  }
+
+  &__empty-state-text {
+    color: $color-text-secondary;
+    font-size: $font-size-base;
+  }
+
+  &__allergy-input-row {
+    @include flex-row($spacing-sm);
+  }
+
+  &__allergy-add-button {
+    @include flex-center;
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    background-color: $color-primary;
+  }
+
+  &__allergy-tags-row {
+    @include flex-row($spacing-sm);
+    flex-wrap: wrap;
+    margin-top: $spacing-sm;
+  }
+
+  &__allergy-tag {
+    @include flex-row-center($spacing-xs);
+    border-radius: $border-radius-full;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-xs;
+    background-color: $color-primary-light;
+  }
+
+  &__allergy-tag-text {
+    font-size: $font-size-md;
+    color: $color-primary;
+  }
+
+  &__allergy-hint {
+    font-size: $font-size-xs;
+    color: $color-text-tertiary;
+    margin-top: $spacing-xs;
+  }
+}

@@ -1,0 +1,81 @@
+@use "../abstracts" as *;
+
+.category-select {
+  &__row {
+    @include flex-row-between;
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-lg;
+    margin-inline: $spacing-lg;
+    background-color: $color-white;
+    margin-top: $spacing-lg;
+  }
+
+  &__row-inline {
+    @include flex-row-between;
+    flex: 1;
+    padding-right: $spacing-sm;
+    min-width: 0;
+  }
+
+  &__row-disabled {
+    opacity: 0.5;
+  }
+
+  &__label {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+
+  &__value {
+    @include flex-row-center($spacing-xs);
+    flex: 1;
+    justify-content: flex-end;
+    margin-left: $spacing-md;
+  }
+
+  &__value-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__placeholder-text {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+  }
+
+  &__modal-overlay {
+    @include modal-overlay;
+  }
+
+  &__modal-content {
+    @include select-modal-content;
+  }
+
+  &__modal-title {
+    @include select-modal-title;
+  }
+
+  &__modal-list {
+    @include select-modal-list;
+  }
+
+  &__modal-item {
+    @include select-modal-item;
+  }
+
+  &__modal-item-selected {
+    background-color: $color-accent-yellow;
+  }
+
+  &__modal-item-text {
+    @include select-modal-item-text;
+  }
+
+  &__modal-item-text-selected {
+    font-weight: $font-weight-semibold;
+  }
+}

@@ -1,0 +1,57 @@
+// 모달 공통 mixin
+@use "../variables" as *;
+@use "./flex" as *;
+
+// 반투명 모달 배경
+@mixin modal-overlay {
+  @include flex-center;
+  flex: 1;
+  background-color: $color-overlay;
+}
+
+// 선택 모달 본문
+@mixin select-modal-content {
+  border-radius: $border-radius-xl;
+  padding: 20px;
+  background-color: $color-white;
+  width: 80%;
+  max-height: 70%;
+}
+
+@mixin select-modal-title {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-lg;
+  text-align: center;
+}
+
+@mixin select-modal-list {
+  max-height: 300px;
+}
+
+@mixin select-modal-item {
+  border-radius: $border-radius-md;
+  padding-block: $spacing-lg;
+  padding-inline: 20px;
+  margin-bottom: $spacing-sm;
+  background-color: $color-background;
+}
+
+@mixin select-modal-item-text {
+  font-size: $font-size-xl;
+  color: $color-text-primary;
+  text-align: center;
+}
+
+// 모달 내부 텍스트 입력
+@mixin modal-input {
+  border-radius: $border-radius-md;
+  border-width: 1px;
+  border-color: $color-gray-200;
+  padding-inline: $spacing-md;
+  padding-block: $spacing-md;
+  background-color: $color-background-cream;
+  font-size: $font-size-lg;
+  color: $color-text-primary;
+}

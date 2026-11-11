@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { View, Text } from "react-native";
 import { colors } from "@/styles";
-import { styles } from "@/styles/components/MapView.styles";
+import { classStyle } from "@/styles/classNames";
 import { useKakaoMaps } from "@/hooks/useKakaoMaps";
 import type { WalkPathPoint } from "@/types/walk";
 import {
@@ -291,9 +291,14 @@ export function KakaoMapView({
 
   if (loadError) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>카카오맵을 불러올 수 없습니다</Text>
-        <Text style={[styles.errorText, { marginTop: 8, textAlign: "center", paddingHorizontal: 16 }]}>
+      <View style={classStyle("map-view__error-container")}>
+        <Text style={classStyle("map-view__error-text")}>카카오맵을 불러올 수 없습니다</Text>
+        <Text style={[
+          classStyle(
+            "map-view__error-text",
+          ),
+          { marginTop: 8, textAlign: "center", paddingHorizontal: 16 },
+        ]}>
           {loadError}
         </Text>
       </View>
@@ -303,8 +308,8 @@ export function KakaoMapView({
   return (
     <View style={{ flex: 1, width: "100%", height: "100%", minHeight: 200 }}>
       {!isLoaded && (
-        <View style={[styles.loadingContainer, { position: "absolute", inset: 0, zIndex: 1 }]}>
-          <Text style={styles.loadingText}>지도 로딩 중...</Text>
+        <View style={[classStyle("map-view__loading-container"), { position: "absolute", inset: 0, zIndex: 1 }]}>
+          <Text style={classStyle("map-view__loading-text")}>지도 로딩 중...</Text>
         </View>
       )}
       {isWalkMockEnabled() && isTracking && (

@@ -1,0 +1,315 @@
+@use "../abstracts" as *;
+
+.walk-screen {
+  &__container {
+    @include screen-container($color-background);
+  }
+
+  &__map-container {
+    margin: $spacing-lg;
+    border-radius: $border-radius-xl;
+    overflow: hidden;
+    flex: 1;
+    min-height: 240px;
+    background-color: $color-background-green;
+  }
+
+  &__map-text {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-secondary;
+    margin-top: $spacing-lg;
+  }
+
+  &__map-sub-text {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+    margin-top: $spacing-sm;
+  }
+
+  &__map-placeholder {
+    @include flex-center;
+    padding: 20px;
+    flex: 1;
+  }
+
+  &__map-sub-text-centered {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+    margin-top: $spacing-sm;
+    text-align: center;
+  }
+
+  &__map-sub-text-small {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+    margin-top: $spacing-xs;
+    text-align: center;
+  }
+
+  &__stats-container {
+    @include flex-row($spacing-md);
+    padding: $spacing-lg;
+  }
+
+  &__stat-card {
+    @include stat-card;
+  }
+
+  &__stat-label {
+    @include stat-card-label;
+  }
+
+  &__stat-value {
+    @include stat-card-value;
+  }
+
+  &__controls-container {
+    padding: $spacing-lg;
+    padding-bottom: $spacing-xl;
+  }
+
+  &__start-button {
+    @include flex-row($spacing-md);
+    @include flex-center;
+    border-radius: $border-radius-xxxl;
+    padding-block: 20px;
+    background-color: $color-primary;
+  }
+
+  &__start-button-disabled {
+    opacity: 0.6;
+  }
+
+  &__start-button-text {
+    color: $color-white;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__active-controls {
+    @include flex-row($spacing-md);
+  }
+
+  &__pause-button {
+    @include flex-row($spacing-sm);
+    @include flex-center;
+    border-radius: $border-radius-xxxl;
+    border-width: 2px;
+    border-color: $color-primary;
+    padding-block: $spacing-lg;
+    flex: 1;
+    background-color: $color-white;
+  }
+
+  &__pause-button-text {
+    color: $color-primary;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__stop-button {
+    @include flex-center;
+    border-radius: $border-radius-xxxl;
+    padding-block: $spacing-lg;
+    flex: 1;
+    background-color: $color-primary;
+  }
+
+  &__stop-button-text {
+    color: $color-white;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__history-button {
+    @include flex-center;
+    border-radius: $border-radius-xxxl;
+    padding-block: $spacing-lg;
+    background-color: $color-primary;
+    margin-top: $spacing-lg;
+  }
+
+  &__history-button-text {
+    color: $color-white;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__selected-pets-row {
+    @include flex-row($spacing-xs);
+    flex-wrap: wrap;
+    margin-top: $spacing-xs;
+  }
+
+  &__selected-pet-chip {
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-sm;
+    padding-block: $spacing-xs;
+    background-color: $color-background-green;
+  }
+
+  &__selected-pet-chip-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-primary;
+  }
+
+  &__change-pet-button {
+    margin-top: $spacing-xs;
+    align-self: flex-start;
+  }
+
+  &__change-pet-button-text {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-primary;
+    text-decoration-line: underline;
+  }
+
+  &__pet-modal-overlay {
+    @include flex-center;
+    padding: $spacing-lg;
+    flex: 1;
+    background-color: rgba(0,0,0,0.45);
+  }
+
+  &__pet-modal-card {
+    border-radius: $border-radius-xl;
+    padding: $spacing-lg;
+    width: 100%;
+    max-width: 420px;
+    background-color: $color-white;
+  }
+
+  &__pet-modal-header {
+    @include flex-row-between;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__pet-modal-title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__pet-modal-subtitle {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+    margin-bottom: $spacing-lg;
+    line-height: 20px;
+  }
+
+  &__pet-modal-empty {
+    padding-block: $spacing-xl;
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+    text-align: center;
+  }
+
+  &__pet-modal-grid {
+    gap: $spacing-md;
+    padding-bottom: $spacing-md;
+  }
+
+  &__pet-modal-item {
+    padding: $spacing-sm;
+    border-radius: $border-radius-lg;
+    border-width: 2px;
+    border-color: transparent;
+    width: 96px;
+    align-items: center;
+  }
+
+  &__pet-modal-item-selected {
+    border-color: $color-primary;
+    background-color: $color-background-green;
+  }
+
+  &__pet-modal-image-wrap {
+    position: relative;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__pet-modal-image {
+    border-radius: $border-radius-lg;
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+  }
+
+  &__pet-modal-image-placeholder {
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    width: 72px;
+    height: 72px;
+    background-color: $color-gray-200;
+  }
+
+  &__pet-modal-image-placeholder-text {
+    font-size: $font-size-5xl;
+  }
+
+  &__pet-modal-badge {
+    @include flex-center;
+    border-radius: 11px;
+    padding-inline: 6px;
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 22px;
+    height: 22px;
+    background-color: $color-primary;
+  }
+
+  &__pet-modal-badge-text {
+    color: $color-white;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-bold;
+  }
+
+  &__pet-modal-name {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    text-align: center;
+    max-width: 88px;
+  }
+
+  &__pet-modal-selected-list {
+    @include flex-row($spacing-sm);
+    flex-wrap: wrap;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__pet-modal-selected-chip {
+    @include flex-row-center(6px);
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-sm;
+    padding-block: 6px;
+    background-color: $color-gray-100;
+  }
+
+  &__pet-modal-selected-chip-text {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__pet-modal-confirm {
+    border-radius: $border-radius-lg;
+    padding-block: $spacing-md;
+    background-color: $color-primary;
+    align-items: center;
+  }
+
+  &__pet-modal-confirm-disabled {
+    background-color: $color-gray-200;
+  }
+
+  &__pet-modal-confirm-text {
+    color: $color-white;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+}

@@ -7,7 +7,6 @@ import {
   TextInput,
   Image,
   Modal,
-  StyleSheet,
 } from "react-native";
 import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
@@ -16,7 +15,7 @@ import { CategorySelect, ImageUploader } from "@/components/common";
 import { createPost, getCategoriesByCommunity } from "@/services";
 import type { UploadedImage } from "@/types/storage";
 import { getCurrentUserId } from "@/utils/authStorage";
-import { styles } from "@/styles/screens/CreatePostScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 export function CreatePostScreen() {
@@ -92,25 +91,25 @@ export function CreatePostScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("create-post-screen__container")}>
       {/* Header */}
-      <View id="create-post-screen-header">
+      <View style={classStyle("create-post-screen-header")}>
         <Image
           source={{ uri: "https://images.unsplash.com/photo-1637852422069-81efc85e0a79?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxnb2xkZW4lMjByZXRyaWV2ZXIlMjBkb2d8ZW58MXx8fHwxNzc2MzE4NTUwfDA&ixlib=rb-4.1.0&q=80&w=1080&utm_source=figma&utm_medium=referral" }}
-          id="create-post-header-avatar"
+          style={classStyle("create-post-header-avatar")}
         />
-        <Text id="create-post-header-title">새로운 게시글 만들기</Text>
+        <Text style={classStyle("create-post-header-title")}>새로운 게시글 만들기</Text>
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
+      <ScrollView style={classStyle("create-post-screen__scroll-container")}>
         {/* Category Selection — 드롭다운 */}
-        <View style={styles.categorySection}>
-          <Text style={styles.categorySectionLabel}>카테고리</Text>
+        <View style={classStyle("create-post-screen__category-section")}>
+          <Text style={classStyle("create-post-screen__category-section-label")}>카테고리</Text>
           <TouchableOpacity
-            style={[
-              styles.categorySelect,
-              (!categoriesFetched || categories.length === 0) && styles.categorySelectDisabled,
-            ]}
+            style={classStyle(
+              "create-post-screen__category-select",
+              (!categoriesFetched || categories.length === 0) && "create-post-screen__category-select-disabled",
+            )}
             onPress={() => {
               if (!categoriesFetched) return;
               if (categories.length === 0) {
@@ -122,12 +121,11 @@ export function CreatePostScreen() {
             activeOpacity={0.7}
           >
             <Text
-              style={[
-                styles.categorySelectText,
+              style={classStyle(
+                "create-post-screen__category-select-text",
                 (!categoriesFetched ||
-                  (categoriesFetched && categories.length === 0)) &&
-                  styles.categorySelectTextMuted,
-              ]}
+                  (categoriesFetched && categories.length === 0)) && "create-post-screen__category-select-text-muted",
+              )}
               numberOfLines={1}
             >
               {!categoriesFetched
@@ -141,10 +139,10 @@ export function CreatePostScreen() {
         </View>
 
         {/* Title Input */}
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>게시글 제목</Text>
+        <View style={classStyle("create-post-screen__input-section")}>
+          <Text style={classStyle("create-post-screen__input-label")}>게시글 제목</Text>
           <TextInput
-            style={styles.titleInput}
+            style={classStyle("create-post-screen__title-input")}
             placeholder="게시글 제목"
             placeholderTextColor={colors.placeholder}
             value={title}
@@ -153,10 +151,10 @@ export function CreatePostScreen() {
         </View>
 
         {/* Content Input */}
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>게시글 내용</Text>
+        <View style={classStyle("create-post-screen__input-section")}>
+          <Text style={classStyle("create-post-screen__input-label")}>게시글 내용</Text>
           <TextInput
-            style={styles.contentInput}
+            style={classStyle("create-post-screen__content-input")}
             placeholder="게시글 내용"
             placeholderTextColor={colors.placeholder}
             value={content}
@@ -167,8 +165,8 @@ export function CreatePostScreen() {
         </View>
 
         {/* Image Attachment */}
-        <View style={styles.inputSection}>
-          <Text style={styles.inputLabel}>사진 첨부</Text>
+        <View style={classStyle("create-post-screen__input-section")}>
+          <Text style={classStyle("create-post-screen__input-label")}>사진 첨부</Text>
           <ImageUploader value={uploadedImages} onChange={setUploadedImages} />
         </View>
       </ScrollView>
@@ -179,16 +177,16 @@ export function CreatePostScreen() {
         animationType="fade"
         onRequestClose={() => setCategoryPickerOpen(false)}
       >
-        <View style={styles.categoryModalRoot}>
+        <View style={classStyle("create-post-screen__category-modal-root")}>
           <TouchableOpacity
-            style={StyleSheet.absoluteFill}
+            style={classStyle("absolute-fill")}
             activeOpacity={1}
             onPress={() => setCategoryPickerOpen(false)}
           />
-          <View style={styles.categoryModalSheet}>
-            <Text style={styles.categoryModalTitle}>카테고리 선택</Text>
+          <View style={classStyle("create-post-screen__category-modal-sheet")}>
+            <Text style={classStyle("create-post-screen__category-modal-title")}>카테고리 선택</Text>
             <ScrollView
-              style={styles.categoryModalList}
+              style={classStyle("create-post-screen__category-modal-list")}
               keyboardShouldPersistTaps="handled"
             >
               {categories.map((cat) => {
@@ -196,14 +194,17 @@ export function CreatePostScreen() {
                 return (
                   <TouchableOpacity
                     key={cat.id}
-                    style={[styles.categoryOption, selected && styles.categoryOptionSelected]}
+                    style={classStyle(
+                      "create-post-screen__category-option",
+                      selected && "create-post-screen__category-option-selected",
+                    )}
                     onPress={() => handlePickCategory(cat.id)}
                   >
                     <Text
-                      style={[
-                        styles.categoryOptionText,
-                        selected && styles.categoryOptionTextSelected,
-                      ]}
+                      style={classStyle(
+                        "create-post-screen__category-option-text",
+                        selected && "create-post-screen__category-option-text-selected",
+                      )}
                     >
                       {cat.name}
                     </Text>
@@ -216,12 +217,12 @@ export function CreatePostScreen() {
       </Modal>
 
       {/* Action Buttons */}
-      <View style={styles.actionsContainer}>
-        <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
-          <Text style={styles.cancelButtonText}>취소</Text>
+      <View style={classStyle("create-post-screen__actions-container")}>
+        <TouchableOpacity style={classStyle("create-post-screen__cancel-button")} onPress={handleCancel}>
+          <Text style={classStyle("create-post-screen__cancel-button-text")}>취소</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <Text style={styles.submitButtonText}>등록</Text>
+        <TouchableOpacity style={classStyle("create-post-screen__submit-button")} onPress={handleSubmit}>
+          <Text style={classStyle("create-post-screen__submit-button-text")}>등록</Text>
         </TouchableOpacity>
       </View>
     </View>

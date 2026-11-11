@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { View, Text, TouchableOpacity, Modal, Pressable, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, Modal, Pressable } from "react-native";
 import { format, subYears } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarDays, X } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { colors } from "@/styles";
-import { styles, selectWeb, pickerRowWeb, calendarPanelWeb } from "@/styles/components/BirthDateCalendar.styles";
+import { classStyle } from "@/styles/classNames";
 
 interface BirthDateCalendarProps {
   value: Date | null;
@@ -94,18 +94,18 @@ function CalendarPanel({
 
   return (
     <>
-      <View style={styles.modalHeader}>
-        <Text style={styles.modalTitle}>생년월일 선택</Text>
-        <TouchableOpacity style={styles.modalCloseButton} onPress={onClose}>
+      <View style={classStyle("birth-date-calendar__modal-header")}>
+        <Text style={classStyle("birth-date-calendar__modal-title")}>생년월일 선택</Text>
+        <TouchableOpacity style={classStyle("birth-date-calendar__modal-close-button")} onPress={onClose}>
           <X size={20} color={colors.textSecondary} />
         </TouchableOpacity>
       </View>
 
-      <View style={styles.calendarWrap}>
-        <div style={calendarPanelWeb}>
-          <div style={pickerRowWeb}>
+      <View style={classStyle("birth-date-calendar__calendar-wrap")}>
+        <div className="birth-date-calendar__calendar-panel">
+          <div className="birth-date-calendar__picker-row">
             <select
-              style={selectWeb}
+              className="birth-date-calendar__select"
               value={displayMonth.getFullYear()}
               onChange={(e) => handleYearChange(Number(e.target.value))}
               aria-label="연도 선택"
@@ -117,7 +117,7 @@ function CalendarPanel({
               ))}
             </select>
             <select
-              style={selectWeb}
+              className="birth-date-calendar__select"
               value={displayMonth.getMonth()}
               onChange={(e) => handleMonthChange(Number(e.target.value))}
               aria-label="월 선택"
@@ -178,23 +178,26 @@ export function BirthDateCalendar({ value, onChange, disabled = false }: BirthDa
   };
 
   return (
-    <View style={styles.container}>
-      <View style={[styles.triggerRow, disabled && styles.triggerRowDisabled]}>
+    <View style={classStyle("birth-date-calendar__container")}>
+      <View style={classStyle(
+        "birth-date-calendar__trigger-row",
+        disabled && "birth-date-calendar__trigger-row-disabled",
+      )}>
         <TouchableOpacity
-          style={styles.triggerTextWrap}
+          style={classStyle("birth-date-calendar__trigger-text-wrap")}
           onPress={openCalendar}
           disabled={disabled}
           activeOpacity={0.7}
         >
-          <Text style={value ? styles.selectedText : styles.placeholderText}>
+          <Text style={classStyle(value ? "birth-date-calendar__selected-text" : "birth-date-calendar__placeholder-text")}>
             {value ? format(value, "yyyy년 M월 d일", { locale: ko }) : "날짜를 선택하세요"}
           </Text>
         </TouchableOpacity>
 
-        <View style={styles.triggerActions}>
+        <View style={classStyle("birth-date-calendar__trigger-actions")}>
           {value && !disabled ? (
             <TouchableOpacity
-              style={styles.clearButton}
+              style={classStyle("birth-date-calendar__clear-button")}
               onPress={() => onChange(null)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             >
@@ -202,7 +205,7 @@ export function BirthDateCalendar({ value, onChange, disabled = false }: BirthDa
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity
-            style={styles.iconButton}
+            style={classStyle("birth-date-calendar__icon-button")}
             onPress={openCalendar}
             disabled={disabled}
             hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
@@ -213,9 +216,9 @@ export function BirthDateCalendar({ value, onChange, disabled = false }: BirthDa
       </View>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        <View style={styles.modalOverlay}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} />
-          <View style={styles.modalCard}>
+        <View style={classStyle("birth-date-calendar__modal-overlay")}>
+          <Pressable style={classStyle("absolute-fill")} onPress={() => setOpen(false)} />
+          <View style={classStyle("birth-date-calendar__modal-card")}>
             <CalendarPanel value={value} onChange={onChange} onClose={() => setOpen(false)} />
           </View>
         </View>

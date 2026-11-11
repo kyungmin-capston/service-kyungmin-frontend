@@ -19,7 +19,7 @@ import {
   ChevronRight,
   Trash,
 } from "lucide-react";
-import { styles } from "@/styles/screens/SettingsScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import {
   getStoredUser,
@@ -103,35 +103,35 @@ export function SettingsScreen() {
     showArrow?: boolean;
     rightComponent?: React.ReactNode;
   }) => (
-    <TouchableOpacity style={styles.settingItem} onPress={onPress}>
-      <View style={styles.settingLeft}>
+    <TouchableOpacity style={classStyle("settings-screen__setting-item")} onPress={onPress}>
+      <View style={classStyle("settings-screen__setting-left")}>
         <Icon size={20} color={colors.textSecondary} />
-        <Text style={styles.settingTitle}>{title}</Text>
+        <Text style={classStyle("settings-screen__setting-title")}>{title}</Text>
       </View>
       {rightComponent || (showArrow && <ChevronRight size={20} color={colors.textTertiary} />)}
     </TouchableOpacity>
   );
 
   return (
-    <View style={styles.container}>
-      <View id="settings-screen-header">
-        <Text id="settings-screen-header-title">설정</Text>
+    <View style={classStyle("settings-screen__container")}>
+      <View style={classStyle("settings-screen-header")}>
+        <Text style={classStyle("settings-screen-header-title")}>설정</Text>
       </View>
 
-      <View style={styles.profileSection}>
-        <View style={styles.profileAvatar}>
+      <View style={classStyle("settings-screen__profile-section")}>
+        <View style={classStyle("settings-screen__profile-avatar")}>
           <User size={32} color={colors.primary} />
         </View>
-        <View style={styles.profileInfo}>
-          <Text style={styles.profileName}>
+        <View style={classStyle("settings-screen__profile-info")}>
+          <Text style={classStyle("settings-screen__profile-name")}>
             {stored?.userNickname || "로그인 전"}
           </Text>
         </View>
       </View>
 
-      <View style={styles.settingsGroup}>
-        <Text style={styles.groupTitle}>일반</Text>
-        <View style={styles.settingsList}>
+      <View style={classStyle("settings-screen__settings-group")}>
+        <Text style={classStyle("settings-screen__group-title")}>일반</Text>
+        <View style={classStyle("settings-screen__settings-list")}>
           <SettingItem
             icon={User}
             title="프로필 설정"
@@ -154,16 +154,16 @@ export function SettingsScreen() {
         </View>
       </View>
 
-      <View style={styles.settingsGroup}>
-        <Text style={styles.groupTitle}>지원</Text>
-        <View style={styles.settingsList}>
+      <View style={classStyle("settings-screen__settings-group")}>
+        <Text style={classStyle("settings-screen__group-title")}>지원</Text>
+        <View style={classStyle("settings-screen__settings-list")}>
           <SettingItem icon={HelpCircle} title="도움말" />
           <SettingItem icon={Info} title="앱 정보" />
         </View>
       </View>
 
-      <View style={styles.settingsGroup}>
-        <View style={styles.settingsList}>
+      <View style={classStyle("settings-screen__settings-group")}>
+        <View style={classStyle("settings-screen__settings-list")}>
           <SettingItem
             icon={LogOut}
             title="로그아웃"
@@ -176,8 +176,8 @@ export function SettingsScreen() {
         </View>
       </View>
 
-      <View style={styles.settingsGroup}>
-        <View style={styles.settingsList}>
+      <View style={classStyle("settings-screen__settings-group")}>
+        <View style={classStyle("settings-screen__settings-list")}>
           <SettingItem
             icon={Trash}
             title="회원 탈퇴"
@@ -187,12 +187,12 @@ export function SettingsScreen() {
       </View>
 
       {withdrawError ? (
-        <Text style={[styles.withdrawMessage, styles.withdrawError]}>
+        <Text style={classStyle("settings-screen__withdraw-message", "settings-screen__withdraw-error")}>
           {withdrawError}
         </Text>
       ) : null}
       {withdrawing ? (
-        <Text style={[styles.withdrawMessage, styles.withdrawPending]}>
+        <Text style={classStyle("settings-screen__withdraw-message", "settings-screen__withdraw-pending")}>
           탈퇴 처리 중…
         </Text>
       ) : null}
@@ -206,41 +206,47 @@ export function SettingsScreen() {
         }}
       >
         <Pressable
-          style={styles.confirmModalOverlay}
+          style={classStyle("settings-screen__confirm-modal-overlay")}
           onPress={() => {
             if (!withdrawing) setShowWithdrawConfirm(false);
           }}
         >
-          <View style={styles.confirmModalCard}>
-            <Text style={styles.confirmModalTitle}>회원 탈퇴</Text>
-            <Text style={styles.confirmModalBody}>
+          <View style={classStyle("settings-screen__confirm-modal-card")}>
+            <Text style={classStyle("settings-screen__confirm-modal-title")}>회원 탈퇴</Text>
+            <Text style={classStyle("settings-screen__confirm-modal-body")}>
               정말 탈퇴하시겠습니까?{"\n"}
               탈퇴 후 계정은 복구할 수 없습니다.
             </Text>
-            <View style={styles.confirmModalActions}>
+            <View style={classStyle("settings-screen__confirm-modal-actions")}>
               <TouchableOpacity
-                style={[styles.confirmModalBtn, styles.confirmModalBtnDanger]}
+                style={classStyle(
+                  "settings-screen__confirm-modal-btn",
+                  "settings-screen__confirm-modal-btn-danger",
+                )}
                 onPress={() => void handleConfirmWithdraw()}
                 disabled={withdrawing}
                 accessibilityRole="button"
               >
-                <Text style={styles.confirmModalBtnDangerText}>예</Text>
+                <Text style={classStyle("settings-screen__confirm-modal-btn-danger-text")}>예</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.confirmModalBtn, styles.confirmModalBtnCancel]}
+                style={classStyle(
+                  "settings-screen__confirm-modal-btn",
+                  "settings-screen__confirm-modal-btn-cancel",
+                )}
                 onPress={() => setShowWithdrawConfirm(false)}
                 disabled={withdrawing}
                 accessibilityRole="button"
               >
-                <Text style={styles.confirmModalBtnCancelText}>아니오</Text>
+                <Text style={classStyle("settings-screen__confirm-modal-btn-cancel-text")}>아니오</Text>
               </TouchableOpacity>
             </View>
           </View>
         </Pressable>
       </Modal>
 
-      <Text style={styles.version}>버전 1.0.0</Text>
+      <Text style={classStyle("settings-screen__version")}>버전 1.0.0</Text>
     </View>
   );
 }

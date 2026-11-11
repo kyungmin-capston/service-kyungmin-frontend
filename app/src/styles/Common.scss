@@ -1,0 +1,35 @@
+@use "./abstracts" as *;
+
+// 전역 기본 스타일
+
+html {
+  scrollbar-gutter: stable;
+}
+
+// React Native Web 기본 스타일
+body {
+  margin: 0;
+  padding: 0;
+  font-family: $font-family-base;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+#home-scroll {
+  scrollbar-gutter: stable;
+}
+
+// 공통 유틸리티 클래스
+
+// RN StyleSheet.absoluteFill 대체
+.absolute-fill {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}

@@ -8,7 +8,7 @@ import { useNavigate } from "react-router";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { Pagination } from "@/components/common";
 import { getRegionDetails, getRegions, searchCommunities } from "@/services";
-import { styles } from "@/styles/screens/GroupsScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { getCommunityImageUrl } from "@/utils/imageUrl";
@@ -188,14 +188,14 @@ export function GroupsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View id="groups-screen-header">
-        <Text id="groups-screen-header-title">모임</Text>
+    <View style={classStyle("groups-screen__container")}>
+      <View style={classStyle("groups-screen-header")}>
+        <Text style={classStyle("groups-screen-header-title")}>모임</Text>
       </View>
 
-      <View style={styles.searchContainer}>
+      <View style={classStyle("groups-screen__search-container")}>
         <TextInput
-          style={styles.searchInput}
+          style={classStyle("groups-screen__search-input")}
           value={keyword}
           onChangeText={setKeyword}
           onSubmitEditing={handleSearch}
@@ -210,52 +210,52 @@ export function GroupsScreen() {
             <X size={16} color={colors.textTertiary} />
           </TouchableOpacity>
         )}
-        <TouchableOpacity style={styles.searchIconButton} onPress={handleSearch}>
+        <TouchableOpacity style={classStyle("groups-screen__search-icon-button")} onPress={handleSearch}>
           <Search size={17} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>
 
-      <View style={styles.searchFilterSection}>
-        <View style={styles.searchFilterBar}>
-          <View style={styles.searchDropdownRow}>
-            <View style={styles.searchDropdownWrapper}>
+      <View style={classStyle("groups-screen__search-filter-section")}>
+        <View style={classStyle("groups-screen__search-filter-bar")}>
+          <View style={classStyle("groups-screen__search-dropdown-row")}>
+            <View style={classStyle("groups-screen__search-dropdown-wrapper")}>
               <TouchableOpacity
-                style={styles.searchDropdownHalf}
+                style={classStyle("groups-screen__search-dropdown-half")}
                 onPress={() => {
                   setShowRegionDropdown((prev) => !prev);
                   setShowDetailDropdown(false);
                 }}
               >
-                <Text style={styles.searchDropdownText}>
+                <Text style={classStyle("groups-screen__search-dropdown-text")}>
                   {selectedRegion ? selectedRegion.regionName : "지역"}
                 </Text>
-                <Text style={styles.searchDropdownArrow}>▾</Text>
+                <Text style={classStyle("groups-screen__search-dropdown-arrow")}>▾</Text>
               </TouchableOpacity>
 
               {showRegionDropdown && (
-                <View style={styles.searchDropdownMenu}>
-                  <View style={styles.searchDropdownScroll}>
+                <View style={classStyle("groups-screen__search-dropdown-menu")}>
+                  <View style={classStyle("groups-screen__search-dropdown-scroll")}>
                     <TouchableOpacity
-                      style={styles.searchDropdownItem}
+                      style={classStyle("groups-screen__search-dropdown-item")}
                       onPress={() => {
                         setSelectedRegion(null);
                         setSelectedDetail(null);
                         setShowRegionDropdown(false);
                       }}
                     >
-                      <Text style={styles.searchDropdownItemText}>전체</Text>
+                      <Text style={classStyle("groups-screen__search-dropdown-item-text")}>전체</Text>
                     </TouchableOpacity>
                     {regions.map((region) => (
                       <TouchableOpacity
                         key={region.id}
-                        style={styles.searchDropdownItem}
+                        style={classStyle("groups-screen__search-dropdown-item")}
                         onPress={() => {
                           setSelectedRegion(region);
                           setSelectedDetail(null);
                           setShowRegionDropdown(false);
                         }}
                       >
-                        <Text style={styles.searchDropdownItemText}>{region.regionName}</Text>
+                        <Text style={classStyle("groups-screen__search-dropdown-item-text")}>{region.regionName}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -263,10 +263,12 @@ export function GroupsScreen() {
               )}
             </View>
 
-            <View style={styles.searchDropdownWrapper}>
+            <View style={classStyle("groups-screen__search-dropdown-wrapper")}>
               <TouchableOpacity
                 style={[
-                  styles.searchDropdownHalf,
+                  classStyle(
+                    "groups-screen__search-dropdown-half",
+                  ),
                   !selectedRegion || details.length === 0 ? { opacity: 0.85 } : null,
                 ]}
                 onPress={() => {
@@ -275,38 +277,38 @@ export function GroupsScreen() {
                 }}
                 disabled={!selectedRegion || details.length === 0}
               >
-                <Text style={styles.searchDropdownText}>
+                <Text style={classStyle("groups-screen__search-dropdown-text")}>
                   {selectedRegion && details.length > 0
                     ? selectedDetail ? selectedDetail.regionDetailName : "전체"
                     : "전체"}
                 </Text>
-                <Text style={styles.searchDropdownArrow}>▾</Text>
+                <Text style={classStyle("groups-screen__search-dropdown-arrow")}>▾</Text>
               </TouchableOpacity>
 
               {showDetailDropdown && selectedRegion && details.length > 0 && (
-                <View style={styles.searchDropdownMenu}>
-                  <View style={styles.searchDropdownScroll}>
+                <View style={classStyle("groups-screen__search-dropdown-menu")}>
+                  <View style={classStyle("groups-screen__search-dropdown-scroll")}>
                     <TouchableOpacity
-                      style={styles.searchDropdownItem}
+                      style={classStyle("groups-screen__search-dropdown-item")}
                       onPress={() => {
                         setSelectedDetail(null);
                         setShowDetailDropdown(false);
                         void handleSearch(keyword, selectedRegion, null);
                       }}
                     >
-                      <Text style={styles.searchDropdownItemText}>전체</Text>
+                      <Text style={classStyle("groups-screen__search-dropdown-item-text")}>전체</Text>
                     </TouchableOpacity>
                     {details.map((detail) => (
                       <TouchableOpacity
                         key={detail.id}
-                        style={styles.searchDropdownItem}
+                        style={classStyle("groups-screen__search-dropdown-item")}
                         onPress={() => {
                           setSelectedDetail(detail);
                           setShowDetailDropdown(false);
                           void handleSearch(keyword, selectedRegion, detail);
                         }}
                       >
-                        <Text style={styles.searchDropdownItemText}>{detail.regionDetailName}</Text>
+                        <Text style={classStyle("groups-screen__search-dropdown-item-text")}>{detail.regionDetailName}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -316,7 +318,7 @@ export function GroupsScreen() {
           </View>
 
           <TouchableOpacity
-            style={[styles.sortButton, styles.sortButtonActive]}
+            style={classStyle("groups-screen__sort-button", "groups-screen__sort-button-active")}
             onPress={() => setSortType((current) => current === "LATEST" ? "MOST_LIKED" : "LATEST")}
             accessibilityRole="button"
             accessibilityLabel={sortType === "LATEST" ? "하트순으로 정렬" : "최신순으로 정렬"}
@@ -326,7 +328,7 @@ export function GroupsScreen() {
             ) : (
               <Clock size={13} color={colors.primary} />
             )}
-            <Text style={styles.sortButtonTextActive}>
+            <Text style={classStyle("groups-screen__sort-button-text-active")}>
               {sortType === "MOST_LIKED" ? "하트순" : "최신순"}
             </Text>
           </TouchableOpacity>
@@ -334,31 +336,31 @@ export function GroupsScreen() {
 
       </View>
 
-      <ScrollView style={styles.scrollContainer}>
-        <View style={styles.groupsList}>
+      <ScrollView style={classStyle("groups-screen__scroll-container")}>
+        <View style={classStyle("groups-screen__groups-list")}>
           {groups.map((group) => (
             <TouchableOpacity
               key={group.id}
-              style={styles.groupCard}
+              style={classStyle("groups-screen__group-card")}
               onPress={() => navigate(`/board/${group.id}`)}
             >
-              <View style={styles.groupImageContainer}>
+              <View style={classStyle("groups-screen__group-image-container")}>
                 <ImageWithFallback
                   src={group.image}
                   alt={group.title}
-                  style={styles.groupImage}
+                  className="groups-screen__group-image"
                 />
-                <View style={styles.groupMembersBadge}>
+                <View style={classStyle("groups-screen__group-members-badge")}>
                   <Users size={12} color={colors.white} />
-                  <Text style={styles.groupBadgeText}>{group.members}</Text>
+                  <Text style={classStyle("groups-screen__group-badge-text")}>{group.members}</Text>
                 </View>
-                <View style={styles.groupLikeBadge}>
+                <View style={classStyle("groups-screen__group-like-badge")}>
                   <Heart size={12} color={colors.white} />
-                  <Text style={styles.groupBadgeText}>{group.likes}</Text>
+                  <Text style={classStyle("groups-screen__group-badge-text")}>{group.likes}</Text>
                 </View>
               </View>
-              <View style={styles.groupTitleRow}>
-                <Text style={styles.groupTitle} numberOfLines={1}>
+              <View style={classStyle("groups-screen__group-title-row")}>
+                <Text style={classStyle("groups-screen__group-title")} numberOfLines={1}>
                   {group.title}
                 </Text>
                 {(() => {
@@ -368,7 +370,7 @@ export function GroupsScreen() {
                     : regionDetailNames[group.regionDetailId];
                   const location = [regionName, detailName].filter(Boolean).join(" ");
                   return location ? (
-                    <Text style={styles.groupLocation} numberOfLines={1}>
+                    <Text style={classStyle("groups-screen__group-location")} numberOfLines={1}>
                       {location}
                     </Text>
                   ) : null;
@@ -377,21 +379,21 @@ export function GroupsScreen() {
             </TouchableOpacity>
           ))}
           {!loading && groups.length === 0 && (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateEmoji}>🐾</Text>
-              <Text style={styles.emptyStateText}>아직 찾는 모임이 없어요</Text>
+            <View style={classStyle("groups-screen__empty-state")}>
+              <Text style={classStyle("groups-screen__empty-state-emoji")}>🐾</Text>
+              <Text style={classStyle("groups-screen__empty-state-text")}>아직 찾는 모임이 없어요</Text>
             </View>
           )}
           {searching && (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyStateText}>검색 중...</Text>
+            <View style={classStyle("groups-screen__empty-state")}>
+              <Text style={classStyle("groups-screen__empty-state-text")}>검색 중...</Text>
             </View>
           )}
         </View>
 
         {loading && (
           <ActivityIndicator
-            style={styles.loadingContainer}
+            style={classStyle("groups-screen__loading-container")}
             color={colors.primary}
           />
         )}
@@ -406,7 +408,7 @@ export function GroupsScreen() {
       </ScrollView>
 
       <TouchableOpacity
-        style={styles.floatingButton}
+        style={classStyle("groups-screen__floating-button")}
         onPress={() => navigate("/groups/create")}
         accessibilityLabel="모임 생성"
       >

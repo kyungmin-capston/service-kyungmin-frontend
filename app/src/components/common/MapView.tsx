@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import { View, Text } from "react-native";
 import { GoogleMap, useJsApiLoader, Polyline, Marker } from "@react-google-maps/api";
 import { colors } from "@/styles";
-import { styles } from "@/styles/components/MapView.styles";
+import { classStyle } from "@/styles/classNames";
 import type { WalkPathPoint } from "@/types/walk";
 import {
   haversineKm,
@@ -183,16 +183,16 @@ export function MapView({
 
   if (loadError) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>지도를 불러올 수 없습니다</Text>
+      <View style={classStyle("map-view__error-container")}>
+        <Text style={classStyle("map-view__error-text")}>지도를 불러올 수 없습니다</Text>
       </View>
     );
   }
 
   if (!isLoaded) {
     return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>지도 로딩 중...</Text>
+      <View style={classStyle("map-view__loading-container")}>
+        <Text style={classStyle("map-view__loading-text")}>지도 로딩 중...</Text>
       </View>
     );
   }

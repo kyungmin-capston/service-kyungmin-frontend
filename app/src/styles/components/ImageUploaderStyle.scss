@@ -1,0 +1,189 @@
+@use "../abstracts" as *;
+
+.image-uploader {
+  &__container {
+    gap: $spacing-md;
+  }
+
+  &__preview-list {
+    padding-block: $spacing-xs;
+    gap: $spacing-sm;
+  }
+
+  &__preview-item {
+    position: relative;
+  }
+
+  &__crop-area {
+    border-radius: $border-radius-xl;
+    overflow: hidden;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    position: relative;
+    width: 140px;
+    height: 140px;
+    background-color: $color-gray-200;
+    align-self: center;
+  }
+
+  &__crop-image {
+    width: 140%;
+    height: 140%;
+    margin-left: -20%;
+    margin-top: -20%;
+    background-color: $color-gray-200;
+  }
+
+  &__remove-icon-button {
+    @include flex-center;
+    border-radius: 11px;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    background-color: rgba(0,0,0,0.55);
+  }
+
+  &__preview-placeholder {
+    @include flex-center;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    border-style: dashed;
+    width: 100%;
+    height: 100%;
+    background-color: $color-gray-100;
+  }
+
+  &__meta {
+    gap: $spacing-xs;
+  }
+
+  &__status-text {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+  }
+
+  &__error-text {
+    font-size: $font-size-sm;
+    color: $color-primary;
+  }
+
+  &__uploading-row {
+    @include flex-row-center(6px);
+  }
+
+  &__pick-button {
+    border-width: 1px;
+    border-color: $color-gray-200;
+    border-radius: $border-radius-lg;
+    padding-block: $spacing-md;
+    background-color: $color-white;
+    align-items: center;
+  }
+
+  &__pick-button-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__disabled {
+    opacity: 0.5;
+  }
+
+  &__crop-modal-overlay {
+    @include flex-center;
+    padding: $spacing-lg;
+    flex: 1;
+    background-color: rgba(17, 24, 39, 0.55);
+  }
+
+  &__crop-modal-card {
+    border-radius: $border-radius-xl;
+    padding: $spacing-lg;
+    width: 100%;
+    max-width: 360px;
+    background-color: $color-white;
+    gap: $spacing-md;
+  }
+
+  &__crop-modal-title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__crop-modal-hint {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__crop-modal-frame {
+    border-radius: $border-radius-xxl;
+    overflow: hidden;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    position: relative;
+    width: 260px;
+    height: 260px;
+    background-color: $color-gray-100;
+    align-self: center;
+  }
+
+  &__crop-modal-image {
+    width: 100%;
+    height: 100%;
+    background-color: $color-gray-200;
+  }
+
+  &__crop-mask {
+    inset: 0;
+    border-width: 2px;
+    border-color: rgba(255,255,255,0.95);
+    border-radius: $border-radius-xxl;
+    position: absolute;
+    background-color: rgba(0,0,0,0.12);
+  }
+
+  &__crop-selection {
+    border-width: 2px;
+    border-color: $color-white;
+    border-radius: $border-radius-md;
+    position: absolute;
+    background-color: rgba(255,255,255,0.08);
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
+  }
+
+  &__crop-modal-actions {
+    @include flex-row($spacing-sm);
+  }
+
+  &__crop-cancel-button {
+    border-radius: $border-radius-lg;
+    padding-block: $spacing-md;
+    flex: 1;
+    background-color: $color-gray-100;
+    align-items: center;
+  }
+
+  &__crop-cancel-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__crop-confirm-button {
+    border-radius: $border-radius-lg;
+    padding-block: $spacing-md;
+    flex: 1;
+    background-color: $color-primary;
+    align-items: center;
+  }
+
+  &__crop-confirm-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-bold;
+    color: $color-white;
+  }
+}

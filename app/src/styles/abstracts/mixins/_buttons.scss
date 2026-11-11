@@ -1,0 +1,34 @@
+// 버튼 공통 mixin
+@use "../variables" as *;
+
+// 하단 액션바 취소 버튼
+@mixin action-cancel-button {
+  border-width: 2px;
+  border-color: $color-gray-200;
+  border-radius: $border-radius-lg;
+  padding-block: 14px;
+  flex: 1;
+  background-color: $color-white;
+  align-items: center;
+}
+
+@mixin action-cancel-text {
+  color: $color-text-secondary;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+}
+
+// 하단 액션바 확인 버튼
+@mixin action-submit-button {
+  border-radius: $border-radius-lg;
+  padding-block: 14px;
+  flex: 1;
+  background-color: $color-accent-yellow;
+  align-items: center;
+}
+
+@mixin action-submit-text {
+  color: $color-text-primary;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+}
