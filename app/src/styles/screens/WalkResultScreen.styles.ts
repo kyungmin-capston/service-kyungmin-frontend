@@ -155,9 +155,22 @@ export const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: "700",
   },
+  evaluationHeadline: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+  evaluationSource: {
+    fontSize: 12,
+    color: colors.textTertiary,
+  },
   evaluationText: {
     fontSize: 14,
     color: colors.textSecondary,
+  },
+  evaluationDisclaimer: {
+    fontSize: 12,
+    color: colors.textTertiary,
   },
   actionsContainer: {
     flexDirection: "row",

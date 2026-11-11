@@ -74,6 +74,7 @@ export interface WalkReportResponseDTO {
   summary: string;
   tips: string[];
   level: string;
+  estimatedCaloriesKcal?: number | null;
   source: string;
   disclaimer: string;
 }

@@ -8,7 +8,7 @@ import { Play, Pause } from "lucide-react";
 
 import type { PetDTO } from "@/services/petServices";
 
-import { createUserPetWalk, savePetWalkPoints, getUserPets } from "@/services";
+import { createUserPetWalk, savePetWalkPoints, getUserPets, createWalkReport } from "@/services";
 import { toImageDisplayUrl } from "@/utils/imageUrl";
 
 import { styles } from "@/styles/screens/WalkScreen.styles";
@@ -326,6 +326,10 @@ export function WalkScreen() {
 
     let walkId: number | undefined;
 
+    let savedPets: PetDTO[] = [];
+
+    let otherWalkIds: number[] = [];
+
     const savePayload = { distanceMeters, averageSpeed, start, end, path };
 
 
@@ -338,15 +342,34 @@ export function WalkScreen() {
 
       } else {
 
-        const savedWalks = await Promise.all(
+        const results = await Promise.allSettled(
 
           selectedPets.map((entry) => saveWalkForPet(entry.pet, savePayload))
 
         );
 
+        // 포인트 저장까지 완료된 산책만 AI 분석 대상으로 삼습니다.
+        const savedWalks = results.flatMap((result, index) => {
+          const id = result.status === "fulfilled" ? result.value?.id : undefined;
+          return typeof id === "number" && Number.isInteger(id) && id > 0
+            ? [{ id, pet: selectedPets[index].pet }]
+            : [];
+        });
+
         walkId = savedWalks[0]?.id;
 
-        saved = true;
+        saved = walkId !== undefined;
+
+        savedPets = savedWalks.map((walk) => walk.pet);
+
+        otherWalkIds = savedWalks.slice(1).map((walk) => walk.id);
+
+        if (savedWalks.length !== selectedPets.length) {
+          results.forEach((result, index) => {
+            if (result.status === "rejected") console.error(`Failed to save walk for pet ${index}:`, result.reason);
+          });
+          Alert.alert(saved ? "일부 저장 실패" : "저장 실패", "일부 산책 기록을 저장하지 못했습니다. 산책 기록을 확인해 주세요.");
+        }
 
       }
 
@@ -360,6 +383,13 @@ export function WalkScreen() {
 
 
 
+    // 대표 산책은 결과 화면에서 생성하므로 나머지 walkId만 독립적으로 요청합니다.
+    otherWalkIds.forEach((id) => {
+      void createWalkReport(id).catch((error) => {
+        console.error(`Failed to create walk report for walk ${id}:`, error);
+      });
+    });
+
     navigate(walkId ? `/walk-result/${walkId}` : "/walk-result", {
 
       state: {
@@ -372,7 +402,7 @@ export function WalkScreen() {
 
         startTime,
 
-        pets: selectedPets.map((entry) => entry.pet),
+        pets: saved ? savedPets : selectedPets.map((entry) => entry.pet),
 
         saved,
 

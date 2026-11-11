@@ -32,6 +32,9 @@ export const getUserPetWalk = (walkId: number) =>
 export const getExistingWalkReport = (walkId: number) =>
   client.get<WalkReportResponseDTO>(`/api/ai/walk-report/${walkId}`);
 
+export const createWalkReport = (walkId: number) =>
+  client.post<WalkReportResponseDTO>("/api/ai/walk-report", { walkId }, { timeout: 30_000 });
+
 export const getUserPetWalksByPetId = (petId: number) =>
   client.get<UserPetWalkDTO[]>(`/api/pet-walks/pet/${petId}`);
 
