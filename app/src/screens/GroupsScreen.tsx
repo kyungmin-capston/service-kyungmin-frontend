@@ -3,7 +3,7 @@ import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator,
   TextInput, Animated,
 } from "react-native";
-import { Search, UsersRound, X } from "lucide-react";
+import { Clock, Heart, Search, Users, UsersRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { getRegionDetails, getRegions, searchCommunities } from "@/services";
@@ -12,6 +12,7 @@ import { colors } from "@/styles";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { getCommunityImageUrl } from "@/utils/imageUrl";
 import type { Community } from "@/types/home";
+import type { CommunitySortType } from "@/types/community";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 
 // const PLACEHOLDER_IMG =
@@ -22,8 +23,11 @@ const PAGE_SIZE = 20;
 interface Group {
   id: number;
   title: string;
-  description: string;
   image: string;
+  regionId: number;
+  regionDetailId: number | null;
+  likes: number;
+  members: number;
 }
 
 export function GroupsScreen() {
@@ -33,12 +37,15 @@ export function GroupsScreen() {
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [sortType, setSortType] = useState<CommunitySortType>("LATEST");
   const loadingRef = useRef(false);
+  const requestIdRef = useRef(0);
 
   const [showSearch, setShowSearch] = useState(false);
   const [keyword, setKeyword] = useState("");
   const [regions, setRegions] = useState<RegionDTO[]>([]);
   const [details, setDetails] = useState<RegionDetailDTO[]>([]);
+  const [regionDetailNames, setRegionDetailNames] = useState<Record<number, string>>({});
   const [selectedRegion, setSelectedRegion] = useState<RegionDTO | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<RegionDetailDTO | null>(null);
   const [searchResults, setSearchResults] = useState<Community[]>([]);
@@ -58,37 +65,69 @@ export function GroupsScreen() {
   }, [selectedRegion]);
 
   const loadMore = useCallback(async (pageToLoad: number, reset = false) => {
-    if (loadingRef.current || (!hasMore && !reset)) return;
+    if ((!reset && loadingRef.current) || (!hasMore && !reset)) return;
+    if (reset) {
+      requestIdRef.current += 1;
+      loadingRef.current = false;
+      setGroups([]);
+      setPage(0);
+      setHasMore(true);
+    }
     loadingRef.current = true;
     setLoading(true);
+    const requestId = ++requestIdRef.current;
     try {
       const res = await searchCommunities({
         page: pageToLoad,
         size: PAGE_SIZE,
-        sortType: "LATEST",
+        sortType,
         userId,
       });
+      if (requestId !== requestIdRef.current) return;
       const rows = res.data.content ?? [];
+      const regionIds = [...new Set(rows.map((community) => community.regionId))];
+      const detailsById: Record<number, string> = {};
+      await Promise.all(regionIds.map(async (regionId) => {
+        try {
+          const detailsRes = await getRegionDetails(regionId);
+          (detailsRes.data ?? []).forEach((detail) => {
+            if (detail.id != null && detail.regionDetailName) {
+              detailsById[detail.id] = detail.regionDetailName;
+            }
+          });
+        } catch (error) {
+          console.error(`Failed to load region details for region ${regionId}`, error);
+        }
+      }));
+      if (requestId !== requestIdRef.current) return;
+      setRegionDetailNames((prev) => ({ ...prev, ...detailsById }));
       const mapped: Group[] = rows.map((c) => ({
         id: c.id,
         title: c.communityName ?? "모임",
-        description: c.simpleIntroduce ?? "",
         image: getCommunityImageUrl(c) ?? "",
+        regionId: c.regionId,
+        regionDetailId: c.regionDetailId,
+        likes: Number(c.likeCount ?? 0),
+        members: Number(c.memberCount ?? 0),
       }));
       setGroups((prev) => (reset ? mapped : [...prev, ...mapped]));
       setHasMore(rows.length === PAGE_SIZE);
       setPage(pageToLoad + 1);
-    } catch {
-      /* 유지 */
+    } catch (error) {
+      if (requestId === requestIdRef.current) {
+        console.error("Failed to load groups", error);
+      }
     } finally {
-      setLoading(false);
-      loadingRef.current = false;
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+        loadingRef.current = false;
+      }
     }
-  }, [hasMore]);
+  }, [hasMore, sortType, userId]);
 
   useEffect(() => {
     loadMore(0, true);
-  }, []);
+  }, [sortType]);
 
   const handleScroll = (e: any) => {
     const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
@@ -135,7 +174,7 @@ export function GroupsScreen() {
       const res = await searchCommunities({
         page: 0,
         size: PAGE_SIZE,
-        sortType: "LATEST",
+        sortType,
         userId,
         keyword: keyword || undefined,
         regionId: selectedRegion?.id,
@@ -174,6 +213,24 @@ export function GroupsScreen() {
         <Text style={styles.searchInput}>모임 검색</Text>
       </TouchableOpacity>
 
+      <View style={styles.sortRow}>
+        <TouchableOpacity
+          style={styles.sortButton}
+          onPress={() => setSortType((current) => current === "LATEST" ? "MOST_LIKED" : "LATEST")}
+          accessibilityRole="button"
+          accessibilityLabel={sortType === "LATEST" ? "하트순으로 정렬" : "최신순으로 정렬"}
+        >
+          {sortType === "MOST_LIKED" ? (
+            <Heart size={14} color={colors.primary} fill={colors.primary} />
+          ) : (
+            <Clock size={14} color={colors.textSecondary} />
+          )}
+          <Text style={sortType === "MOST_LIKED" ? styles.sortButtonTextActive : styles.sortButtonText}>
+            {sortType === "MOST_LIKED" ? "하트순" : "최신순"}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       <ScrollView
         style={styles.scrollContainer}
         onScroll={handleScroll}
@@ -186,18 +243,37 @@ export function GroupsScreen() {
               style={styles.groupCard}
               onPress={() => navigate(`/board/${group.id}`)}
             >
-              <ImageWithFallback
-                src={group.image}
-                alt={group.title}
-                style={styles.groupImage}
-              />
-              <View style={styles.groupInfo}>
+              <View style={styles.groupImageContainer}>
+                <ImageWithFallback
+                  src={group.image}
+                  alt={group.title}
+                  style={styles.groupImage}
+                />
+                <View style={styles.groupMembersBadge}>
+                  <Users size={12} color={colors.white} />
+                  <Text style={styles.groupBadgeText}>{group.members}</Text>
+                </View>
+                <View style={styles.groupLikeBadge}>
+                  <Heart size={12} color={colors.white} />
+                  <Text style={styles.groupBadgeText}>{group.likes}</Text>
+                </View>
+              </View>
+              <View style={styles.groupTitleRow}>
                 <Text style={styles.groupTitle} numberOfLines={1}>
                   {group.title}
                 </Text>
-                <Text style={styles.groupDescription} numberOfLines={1}>
-                  {group.description}
-                </Text>
+                {(() => {
+                  const regionName = regions.find((region) => region.id === group.regionId)?.regionName;
+                  const detailName = group.regionDetailId == null
+                    ? undefined
+                    : regionDetailNames[group.regionDetailId];
+                  const location = [regionName, detailName].filter(Boolean).join(" ");
+                  return location ? (
+                    <Text style={styles.groupLocation} numberOfLines={1}>
+                      {location}
+                    </Text>
+                  ) : null;
+                })()}
               </View>
             </TouchableOpacity>
           ))}

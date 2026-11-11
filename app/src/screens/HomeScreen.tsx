@@ -4,7 +4,7 @@ import {
   TextInput, Modal,
 } from "react-native";
 import {
-  MapPin, Heart, Clock, ChevronLeft,
+  MapPin, Heart, ChevronLeft,
   ChevronRight, Users, Plus, X,
 } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -12,7 +12,7 @@ import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { styles } from "@/styles/screens/HomeScreen.styles";
 import { colors } from "@/styles";
 import {
-  searchCommunities, toggleCommunityLike, getPosts,
+  searchCommunities, toggleCommunityLike, getPosts, getRegions, getRegionDetails,
   createPet, updatePet, deletePet, getUserPets
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
@@ -58,12 +58,11 @@ export function HomeScreen() {
 
   // 커뮤니티
   const [selectedTab, setSelectedTab] = useState("hot");
-  const [sortType, setSortType] = useState<"LATEST" | "MOST_LIKED">("LATEST");
   const [communities, setCommunities] = useState<Community[]>([]);
   const [popularPosts, setPopularPosts] = useState<PopularPost[]>([]);
 
   useEffect(() => { loadPets(); }, []);
-  useEffect(() => { loadCommunities(); }, [sortType]);
+  useEffect(() => { loadCommunities(); }, []);
   useEffect(() => { loadPopularPosts(); }, []);
   const loadPets = async () => {
   try {
@@ -84,18 +83,52 @@ export function HomeScreen() {
 
   const loadCommunities = async () => {
     try {
-      const res = await searchCommunities({ page: 0, size: 10, sortType, userId });
-      setCommunities(
-        (res.data.content ?? []).map((c, i) => ({
+      const res = await searchCommunities({ page: 0, size: 10, sortType: "LATEST", userId });
+      const communityRows = res.data.content ?? [];
+      const regionNames = new Map<number, string>();
+      const regionDetailNames = new Map<number, string>();
+
+      try {
+        const regionsRes = await getRegions();
+        (regionsRes.data ?? []).forEach((region) => {
+          if (region.id != null && region.regionName) {
+            regionNames.set(region.id, region.regionName);
+          }
+        });
+
+        const regionIds = [...new Set(communityRows.map((community) => community.regionId))];
+        await Promise.all(regionIds.map(async (regionId) => {
+          try {
+            const detailsRes = await getRegionDetails(regionId);
+            (detailsRes.data ?? []).forEach((detail) => {
+              if (detail.id != null && detail.regionDetailName) {
+                regionDetailNames.set(detail.id, detail.regionDetailName);
+              }
+            });
+          } catch (error) {
+            console.error(`Failed to load region details for region ${regionId}`, error);
+          }
+        }));
+      } catch (error) {
+        console.error("Failed to load regions for community cards", error);
+      }
+
+      const sortedCommunities = communityRows.map((c) => ({
           id: c.id,
           title: c.communityName ?? "모임",
+          location: [
+            regionNames.get(c.regionId),
+            c.regionDetailId == null ? undefined : regionDetailNames.get(c.regionDetailId),
+          ].filter(Boolean).join(" "),
           image: getCommunityImageUrl(c) ?? "",
           likes: Number(c.likeCount ?? 0),
           members: Number(c.memberCount ?? 0),
           liked: c.liked ?? false,
-          isHot: i === 0,
+          isHot: false,
         }))
-      );
+        .sort((a, b) => (b.likes + b.members) - (a.likes + a.members))
+        .map((community, index) => ({ ...community, isHot: index === 0 }));
+      setCommunities(sortedCommunities);
     } catch {}
   };
 
@@ -318,10 +351,7 @@ export function HomeScreen() {
         </View>
 
         {/* 탭 */}
-        <View style={[
-          styles.tabsContainer,
-          selectedTab === "hot" && styles.tabsContainerWithSort,
-        ]}>
+        <View style={styles.tabsContainer}>
           {[
             { key: "hot", label: "🔥 HOT" },
             { key: "posts", label: "인기글" },
@@ -336,21 +366,6 @@ export function HomeScreen() {
               </Text>
             </TouchableOpacity>
           ))}
-          {selectedTab === "hot" && (
-            <TouchableOpacity
-              style={[styles.sortButton, styles.sortButtonInline]}
-              onPress={() => setSortType(sortType === "LATEST" ? "MOST_LIKED" : "LATEST")}
-            >
-              {sortType === "MOST_LIKED" ? (
-                <Heart size={14} color={colors.primary} fill={colors.primary} />
-              ) : (
-                <Clock size={14} color={colors.textSecondary} />
-              )}
-              <Text style={sortType === "MOST_LIKED" ? styles.sortButtonTextActive : styles.sortButtonText}>
-                {sortType === "MOST_LIKED" ? "하트순" : "최신순"}
-              </Text>
-            </TouchableOpacity>
-          )}
         </View>
 
         {/* hot 모임 */}
@@ -369,11 +384,6 @@ export function HomeScreen() {
                       alt={community.title}
                       style={styles.boardImage}
                     />
-                    {community.isHot && (
-                      <View style={styles.hotBadge}>
-                        <Text style={styles.hotBadgeText}>🔥HOT</Text>
-                      </View>
-                    )}
                     <View style={styles.membersBadge}>
                       <Users size={12} color={colors.white} />
                       <Text style={styles.membersText}>{community.members}</Text>
@@ -390,7 +400,14 @@ export function HomeScreen() {
                       <Text style={styles.likeText}>{community.likes}</Text>
                     </TouchableOpacity>
                   </View>
-                  <Text style={styles.boardTitle}>{community.title}</Text>
+                  <View style={styles.boardTitleRow}>
+                    <Text style={styles.boardTitle} numberOfLines={1}>{community.title}</Text>
+                    {community.location ? (
+                      <Text style={styles.boardLocation} numberOfLines={1}>
+                        {community.location}
+                      </Text>
+                    ) : null}
+                  </View>
                 </TouchableOpacity>
               ))}
             </View>

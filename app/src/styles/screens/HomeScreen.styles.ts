@@ -110,9 +110,6 @@ export const styles = StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.lg,
   },
-  tabsContainerWithSort: {
-    marginBottom: spacing.lg + spacing.sm,
-  },
   tab: {
     backgroundColor: colors.gray100,
     borderRadius: borderRadius.xl,
@@ -131,30 +128,6 @@ export const styles = StyleSheet.create({
     color: colors.white,
   },
 
-  // 정렬 필터
-  sortButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: colors.white,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.full,
-    borderWidth: 1,
-    borderColor: colors.gray200,
-  },
-  sortButtonInline: {
-    marginLeft: "auto",
-  },
-  sortButtonText: {
-    fontSize: 13,
-    color: colors.textSecondary,
-  },
-  sortButtonTextActive: {
-    fontSize: 13,
-    color: colors.primary,
-  },
-
   // 커뮤니티 그리드
   boardsGrid: {
     flexDirection: "row",
@@ -170,7 +143,13 @@ export const styles = StyleSheet.create({
     marginHorizontal: spacing.sm,
     backgroundColor: colors.white,
     borderRadius: borderRadius.lg,
-    
+    borderWidth: 1,
+    borderColor: colors.gray200,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+    elevation: 2,
   },
   boardImageContainer: {
     position: "relative",
@@ -182,21 +161,11 @@ export const styles = StyleSheet.create({
   boardImage: {
     width: "100%",
     height: 100,
+    objectFit: "cover",
     backgroundColor: colors.gray200,
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-  },
-  hotBadge: {
-    position: "absolute",
-    borderRadius: borderRadius.lg,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-  },
-  hotBadgeText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: colors.black,
   },
   likeBadge: {
     position: "absolute",
@@ -232,10 +201,26 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.white,
   },
+  boardTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
   boardTitle: {
+    flex: 1,
+    minWidth: 0,
     fontSize: 12,
+    fontFamily: "inherit",
+    fontWeight: "700",
     color: colors.textPrimary,
     lineHeight: 16,
+  },
+  boardLocation: {
+    maxWidth: "45%",
+    fontSize: 10,
+    fontFamily: "inherit",
+    color: colors.textSecondary,
+    lineHeight: 14,
   },
 
   // 인기 게시물
