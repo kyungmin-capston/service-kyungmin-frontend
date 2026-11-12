@@ -325,7 +325,7 @@ export function HomeScreen() {
                 activeOpacity={0.85}
               >
                 <CroppedImage
-                  src={petImageUrls[currentPet.id] ?? ""}
+                  src={petImageUrls[currentPet.id] ?? toImageDisplayUrl(currentPet.petImage) ?? ""}
                   alt={currentPet.petName}
                   className="home-screen__dog-image"
                   crop={currentPet.petImageCrop}
