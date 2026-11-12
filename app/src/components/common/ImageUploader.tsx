@@ -5,7 +5,6 @@ import {
   Image,
   TouchableOpacity,
   ActivityIndicator,
-  ScrollView,
   PanResponder,
   Modal,
 } from "react-native";
@@ -55,10 +54,11 @@ function clamp(value: number, min: number, max: number) {
 
 function loadImageFromUrl(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Failed to load image"));
-    img.src = src;
+    // react-native 의 Image 컴포넌트와 이름이 겹치므로 브라우저 Image 를 명시적으로 사용
+    const image = new window.Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Failed to load image"));
+    image.src = src;
   });
 }
 
