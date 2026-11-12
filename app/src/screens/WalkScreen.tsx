@@ -319,7 +319,9 @@ export function WalkScreen() {
 
     const distanceMeters = Math.max(0, Math.round(distance * 1000));
 
-    const averageSpeed = Math.max(0, Math.round(calcAverageSpeedKmh(distance, duration)));
+    // 저장 시간은 시작·종료 시각 차이이므로 저장 속도도 같은 시간을 기준으로 계산한다.
+    const elapsedSeconds = (new Date(end).getTime() - new Date(start).getTime()) / 1000;
+    const averageSpeed = Math.max(0, Math.round(calcAverageSpeedKmh(distance, elapsedSeconds)));
 
 
 
