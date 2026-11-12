@@ -4,9 +4,10 @@ import type { Insets } from "react-native";
 import { toast } from "sonner";
 import { useNavigate, useParams, useNavigationType } from "react-router";
 import { ArrowLeft, Plus, Filter, Search, Settings2 } from "lucide-react";
-import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
+import { CroppedImage } from "@/components/common/CroppedImage";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
+import type { ImageCrop } from "@/types/storage";
 import {
   getCategoriesByCommunity,
   getCommunity,
@@ -37,6 +38,7 @@ export function BoardScreen() {
   const [loading, setLoading] = useState(true);
   const [communityName, setCommunityName] = useState<string>("");
   const [communityImageUrl, setCommunityImageUrl] = useState<string | null>(null);
+  const [communityImageCrop, setCommunityImageCrop] = useState<ImageCrop | null>(null);
   /** 서버 기준 승인된 모임원 여부 */
   const [isJoined, setIsJoined] = useState<boolean | null>(null);
   /** 가입 요청 직후(승인 전) — joined는 false라서 별도 표시 */
@@ -71,6 +73,7 @@ export function BoardScreen() {
     setIsJoined(null);
     setMyRank(null);
     setCommunityImageUrl(null);
+    setCommunityImageCrop(null);
     setJoinRequestPending(false);
     setIsKicked(false);
     setLeaveModalVisible(false);
@@ -78,6 +81,7 @@ export function BoardScreen() {
       .then((res) => {
         setCommunityName(res.data.communityName);
         setCommunityImageUrl(getCommunityImageUrl(res.data));
+        setCommunityImageCrop(res.data.imageCrop ?? null);
         setMyRank(res.data.myRank ?? null);
         setIsJoined(res.data.joined === true);
         if (res.data.joined === true) setJoinRequestPending(false);
@@ -294,10 +298,11 @@ export function BoardScreen() {
         {/* Board Title Section */}
         <View style={classStyle("board-screen__title-section")}>
           {communityImageUrl ? (
-            <ImageWithFallback
+            <CroppedImage
               src={communityImageUrl}
               alt={communityName}
               className="board-screen__community-image"
+              crop={communityImageCrop}
             />
           ) : (
             <View style={classStyle("board-screen__icon-container")}>

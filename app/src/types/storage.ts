@@ -6,8 +6,18 @@ export interface ImageUploadResponseDTO {
   contentType: string;
 }
 
-/** 업로드 완료 후 폼·게시글 등록에 사용하는 값 (DB에는 objectKey 저장) */
+/** Original-image storage key and optional display-only crop metadata. */
+export interface ImageCrop {
+  /** Crop rectangle normalized to the original image bounds. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  aspectRatio: number;
+}
+
 export interface UploadedImage {
   objectKey: string;
   previewUrl: string;
+  cropRect?: ImageCrop;
 }

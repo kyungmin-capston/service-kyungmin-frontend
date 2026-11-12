@@ -1,4 +1,5 @@
 import client from "./api/client";
+import type { ImageCrop } from "@/types/storage";
 
 export interface PetCreateDTO {
   userId: number;
@@ -6,6 +7,7 @@ export interface PetCreateDTO {
   petBirth?: string | null;
   petWeight?: number | null;
   petImage?: string | null;
+  petImageCrop?: ImageCrop | null;
   petAllergy?: string | null;
 }
 
@@ -14,6 +16,7 @@ export interface PetUpdateDTO {
   petBirth?: string | null;
   petWeight?: number | null;
   petImage?: string | null;
+  petImageCrop?: ImageCrop | null;
   petAllergy?: string | null;
 }
 
@@ -24,6 +27,7 @@ export interface PetDTO {
   petBirth?: string | null;
   petWeight?: number | null;
   petImage?: string | null;
+  petImageCrop?: ImageCrop | null;
   petAllergy?: string | null;
 }
 

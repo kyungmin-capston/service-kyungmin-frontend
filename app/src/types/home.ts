@@ -1,9 +1,12 @@
+import type { ImageCrop } from "./storage";
+
 /** HomeScreen — hot 모임 카드 UI 모델 */
 export interface Community {
   id: number;
   title: string;
   location?: string;
   image: string;
+  imageCrop?: ImageCrop;
   likes: number;
   members: number;
   liked: boolean;

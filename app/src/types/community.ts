@@ -1,5 +1,6 @@
 import type { ISODateTimeString } from "./post";
 import type { SpringPage } from "./pagination";
+import type { ImageCrop } from "./storage";
 
 /** SortTypeEnum */
 export type CommunitySortType = "LATEST" | "OLDEST" | "MOST_LIKED";
@@ -27,6 +28,7 @@ export interface CommunityDTO {
   memberCount: number;
   liked: boolean;
   imageUrl?: string | null;
+  imageCrop?: ImageCrop | null;
 }
 
 /** CommunityController → CommunityDetailDTO */
@@ -41,6 +43,7 @@ export interface CommunityDetailDTO {
   memberCount: number;
   liked: boolean | null;
   imgURL: string | null;
+  imageCrop?: ImageCrop | null;
   joined: boolean | null;
   myRank: MemberRank | null;
 }
@@ -54,6 +57,7 @@ export interface CommunityCreateDTO {
   introduce: string;
   userId?: number | null;
   imageUrl?: string | null;
+  imageCrop?: ImageCrop | null;
 }
 
 /** GET /api/communities/search/advanced 쿼리 */

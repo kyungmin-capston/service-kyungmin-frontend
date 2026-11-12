@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { View, Text, TouchableOpacity, ScrollView, Image } from "react-native";
+import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Clock, MapPin, TrendingUp, Award, PawPrint } from "lucide-react";
 import { getUserPets, type PetDTO } from "@/services/petServices";
@@ -8,7 +8,7 @@ import { getExistingWalkReport, getUserPetWalk } from "@/services/walkServices";
 import type { PetWalkResponseDTO, WalkPathPoint, WalkReportResponseDTO } from "@/types/walk";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
-import { KakaoMapView, MapView } from "@/components/common";
+import { CroppedImage, KakaoMapView, MapView } from "@/components/common";
 import { calcAverageSpeedKmh } from "@/utils/geo";
 import {
   formatEstimatedCalories,
@@ -219,7 +219,12 @@ export function WalkResultScreen() {
 
         <View style={classStyle("walk-result-screen__walk-info")}>
           {petImageUrl ? (
-            <Image source={{ uri: petImageUrl }} style={classStyle("walk-result-screen__walk-pet-image")} />
+            <CroppedImage
+              src={petImageUrl}
+              alt={selectedPet?.petName ?? "반려동물"}
+              className="walk-result-screen__walk-pet-image"
+              crop={selectedPet?.petImageCrop}
+            />
           ) : (
             <View style={classStyle("walk-result-screen__walk-pet-placeholder")}>
               <PawPrint size={22} color={colors.textSecondary} />

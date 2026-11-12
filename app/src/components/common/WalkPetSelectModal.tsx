@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import type { PetDTO } from "@/services/petServices";
 import type { SelectedWalkPet } from "@/types/walk";
 import { isPetIndexSelected } from "@/types/walk";
-import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
+import { CroppedImage } from "./CroppedImage";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
@@ -72,10 +72,11 @@ export function WalkPetSelectModal({
                   >
                     <View style={classStyle("walk-screen__pet-modal-image-wrap")}>
                       {imageUrl ? (
-                        <ImageWithFallback
+                        <CroppedImage
                           src={imageUrl}
                           alt={pet.petName}
                           className="walk-screen__pet-modal-image"
+                          crop={pet.petImageCrop}
                         />
                       ) : (
                         <View style={classStyle("walk-screen__pet-modal-image-placeholder")}>

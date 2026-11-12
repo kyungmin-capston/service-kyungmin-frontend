@@ -8,6 +8,7 @@ export { KakaoMapView } from "./KakaoMapView";
 export { WalkPetSelectModal } from "./WalkPetSelectModal";
 export { Pagination } from "./Pagination";
 export { ImageUploader } from "./ImageUploader";
+export { CroppedImage } from "./CroppedImage";
 export { CategorySelect } from "./CategorySelect";
 export type { CategoryOption } from "./CategorySelect";
 export { BirthDateCalendar, formatPetBirthDate } from "./BirthDateCalendar";

@@ -65,6 +65,7 @@ export function CreateGroupScreen() {
         introduce: introduce.trim(),
         userId: getCurrentUserId(),
         imageUrl: uploadedImage[0]?.objectKey ?? null,
+        imageCrop: uploadedImage[0]?.cropRect ?? null,
       });
       navigate("/groups");
     } catch {
@@ -117,6 +118,7 @@ export function CreateGroupScreen() {
             value={uploadedImage}
             onChange={(imgs) => setUploadedImage(imgs.slice(0, 1))}
             maxCount={1}
+            cropAspectRatio={3 / 2}
           />
         </View>
 

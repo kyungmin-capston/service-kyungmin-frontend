@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle, PawPrint } from "lucide-react";
-import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
+import { CroppedImage } from "@/components/common/CroppedImage";
 import type { PetWalkDailySummaryDTO, UserPetWalkDTO } from "@/types/walk";
 import type { PetDTO } from "@/services/petServices";
 import { getUserPetWalksByPetId, getUserPetWalkSummary } from "@/services/walkServices";
@@ -264,11 +264,12 @@ export function WalkHistoryScreen() {
         </TouchableOpacity>
         <View style={classStyle("walk-history-header-content")}>
           {petImageUrl && selectedPet ? (
-            <ImageWithFallback
+            <CroppedImage
               key={selectedPet.id}
               src={petImageUrl}
               alt={selectedPet.petName}
               className="walk-history-header-avatar"
+              crop={selectedPet.petImageCrop}
             />
           ) : (
             <View style={classStyle("walk-history-header-avatar-placeholder")}>
@@ -318,7 +319,7 @@ export function WalkHistoryScreen() {
                       accessibilityLabel={`${pet.petName} 산책 기록 선택`}
                     >
                       {imageUrl ? (
-                        <ImageWithFallback src={imageUrl} alt={pet.petName} className="walk-history-screen__pet-option-image" />
+                        <CroppedImage src={imageUrl} alt={pet.petName} className="walk-history-screen__pet-option-image" crop={pet.petImageCrop} />
                       ) : (
                         <View style={classStyle("walk-history-screen__pet-option-placeholder")}>
                           <PawPrint size={16} color={colors.textSecondary} />
@@ -487,7 +488,12 @@ export function WalkHistoryScreen() {
                       >
                         <View style={classStyle("walk-history-screen__walk-card-header")}>
                           {petImageUrl ? (
-                            <ImageWithFallback src={petImageUrl} alt={selectedPet?.petName ?? "반려동물"} className="walk-history-screen__walk-pet-image" />
+                            <CroppedImage
+                              src={petImageUrl}
+                              alt={selectedPet?.petName ?? "반려동물"}
+                              className="walk-history-screen__walk-pet-image"
+                              crop={selectedPet?.petImageCrop}
+                            />
                           ) : (
                             <View style={classStyle("walk-history-screen__walk-pet-placeholder")}>
                               <PawPrint size={20} color={colors.textSecondary} />

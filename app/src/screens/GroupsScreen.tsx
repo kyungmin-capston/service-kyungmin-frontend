@@ -5,15 +5,13 @@ import {
 } from "react-native";
 import { Clock, Heart, Search, Users, UsersRound, X } from "lucide-react";
 import { useNavigate } from "react-router";
-import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
-import { Pagination } from "@/components/common";
+import { CroppedImage, Pagination } from "@/components/common";
 import { getRegionDetails, getRegions, searchCommunities } from "@/services";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { getCommunityImageUrl } from "@/utils/imageUrl";
-import type { Community } from "@/types/home";
-import type { CommunitySortType } from "@/types/community";
+import type { CommunityDTO, CommunitySortType } from "@/types/community";
 import type { RegionDTO, RegionDetailDTO } from "@/types/region";
 
 // const PLACEHOLDER_IMG =
@@ -25,6 +23,7 @@ interface Group {
   id: number;
   title: string;
   image: string;
+  imageCrop?: CommunityDTO["imageCrop"];
   regionId: number;
   regionDetailId: number | null;
   likes: number;
@@ -63,10 +62,11 @@ export function GroupsScreen() {
     getRegionDetails(selectedRegion.id!).then((res) => setDetails(res.data ?? [])).catch(() => {});
   }, [selectedRegion]);
 
-  const mapCommunitiesToGroups = useCallback((rows: Community[]): Group[] => rows.map((c) => ({
+  const mapCommunitiesToGroups = useCallback((rows: CommunityDTO[]): Group[] => rows.map((c) => ({
     id: c.id,
     title: c.communityName ?? "모임",
     image: getCommunityImageUrl(c) ?? "",
+    imageCrop: c.imageCrop ?? undefined,
     regionId: c.regionId,
     regionDetailId: c.regionDetailId,
     likes: Number(c.likeCount ?? 0),
@@ -343,10 +343,11 @@ export function GroupsScreen() {
               onPress={() => navigate(`/board/${group.id}`)}
             >
               <View style={classStyle("groups-screen__group-image-container")}>
-                <ImageWithFallback
+                <CroppedImage
                   src={group.image}
                   alt={group.title}
                   className="groups-screen__group-image"
+                  crop={group.imageCrop}
                 />
                 <View style={classStyle("groups-screen__group-members-badge")}>
                   <Users size={12} color={colors.white} />

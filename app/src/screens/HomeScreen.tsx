@@ -8,7 +8,6 @@ import {
   ChevronRight, Users, Plus, X,
 } from "lucide-react";
 import { useNavigate } from "react-router";
-import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import {
@@ -20,7 +19,7 @@ import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
 import { toImageDisplayUrl, getCommunityImageUrl } from "@/utils/imageUrl";
 import type { Community, PopularPost } from "@/types/home";
 import type { UploadedImage } from "@/types/storage";
-import { ImageUploader, BirthDateCalendar, formatPetBirthDate } from "@/components/common";
+import { ImageUploader, BirthDateCalendar, CroppedImage, formatPetBirthDate } from "@/components/common";
 
 const PET_FIELDS = [
   { label: "이름 *", key: "petName", placeholder: "예) 멍멍이" },
@@ -130,6 +129,7 @@ export function HomeScreen() {
             c.regionDetailId == null ? undefined : regionDetailNames.get(c.regionDetailId),
           ].filter(Boolean).join(" "),
           image: getCommunityImageUrl(c) ?? "",
+          imageCrop: c.imageCrop ?? undefined,
           likes: Number(c.likeCount ?? 0),
           members: Number(c.memberCount ?? 0),
           liked: c.liked ?? false,
@@ -207,6 +207,7 @@ export function HomeScreen() {
         ? [{
             objectKey: pet.petImage,
             previewUrl: petImageUrls[pet.id] ?? toImageDisplayUrl(pet.petImage) ?? "",
+            cropRect: pet.petImageCrop ?? undefined,
           }]
         : []
     );
@@ -230,6 +231,7 @@ export function HomeScreen() {
       petBirth,
       petWeight: petForm.petWeight ? Number(petForm.petWeight) : null,
       petImage: petImage[0]?.objectKey ?? null,
+      petImageCrop: petImage[0]?.cropRect ?? null,
       petAllergy: allergies.length > 0 ? allergies.join("|") : null,
     };
 
@@ -322,10 +324,11 @@ export function HomeScreen() {
                 onPress={() => openEditPetModal(currentPet)}
                 activeOpacity={0.85}
               >
-                <ImageWithFallback
+                <CroppedImage
                   src={petImageUrls[currentPet.id] ?? ""}
                   alt={currentPet.petName}
                   className="home-screen__dog-image"
+                  crop={currentPet.petImageCrop}
                 />
                 <View style={classStyle("home-screen__dog-info")}>
                   <Text style={classStyle("home-screen__dog-name")}>{`${currentPet.petName}`}</Text>
@@ -391,10 +394,11 @@ export function HomeScreen() {
                   onPress={() => navigate(`/board/${community.id}`)}
                 >
                   <View style={classStyle("home-screen__board-image-container")}>
-                    <ImageWithFallback
+                    <CroppedImage
                       src={community.image}
                       alt={community.title}
                       className="home-screen__board-image"
+                      crop={community.imageCrop}
                     />
                     <View style={classStyle("home-screen__members-badge")}>
                       <Users size={12} color={colors.white} />
@@ -507,6 +511,7 @@ export function HomeScreen() {
     value={petImage}
     onChange={setPetImage}
     maxCount={1}
+    cropAspectRatio={1}
     disabled={petSubmitting}
   />
 </View>
