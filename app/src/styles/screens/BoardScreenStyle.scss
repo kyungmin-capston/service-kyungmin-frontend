@@ -271,32 +271,33 @@
   }
 
   &__table-header {
-    padding-block: $spacing-md;
-    padding-inline: $spacing-md;
+    @include flex-row-center(2px);
+    padding-block: $spacing-sm;
+    padding-inline: $spacing-sm;
     flex-direction: row;
-    background-color: $color-background;
+    background-color: $color-accent-yellow-light;
     border-top-left-radius: $border-radius-md;
     border-top-right-radius: $border-radius-md;
   }
 
   &__table-header-text {
-    font-size: $font-size-sm;
+    font-size: 10px;
     font-weight: $font-weight-semibold;
-    color: $color-text-secondary;
+    color: $color-primary;
+    text-align: center;
   }
 
   &__table-row {
     @include flex-row-center;
-    padding-block: 14px;
+    padding-block: 8px;
     background-color: $color-white;
-    padding-right: $spacing-sm;
-    padding-left: $spacing-md;
+    padding-inline: $spacing-sm;
     border-bottom-width: 1px;
     border-bottom-color: $color-gray-100;
   }
 
   &__table-row-main {
-    @include flex-row-center;
+    @include flex-row-center(2px);
     flex: 1;
   }
 
@@ -307,22 +308,50 @@
   }
 
   &__table-cell {
-    font-size: $font-size-md;
+    font-size: 10px;
     color: $color-text-primary;
   }
 
-  &__col-1 {
-    flex: 2;
+  &__post-title-column {
+    flex: 2.2;
+    min-width: 0;
   }
 
-  &__col-2 {
+  &__author-column {
     flex: 1;
+    min-width: 0;
     text-align: center;
   }
 
-  &__col-3 {
-    width: 50px;
+  &__date-column {
+    flex: 1;
+    min-width: 0;
     text-align: center;
+  }
+
+  &__count-column {
+    flex: 0.8;
+    min-width: 0;
+    text-align: center;
+  }
+
+  &__post-title-cell {
+    @include flex-row-center(3px);
+  }
+
+  &__post-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__post-count-cell {
+    @include flex-row-center(2px);
+    justify-content: center;
+  }
+
+  &__post-count {
+    font-variant-numeric: tabular-nums;
   }
 
   &__floating-button {

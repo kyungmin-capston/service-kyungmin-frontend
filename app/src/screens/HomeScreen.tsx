@@ -4,7 +4,7 @@ import {
   TextInput, Modal,
 } from "react-native";
 import {
-  MapPin, Heart, ChevronLeft,
+  MapPin, Heart, Image as ImageIcon, Eye, ChevronLeft,
   ChevronRight, Users, Plus, X,
 } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -16,7 +16,7 @@ import {
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
-import { toImageDisplayUrl, getCommunityImageUrl } from "@/utils/imageUrl";
+import { getCommunityImageUrl, getPostImageUrls, toImageDisplayUrl } from "@/utils/imageUrl";
 import type { Community, PopularPost } from "@/types/home";
 import type { UploadedImage } from "@/types/storage";
 import { ImageUploader, BirthDateCalendar, CroppedImage, formatPetBirthDate } from "@/components/common";
@@ -45,6 +45,15 @@ function formatPetBirthDisplay(dateStr?: string | null): string {
 
   const [, year, month, day] = match;
   return `${year}년 ${Number(month)}월 ${Number(day)}일생`;
+}
+
+function formatPostDate(dateStr: string): string {
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return "";
+  const year = String(date.getFullYear() % 100).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 export function HomeScreen() {
@@ -143,15 +152,17 @@ export function HomeScreen() {
 
   const loadPopularPosts = async () => {
     try {
-      const res = await getPosts({ limit: 4, offset: 0 });
+      const res = await getPosts({ limit: 4, offset: 0, sortType: "MOST_LIKED" });
       setPopularPosts(
         (res.data.items ?? []).map((p) => ({
           id: p.id,
           title: p.title ?? p.content ?? "",
-          author: `사용자 ${p.userId}`,
+          author: p.authorNickname?.trim() || `사용자 ${p.userId}`,
+          communityName: p.communityName?.trim() || `모임 ${p.communityId}`,
           likes: p.likeCount ?? 0,
           views: p.viewCount ?? 0,
-          image: p.image ?? p.images?.[0] ?? "",
+          image: getPostImageUrls({ image: p.image, images: p.images })[0] ?? "",
+          createdAt: formatPostDate(p.createdAt),
         }))
       );
     } catch {}
@@ -433,22 +444,34 @@ export function HomeScreen() {
         {/* 인기 게시물 */}
         {selectedTab === "posts" && (
           <View style={classStyle("home-screen__posts-container")}>
+            <View style={classStyle("home-screen__post-row", "home-screen__post-label-row")}>
+              <Text style={classStyle("home-screen__post-column", "home-screen__post-title-column", "home-screen__post-label")}>제목</Text>
+              <Text style={classStyle("home-screen__post-column", "home-screen__post-community-column", "home-screen__post-label")}>모임</Text>
+              <Text style={classStyle("home-screen__post-column", "home-screen__post-author-column", "home-screen__post-label")}>작성자</Text>
+              <Text style={classStyle("home-screen__post-column", "home-screen__post-date-column", "home-screen__post-label")}>날짜</Text>
+              <Text style={classStyle("home-screen__post-column", "home-screen__post-count-column", "home-screen__post-label")}>좋아요</Text>
+              <Text style={classStyle("home-screen__post-column", "home-screen__post-count-column", "home-screen__post-label")}>조회수</Text>
+            </View>
             {popularPosts.map((post) => (
               <TouchableOpacity
                 key={post.id}
-                style={classStyle("home-screen__post-card")}
+                style={classStyle("home-screen__post-row", "home-screen__post-card")}
                 onPress={() => navigate(`/post/${post.id}`)}
               >
-                <View style={classStyle("home-screen__post-info")}>
-                  <Text style={classStyle("home-screen__post-title")} numberOfLines={2}>{post.title}</Text>
-                  <Text style={classStyle("home-screen__post-author")}>{post.author}</Text>
-                  <View style={classStyle("home-screen__post-stats")}>
-                    <View style={classStyle("home-screen__post-stat")}>
-                      <Heart size={14} color={colors.primary} />
-                      <Text style={classStyle("home-screen__post-stat-text")}>{post.likes}</Text>
-                    </View>
-                    <Text style={classStyle("home-screen__post-stat-text")}>{`조회 ${post.views}`}</Text>
-                  </View>
+                <View style={classStyle("home-screen__post-column", "home-screen__post-title-column", "home-screen__post-title-cell")}>
+                  {post.image ? <ImageIcon size={13} color={colors.textTertiary} /> : null}
+                  <Text style={classStyle("home-screen__post-title")} numberOfLines={1}>{post.title}</Text>
+                </View>
+                <Text style={classStyle("home-screen__post-column", "home-screen__post-community-column", "home-screen__post-value")} numberOfLines={1}>{post.communityName}</Text>
+                <Text style={classStyle("home-screen__post-column", "home-screen__post-author-column", "home-screen__post-value")} numberOfLines={1}>{post.author}</Text>
+                <Text style={classStyle("home-screen__post-column", "home-screen__post-date-column", "home-screen__post-value")}>{post.createdAt}</Text>
+                <View style={classStyle("home-screen__post-column", "home-screen__post-count-column", "home-screen__post-count-cell")}>
+                  <Heart size={12} color={colors.primary} />
+                  <Text style={classStyle("home-screen__post-value")}>{post.likes}</Text>
+                </View>
+                <View style={classStyle("home-screen__post-column", "home-screen__post-count-column", "home-screen__post-count-cell")}>
+                  <Eye size={12} color={colors.textTertiary} />
+                  <Text style={classStyle("home-screen__post-value")}>{post.views}</Text>
                 </View>
               </TouchableOpacity>
             ))}

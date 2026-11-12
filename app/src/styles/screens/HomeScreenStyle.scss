@@ -202,45 +202,80 @@
 
   &__posts-container {
     padding-inline: $spacing-lg;
-    gap: $spacing-md;
+    gap: 0;
     padding-bottom: $spacing-lg;
   }
 
-  &__post-card {
-    border-radius: $border-radius-lg;
-    padding: $spacing-md;
-    background-color: $color-white;
-    flex-direction: column;
-    gap: $spacing-sm;
+  &__post-row {
+    @include flex-row-center(2px);
   }
 
-  &__post-info {
-    justify-content: space-between;
+  &__post-label-row {
+    padding-block: $spacing-xs;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-200;
   }
 
-  &__post-title {
-    font-size: $font-size-base;
-    font-weight: $font-weight-semibold;
-    color: $color-text-primary;
-    line-height: 20px;
+  &__post-column {
+    min-width: 0;
   }
 
-  &__post-author {
-    font-size: $font-size-sm;
+  &__post-title-column {
+    flex: 1.8;
+  }
+
+  &__post-community-column {
+    flex: 1.1;
+  }
+
+  &__post-author-column {
+    flex: 0.85;
+  }
+
+  &__post-date-column {
+    flex: 1;
+  }
+
+  &__post-count-column {
+    flex: 0.75;
+  }
+
+  &__post-label {
+    font-size: 10px;
     color: $color-text-tertiary;
+    text-align: center;
   }
 
-  &__post-stats {
-    @include flex-row-center($spacing-md);
+  &__post-card {
+    padding-block: 7px;
+    background-color: $color-white;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-200;
   }
 
-  &__post-stat {
+  &__post-title-cell {
     @include flex-row-center($spacing-xs);
   }
 
-  &__post-stat-text {
-    font-size: $font-size-sm;
-    color: $color-text-secondary;
+  &__post-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    line-height: 16px;
+  }
+
+  &__post-value {
+    font-size: 10px;
+    color: $color-text-tertiary;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__post-count-cell {
+    @include flex-row-center($spacing-xs);
+    justify-content: center;
   }
 
   &__answers-container {

@@ -10,6 +10,8 @@ export interface PostDTO {
   categoryId: number;
   communityId: number;
   userId: number;
+  communityName?: string | null;
+  authorNickname?: string | null;
   title: string;
   content: string;
   /** 첫 번째 이미지 URL (하위 호환) */

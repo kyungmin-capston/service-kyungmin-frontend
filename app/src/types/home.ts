@@ -18,7 +18,9 @@ export interface PopularPost {
   id: number;
   title: string;
   author: string;
+  communityName: string;
   likes: number;
   views: number;
   image: string;
+  createdAt: string;
 }

@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator,
 import type { Insets } from "react-native";
 import { toast } from "sonner";
 import { useNavigate, useParams, useNavigationType } from "react-router";
-import { ArrowLeft, Plus, Filter, Search, Settings2 } from "lucide-react";
+import { ArrowLeft, Plus, Filter, Search, Settings2, Image as ImageIcon, Heart, Eye } from "lucide-react";
 import { CroppedImage } from "@/components/common/CroppedImage";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
@@ -396,9 +396,11 @@ export function BoardScreen() {
         <View style={classStyle("board-screen__table-container")}>
           {/* Table Header */}
           <View style={classStyle("board-screen__table-header")}>
-            <Text style={classStyle("board-screen__table-header-text", "board-screen__col-1")}>제목</Text>
-            <Text style={classStyle("board-screen__table-header-text", "board-screen__col-2")}>날짜</Text>
-            <Text style={classStyle("board-screen__table-header-text", "board-screen__col-3")}>조회수</Text>
+            <Text style={classStyle("board-screen__table-header-text", "board-screen__post-title-column")}>제목</Text>
+            <Text style={classStyle("board-screen__table-header-text", "board-screen__author-column")}>작성자</Text>
+            <Text style={classStyle("board-screen__table-header-text", "board-screen__date-column")}>날짜</Text>
+            <Text style={classStyle("board-screen__table-header-text", "board-screen__count-column")}>좋아요</Text>
+            <Text style={classStyle("board-screen__table-header-text", "board-screen__count-column")}>조회</Text>
           </View>
 
           {/* Table Rows */}
@@ -414,15 +416,26 @@ export function BoardScreen() {
                     style={classStyle("board-screen__table-row-main")}
                     onPress={() => handleOpenPost(post.id)}
                   >
-                    <Text style={classStyle("board-screen__table-cell", "board-screen__col-1")} numberOfLines={1}>
-                      {post.title || post.content}
+                    <View style={classStyle("board-screen__post-title-column", "board-screen__post-title-cell")}>
+                      {post.image || post.images?.length ? <ImageIcon size={12} color={colors.textTertiary} /> : null}
+                      <Text style={classStyle("board-screen__table-cell", "board-screen__post-title")} numberOfLines={1}>
+                        {post.title || post.content}
+                      </Text>
+                    </View>
+                    <Text style={classStyle("board-screen__table-cell", "board-screen__author-column")} numberOfLines={1}>
+                      {post.authorNickname?.trim() || `사용자 ${post.userId}`}
                     </Text>
-                    <Text style={classStyle("board-screen__table-cell", "board-screen__col-2")}>
-                      {post.createdAt ? post.createdAt.slice(0, 10) : ""}
+                    <Text style={classStyle("board-screen__table-cell", "board-screen__date-column")}>
+                      {post.createdAt ? post.createdAt.slice(2, 10) : ""}
                     </Text>
-                    <Text style={classStyle("board-screen__table-cell", "board-screen__col-3")}>
-                      {post.viewCount}
-                    </Text>
+                    <View style={classStyle("board-screen__count-column", "board-screen__post-count-cell")}>
+                      <Heart size={11} color={colors.primary} />
+                      <Text style={classStyle("board-screen__table-cell", "board-screen__post-count")}>{post.likeCount ?? 0}</Text>
+                    </View>
+                    <View style={classStyle("board-screen__count-column", "board-screen__post-count-cell")}>
+                      <Eye size={11} color={colors.textTertiary} />
+                      <Text style={classStyle("board-screen__table-cell", "board-screen__post-count")}>{post.viewCount}</Text>
+                    </View>
                   </TouchableOpacity>
                 </View>
               );
