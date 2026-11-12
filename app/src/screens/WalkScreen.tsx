@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { format } from "date-fns";
 
 import { View, Text, TouchableOpacity, Alert } from "react-native";
 
@@ -312,9 +313,9 @@ export function WalkScreen() {
 
 
 
-    const start = startTime || new Date(Date.now() - duration * 1000).toISOString();
+    const start = startTime || format(new Date(Date.now() - duration * 1000), "yyyy-MM-dd'T'HH:mm:ss.SSS");
 
-    const end = new Date().toISOString();
+    const end = format(new Date(), "yyyy-MM-dd'T'HH:mm:ss.SSS");
 
     const distanceMeters = Math.max(0, Math.round(distance * 1000));
 
@@ -473,7 +474,8 @@ export function WalkScreen() {
 
     setIsWalking(true);
 
-    setStartTime(new Date().toISOString());
+    // 백엔드 LocalDateTime에는 시간대가 없으므로 기기의 로컬 시각을 전달한다.
+    setStartTime(format(new Date(), "yyyy-MM-dd'T'HH:mm:ss.SSS"));
 
     setDuration(0);
 
