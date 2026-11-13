@@ -43,12 +43,66 @@ export function PostDetailScreen() {
   const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
 
   useEffect(() => {
-    setLikes(0);
-    setDislikes(0);
-    setUserVote(null);
-    loadPost();
-    loadComments();
-  }, [id]);
+  let cancelled = false; 
+
+  setPost(null);
+  setComments([]);
+  setMyCommunityRank(null);
+  setLikes(0);
+  setDislikes(0);
+  setUserVote(null);
+
+  const run = async () => {
+    setLoading(true);
+    try {
+      const res = await getPost(Number(id), getCurrentUserId());
+      const communityId = res.data.communityId;
+
+      if (!communityId) {
+        if (!cancelled) {
+          navigate("/", {
+            replace: true,
+            state: { toast: "접근할 수 없는 게시글입니다." },
+          });
+        }
+        return;
+      }
+
+      const communityRes = await getCommunity(communityId, {
+        userId: getCurrentUserId(),
+      });
+      
+      const data = communityRes.data as any;
+      const rank = data?.myRank ?? null;
+      const joined = data?.joined === true;
+
+      if (!joined || !rank || rank === "NONE" || rank === "KICKED") {
+        if (!cancelled) {
+          navigate(`/board/${communityId}`, {
+            replace: true,
+            state: { toast: "모임에 가입한 회원만 게시글을 열어볼 수 있습니다." },
+          });
+        }
+        return;
+      }
+
+      if (cancelled) return;
+      setMyCommunityRank(rank);
+      setPost(res.data);
+      applyReactionState(res.data);
+      await loadComments();
+    } catch (error) {
+      console.error("Failed to load post:", error);
+    } finally {
+      if (!cancelled) setLoading(false);
+    }
+  };
+
+  run();
+  return () => {
+    cancelled = true;
+  };
+}, [id]);
 
   const applyReactionState = (data: PostDTO) => {
     setLikes(data.likeCount ?? 0);
@@ -59,27 +113,6 @@ export function PostDetailScreen() {
       setUserVote("dislike");
     } else {
       setUserVote(null);
-    }
-  };
-
-  const loadPost = async () => {
-    try {
-      setLoading(true);
-      const res = await getPost(Number(id), getCurrentUserId());
-      setPost(res.data);
-      applyReactionState(res.data);
-      try {
-        const communityRes = await getCommunity(res.data.communityId, {
-          userId: getCurrentUserId(),
-        });
-        setMyCommunityRank(communityRes.data.myRank ?? null);
-      } catch {
-        setMyCommunityRank(null);
-      }
-    } catch (error) {
-      console.error("Failed to load post:", error);
-    } finally {
-      setLoading(false);
     }
   };
 

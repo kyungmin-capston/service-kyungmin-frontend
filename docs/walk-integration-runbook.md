@@ -3,7 +3,7 @@
 이 문서는 운영 DB·S3·유료 LLM을 사용하지 않고 Windows에서 검증한 방법입니다. 별도 테스트 디렉터리에서 실행하고, 서비스 주소를 확인한 뒤 가상 데이터만 만드세요. Python 3, Java 21, Node.js 및 pnpm이 필요합니다.
 
 ## 1. 백엔드 준비
-백엔드 저장소에서 `gradlew.bat bootJar -x test`를 실행합니다. 2026-11-13 검증 당시 백엔드는 로컬 dev 체크아웃(원격보다 3커밋 뒤)이었고 소스 변경 없이 사용했습니다. 재현 시 팀이 합의한 백엔드 커밋을 사용하세요.
+백엔드 저장소에서 `gradlew.bat bootJar -x test`를 실행합니다. 2026-11-13 검증 당시 백엔드는 커밋 `c4931b3dd7a312d839bc5532e949eaade02e2e1f`의 로컬 dev 체크아웃(당시 원격보다 3커밋 뒤)이었고 소스 변경 없이 사용했습니다. 재현 시 팀이 합의한 백엔드 커밋을 사용하세요.
 
 별도 테스트 디렉터리에 `h2-test.yml`을 아래 내용으로 작성합니다. `spring.config.location`으로 이 파일만 지정하므로 운영 application.yml을 읽지 않습니다.
 
@@ -108,7 +108,7 @@ pnpm --filter app dev --host 127.0.0.1 --strictPort
 반려동물 A/B 선택 → 선택 완료 → 산책 시작 → 20~40초 거리 누적 → 일시정지 → 시간 고정 확인 → 재개 → 종료 → 결과/AI 확인 → 산책 기록 보기 → A/B 전환 → B 상세/AI 및 새로고침 복원을 확인합니다. AI 응답에는 `(테스트 응답)`이 포함됩니다. 실제 유료 LLM 품질 검증은 아닙니다.
 
 ## 5. 같은 날짜의 두 번째 경로
-첫 산책을 브라우저로 저장한 다음 아래를 `verify-multiroute.py`로 저장하고 실행합니다. 두 번째 경로는 API로 만든 fixture임을 테스트 결과에 명시하세요.
+첫 산책을 브라우저로 저장한 다음 아래를 `verify-multiroute.py`로 저장하고 실행합니다. 실행 중 첫 브라우저 산책과 같은 날짜를 입력하고, 기록 화면에서도 그 날짜를 선택하세요. 두 번째 경로는 API로 만든 fixture임을 테스트 결과에 명시하세요.
 
 ```python
 import urllib.request,json
@@ -116,13 +116,16 @@ base='http://127.0.0.1:8081'
 def call(path,data=None):
  req=urllib.request.Request(base+path,data=json.dumps(data).encode() if data is not None else None,headers={'Content-Type':'application/json','Origin':'http://localhost:5173'})
  with urllib.request.urlopen(req,timeout=10) as r:return json.load(r) if r.status!=204 else None
-w=call('/api/pet-walks',{'petId':1,'distance':120,'averageSpeed':4,'startAt':'2026-11-13T16:00:00.000','endAt':'2026-11-13T16:02:00.000'})
+from datetime import date
+test_date=date.fromisoformat(input('첫 브라우저 산책과 같은 날짜 선택 (YYYY-MM-DD): ').strip())
+date_key=test_date.isoformat()
+w=call('/api/pet-walks',{'petId':1,'distance':120,'averageSpeed':4,'startAt':date_key+'T16:00:00.000','endAt':date_key+'T16:02:00.000'})
 for lat,lng in [(37.5655,126.977),(37.566,126.977),(37.5665,126.977)]:call('/api/pet-walks/'+str(w['id'])+'/points',{'latitude':lat,'longitude':lng,'accuracy':10})
 call('/api/ai/walk-report',{'walkId':w['id']})
 for pet,expected in [(1,2),(2,1)]:
  walks=call('/api/pet-walks/pet/'+str(pet)); assert len(walks)==expected and all(x['petId']==pet for x in walks)
- summary=call('/api/pet-walks/pet/'+str(pet)+'/summary?year=2026&month=11')
- row=next(x for x in summary if x['walkDate']=='2026-11-13'); assert row['walkCount']==expected
+ summary=call(f'/api/pet-walks/pet/{pet}/summary?year={test_date.year}&month={test_date.month}')
+ row=next(x for x in summary if x['walkDate']==date_key); assert row['walkCount']==expected
  print('PASS H2 pet',pet,'walk count and daily summary',expected)
 print('Second route seeded through API in H2 only; first walk created through browser UI')
 
@@ -135,3 +138,34 @@ print('Second route seeded through API in H2 only; first walk created through br
 
 ## 검증의 한계
 실제 GPS/실제 기기·Google 지도·유료 LLM·운영 DB 쓰기·브라우저 오류 주입은 별도 검증입니다. SDK 도메인 불일치나 CORS 거부를 코드 회귀로 단정하지 마세요. 가짜 AI도 source=AI로 표시될 수 있습니다. 산책 개별 시간 반올림과 백엔드 일별 초 절삭으로 약 1초 차이가 관찰됐으며 기준 협의가 필요합니다.
+
+
+## 최종 통합과 충돌 해결
+프론트 최신 통합 대상은 `origin/dev`의 `fe118f147ae58f5112515bafb1cf46f821e21a00`입니다. 기존 `f117815` 병합의 충돌 6개를 수동 해결한 결과를 `543aa49`로 보존한 뒤 최신 dev를 추가 병합했습니다. 추가 변경은 PostDetailScreen.tsx의 게시글 접근 제한이며 추가 충돌은 없었습니다.
+
+| 충돌 파일(app/src 기준) | 해결 방법 |
+|---|---|
+| components/common/MapView.tsx | 다중 경로 타입·번호·bounds를 유지하고 dev SCSS 컨테이너 사용 |
+| screens/WalkHistoryScreen.tsx | 경로 조회·캐시·재시도·범례를 유지하고 SCSS 클래스 연결 |
+| screens/WalkResultScreen.tsx | AI 자동 생성·생성 중 상태·출처·제목·팁·안내를 유지하고 SCSS 연결 |
+| screens/WalkScreen.tsx | LocalDateTime·경과 시간 평균 속도·다중 반려동물 저장과 AI 요청 유지 |
+| styles/screens/WalkHistoryScreen.styles.ts | 수정/삭제 충돌에서 기존 키를 SCSS 호환 export로 보존하고 경로 스타일을 SCSS에 통합 |
+| styles/screens/WalkResultScreen.styles.ts | 수정/삭제 충돌에서 기존 키를 보존하고 추가 AI 스타일을 SCSS에 통합 |
+
+공통 헤더와 기존 dev SCSS 선언을 유지했으며 ours/theirs 일괄 덮어쓰기는 하지 않았습니다. 주요 기능 파일은 위 화면들, KakaoMapView.tsx, services/walkServices.ts, types/walk.ts 및 types/kakao.d.ts입니다. 문서 파일은 docs/walk-integration-runbook.md입니다.
+
+## 검사 명령과 결과 구분
+프론트 루트에서 `pnpm build`, `pnpm --filter app exec tsc --noEmit`을 실행합니다. 기존 핵심 검사 7개는 GPS 정상/노이즈 필터, 경과 시간과 속도, 일별 집계 단위 변환, 로컬 날짜/시간, 알 수 없는 AI 강도, 컴파일된 호환 스타일 존재를 확인합니다.
+
+이전 dev 병합 후 프로덕션 빌드와 핵심 검사 7개는 통과했습니다. TypeScript는 18개 오류로 당시 dev 단독 진단과 동일하고 신규 오류는 0개였습니다. 기능 브랜치 병합 전 기준 오류는 15개였습니다. 최신 fe118f1 추가 통합 후에도 프로덕션 빌드 및 핵심 검사 7개 재실행이 통과했고, 최신 dev 단독과 통합본 타입 오류는 각각 18개로 진단 전체 동일·신규 0개였습니다. H2 전체 E2E 및 백엔드 66개 테스트는 앞선 병합 후 실행 결과이며 추가 dev 병합 후 재실행하지 않았습니다. 산책 핵심 코드가 동일함을 diff로 확인했습니다.
+
+백엔드 선택 테스트(66개 통과, 실패/오류/스킵 0):
+```powershell
+.\gradlew.bat test --tests '*UserPetWalkControllerTest' --tests '*UserPetWalkServiceTest' --tests '*UserPetWalkRepositoryTest' --tests '*WalkReportServiceTest' --tests '*FlexibleLocalDateTimeDeserializerTest' --tests '*OpenAiCompatibleLlmClientTest'
+```
+
+H2·모의 GPS·FakeLlmClient 브라우저 검증에서는 A/B 선택→시작→일시정지→재개→종료→결과/AI→기록→B 상세/AI→새로고침 복원을 확인했습니다. 각 반려동물의 GPS 20개와 리포트를 API에서도 확인했습니다. A의 두 번째 경로는 API fixture로 만들었으며 A=2개/B=1개 경로와 일별 횟수 분리를 확인했습니다.
+
+실제 브라우저 Geolocation은 별도 localhost 페이지에서 앱과 동일한 옵션으로 호출했습니다. secureContext=true, API 존재, 권한 상태 prompt였으나 getCurrentPosition/watchPosition 모두 10초 후 시간 초과(code 3), 좌표 수집 0개였습니다. 실제 위치 수집 성공으로 판정하지 않았습니다. 실제 휴대폰 GPS·실제 앱 GPS 저장 E2E·Google 지도·유료 AI는 미검증입니다. 위치 좌표는 로그·파일·서버에 기록하지 않았고 검사 페이지와 서버는 정리했습니다.
+
+기존 TypeScript 오류는 polyfills 1개, CreatePostScreen 3개, GroupsScreen 13개, HomeScreen 1개입니다. 전체 타입 검사는 통과 상태가 아닙니다. 개별/일별 시간의 반올림·절삭 차이, 활동 시간/경과 시간 기준, GPS 부분 저장 원자성 및 AI 생성 멱등성은 협의가 필요합니다. 브라우저 오류 주입, 모든 화면/해상도 회귀 검사는 미실행입니다.
