@@ -3,7 +3,8 @@ import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator 
 import { Trash2, Search, RefreshCw } from "lucide-react";
 import { getUsers, deleteUser } from "@/services";
 import type { UserDTO } from "@/types/user";
-import { styles } from "@/styles/screens/admin/AdminScreen.styles";
+import { classStyle } from "@/styles/classNames";
+import { colors } from "@/styles";
 
 export function AdminUsersScreen() {
   const [users, setUsers] = useState<UserDTO[]>([]);
@@ -38,15 +39,15 @@ export function AdminUsersScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("admin-screen__container")}>
       {/* 헤더 */}
-      <View id="admin-screen-header">
-        <Text id="admin-screen-header-title">회원 관리</Text>
-        <View style={styles.searchRow}>
-          <View style={styles.searchBox}>
+      <View style={classStyle("admin-screen-header")}>
+        <Text style={classStyle("admin-screen-header-title")}>회원 관리</Text>
+        <View style={classStyle("admin-screen__search-row")}>
+          <View style={classStyle("admin-screen__search-box")}>
             <Search size={16} />
             <TextInput
-              style={styles.searchInput}
+              style={classStyle("admin-screen__search-input")}
               placeholder="닉네임 검색"
               value={searchValue}
               onChangeText={setSearchValue}
@@ -54,44 +55,44 @@ export function AdminUsersScreen() {
               returnKeyType="search"
             />
           </View>
-          <TouchableOpacity style={styles.searchButton} onPress={() => loadUsers(0)}>
-            <Text style={styles.searchButtonText}>검색</Text>
+          <TouchableOpacity style={classStyle("admin-screen__search-button")} onPress={() => loadUsers(0)}>
+            <Text style={classStyle("admin-screen__search-button-text")}>검색</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.resetButton} onPress={() => { setSearchValue(""); loadUsers(0); }}>
+          <TouchableOpacity style={classStyle("admin-screen__reset-button")} onPress={() => { setSearchValue(""); loadUsers(0); }}>
             <RefreshCw size={16} />
           </TouchableOpacity>
         </View>
       </View>
 
       {/* 테이블 헤더 */}
-      <View style={styles.tableHeader}>
-        <Text style={[styles.tableHeaderText, styles.colNarrow]}>ID</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>아이디</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>닉네임</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>이메일</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>지역</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>가입일</Text>
-        <Text style={[styles.tableHeaderText, styles.colNarrow]}></Text>
+      <View style={classStyle("admin-screen__table-header")}>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-narrow")}>ID</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>아이디</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>닉네임</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>이메일</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>지역</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>가입일</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-narrow")}></Text>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : users.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>회원이 없어요</Text>
+          <View style={classStyle("admin-screen__empty-container")}>
+            <Text style={classStyle("admin-screen__empty-text")}>회원이 없어요</Text>
           </View>
         ) : (
           users.map((user) => (
-            <View key={user.id} style={styles.tableRow}>
-              <Text style={[styles.tableCellSub, styles.colNarrow]}>{user.id}</Text>
-              <Text style={[styles.tableCell, styles.colNormal]}>{user.userName}</Text>
-              <Text style={[styles.tableCell, styles.colNormal]}>{user.userNickname}</Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]} numberOfLines={1}>{user.userEmail ?? "-"}</Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>{user.region ?? "-"}</Text>
-              <Text style={[styles.tableCellSmall, styles.colNormal]}>{user.createdAt?.slice(0, 10) ?? "-"}</Text>
-              <TouchableOpacity style={styles.deleteButton} onPress={() => handleDelete(user.id, user.userName)}>
-                <Trash2 size={16} color="#F44336" />
+            <View key={user.id} style={classStyle("admin-screen__table-row")}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-narrow")}>{user.id}</Text>
+              <Text style={classStyle("admin-screen__table-cell", "admin-screen__col-normal")}>{user.userName}</Text>
+              <Text style={classStyle("admin-screen__table-cell", "admin-screen__col-normal")}>{user.userNickname}</Text>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")} numberOfLines={1}>{user.userEmail ?? "-"}</Text>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")}>{user.region ?? "-"}</Text>
+              <Text style={classStyle("admin-screen__table-cell-small", "admin-screen__col-normal")}>{user.createdAt?.slice(0, 10) ?? "-"}</Text>
+              <TouchableOpacity style={classStyle("admin-screen__delete-button")} onPress={() => handleDelete(user.id, user.userName)}>
+                <Trash2 size={16} color={colors.error} />
               </TouchableOpacity>
             </View>
           ))
@@ -99,22 +100,28 @@ export function AdminUsersScreen() {
       </ScrollView>
 
       {/* 페이지네이션 */}
-      <View style={styles.pagination}>
-        <Text style={styles.paginationText}>총 {totalCount}명</Text>
-        <View style={styles.paginationButtons}>
+      <View style={classStyle("admin-screen__pagination")}>
+        <Text style={classStyle("admin-screen__pagination-text")}>총 {totalCount}명</Text>
+        <View style={classStyle("admin-screen__pagination-buttons")}>
           <TouchableOpacity
             onPress={() => loadUsers(Math.max(0, offset - limit))}
             disabled={offset === 0}
-            style={[styles.pageButton, offset === 0 ? styles.pageButtonDisabled : styles.pageButtonActive]}
+            style={classStyle(
+              "admin-screen__page-button",
+              offset === 0 ? "admin-screen__page-button-disabled" : "admin-screen__page-button-active",
+            )}
           >
-            <Text style={offset === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText}>이전</Text>
+            <Text style={classStyle(offset === 0 ? "admin-screen__page-button-text-disabled" : "admin-screen__page-button-text")}>이전</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => loadUsers(offset + limit)}
             disabled={offset + limit >= totalCount}
-            style={[styles.pageButton, offset + limit >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
+            style={classStyle(
+              "admin-screen__page-button",
+              offset + limit >= totalCount ? "admin-screen__page-button-disabled" : "admin-screen__page-button-active",
+            )}
           >
-            <Text style={offset + limit >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
+            <Text style={classStyle(offset + limit >= totalCount ? "admin-screen__page-button-text-disabled" : "admin-screen__page-button-text")}>다음</Text>
           </TouchableOpacity>
         </View>
       </View>

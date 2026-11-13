@@ -4,7 +4,8 @@ import { useNavigate, useParams } from "react-router";
 import { ArrowLeft, Trash2, RefreshCw } from "lucide-react";
 import { getCommunity, getPosts, deletePost } from "@/services";
 import type { PostDTO } from "@/types/post";
-import { styles } from "@/styles/screens/admin/AdminScreen.styles";
+import { classStyle } from "@/styles/classNames";
+import { colors } from "@/styles";
 
 export function AdminPostsScreen() {
   const navigate = useNavigate();
@@ -58,17 +59,17 @@ export function AdminPostsScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View id="admin-screen-header">
+    <View style={classStyle("admin-screen__container")}>
+      <View style={classStyle("admin-screen-header")}>
         <TouchableOpacity
-          id="admin-screen-back-row"
+          style={classStyle("admin-screen-back-row")}
           onPress={() => navigate("/admin/communities")}
         >
-          <ArrowLeft size={18} color="#333" />
-          <Text id="admin-screen-back-text">커뮤니티 관리</Text>
+          <ArrowLeft size={18} color={colors.textPrimary} />
+          <Text style={classStyle("admin-screen-back-text")}>커뮤니티 관리</Text>
         </TouchableOpacity>
-        <View id="admin-screen-header-row">
-          <Text id="admin-screen-header-title-no-margin">
+        <View style={classStyle("admin-screen-header-row")}>
+          <Text style={classStyle("admin-screen-header-title-no-margin")}>
             {communityName ? `${communityName} · 게시글 관리` : "게시글 관리"}
           </Text>
           <TouchableOpacity onPress={() => loadPosts(0)}>
@@ -77,66 +78,64 @@ export function AdminPostsScreen() {
         </View>
       </View>
 
-      <View style={styles.tableHeader}>
-        <Text style={[styles.tableHeaderText, styles.colNarrow]}>ID</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>제목</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>작성자</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>조회수</Text>
-        <Text style={[styles.tableHeaderText, styles.colNormal]}>작성일</Text>
-        <Text style={[styles.tableHeaderText, styles.colNarrow]}></Text>
+      <View style={classStyle("admin-screen__table-header")}>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-narrow")}>ID</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>제목</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>작성자</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>조회수</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-normal")}>작성일</Text>
+        <Text style={classStyle("admin-screen__table-header-text", "admin-screen__col-narrow")}></Text>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : posts.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>게시글이 없어요</Text>
+          <View style={classStyle("admin-screen__empty-container")}>
+            <Text style={classStyle("admin-screen__empty-text")}>게시글이 없어요</Text>
           </View>
         ) : (
           posts.map((post) => (
-            <View key={post.id} style={styles.tableRow}>
-              <Text style={[styles.tableCellSub, styles.colNarrow]}>{post.id}</Text>
-              <Text style={[styles.tableCell, styles.colNormal]} numberOfLines={1}>
+            <View key={post.id} style={classStyle("admin-screen__table-row")}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-narrow")}>{post.id}</Text>
+              <Text style={classStyle("admin-screen__table-cell", "admin-screen__col-normal")} numberOfLines={1}>
                 {post.title ?? post.content}
               </Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")}>
                 {post.userId ?? "-"}
               </Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")}>
                 {post.viewCount ?? 0}
               </Text>
-              <Text style={[styles.tableCellSmall, styles.colNormal]}>
+              <Text style={classStyle("admin-screen__table-cell-small", "admin-screen__col-normal")}>
                 {post.createdAt?.slice(0, 10) ?? "-"}
               </Text>
               <TouchableOpacity
-                style={styles.deleteButton}
+                style={classStyle("admin-screen__delete-button")}
                 onPress={() =>
                   handleDelete(post.id, post.title ?? post.content ?? "")
                 }
               >
-                <Trash2 size={16} color="#F44336" />
+                <Trash2 size={16} color={colors.error} />
               </TouchableOpacity>
             </View>
           ))
         )}
       </ScrollView>
 
-      <View style={styles.pagination}>
-        <Text style={styles.paginationText}>총 {totalCount}개</Text>
-        <View style={styles.paginationButtons}>
+      <View style={classStyle("admin-screen__pagination")}>
+        <Text style={classStyle("admin-screen__pagination-text")}>총 {totalCount}개</Text>
+        <View style={classStyle("admin-screen__pagination-buttons")}>
           <TouchableOpacity
             onPress={() => loadPosts(Math.max(0, offset - limit))}
             disabled={offset === 0}
-            style={[
-              styles.pageButton,
-              offset === 0 ? styles.pageButtonDisabled : styles.pageButtonActive,
-            ]}
+            style={classStyle(
+              "admin-screen__page-button",
+              offset === 0 ? "admin-screen__page-button-disabled" : "admin-screen__page-button-active",
+            )}
           >
             <Text
-              style={
-                offset === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText
-              }
+              style={classStyle(offset === 0 ? "admin-screen__page-button-text-disabled" : "admin-screen__page-button-text")}
             >
               이전
             </Text>
@@ -144,19 +143,13 @@ export function AdminPostsScreen() {
           <TouchableOpacity
             onPress={() => loadPosts(offset + limit)}
             disabled={offset + limit >= totalCount}
-            style={[
-              styles.pageButton,
-              offset + limit >= totalCount
-                ? styles.pageButtonDisabled
-                : styles.pageButtonActive,
-            ]}
+            style={classStyle(
+              "admin-screen__page-button",
+              offset + limit >= totalCount ? "admin-screen__page-button-disabled" : "admin-screen__page-button-active",
+            )}
           >
             <Text
-              style={
-                offset + limit >= totalCount
-                  ? styles.pageButtonTextDisabled
-                  : styles.pageButtonText
-              }
+              style={classStyle(offset + limit >= totalCount ? "admin-screen__page-button-text-disabled" : "admin-screen__page-button-text")}
             >
               다음
             </Text>

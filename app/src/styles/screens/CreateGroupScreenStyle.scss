@@ -1,0 +1,108 @@
+@use "../abstracts" as *;
+
+.create-group-screen {
+  &__container {
+    @include screen-container;
+  }
+
+  &__scroll-container {
+    padding: $spacing-lg;
+    flex: 1;
+  }
+
+  &__location-row {
+    @include flex-row($spacing-md);
+    margin-bottom: 20px;
+  }
+
+  &__dropdown {
+    @include dropdown-field;
+  }
+
+  &__dropdown-text {
+    font-size: $font-size-base;
+    color: $color-text-primary;
+  }
+
+  &__image-section {
+    align-items: center;
+    margin-bottom: 20px;
+    gap: $spacing-md;
+  }
+
+  &__profile-image {
+    border-radius: 50px;
+    width: 100px;
+    height: 100px;
+    background-color: $color-gray-200;
+  }
+
+  &__image-url-input {
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-md;
+    padding-block: 10px;
+    width: 100%;
+    background-color: $color-white;
+    font-size: $font-size-sm;
+    color: $color-text-primary;
+  }
+
+  &__input-section {
+    margin-bottom: 20px;
+  }
+
+  &__input-label {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__input-box {
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-md;
+    background-color: $color-white;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+  }
+
+  &__text-area {
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-md;
+    background-color: $color-white;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+    height: 100px;
+  }
+
+  &__actions-container {
+    @include bottom-action-bar;
+  }
+
+  &__cancel-button {
+    @include action-cancel-button;
+  }
+
+  &__cancel-button-text {
+    @include action-cancel-text;
+  }
+
+  &__submit-button {
+    @include action-submit-button;
+  }
+
+  &__submit-button-text {
+    @include action-submit-text;
+  }
+
+  &__location-field {
+    flex: 1;
+  }
+}

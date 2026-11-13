@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { ChevronDown } from "lucide-react";
 import { colors } from "@/styles";
-import { styles } from "@/styles/components/CategorySelect.styles";
+import { classStyle } from "@/styles/classNames";
 
 export interface CategoryOption {
   id: number;
@@ -51,24 +51,20 @@ export function CategorySelect({
     setOpen(false);
   };
 
-  const rowStyle = variant === "inline" ? styles.rowInline : styles.row;
+  const rowStyle = variant === "inline" ? classStyle("category-select__row-inline") : classStyle("category-select__row");
 
   return (
     <>
       <TouchableOpacity
-        style={[rowStyle, disabled && styles.rowDisabled]}
+        style={[classStyle(disabled && "category-select__row-disabled"), rowStyle]}
         onPress={() => !disabled && setOpen(true)}
         disabled={disabled || (!includeAll && categories.length === 0)}
         activeOpacity={0.7}
       >
-        <Text style={styles.label}>{label}</Text>
-        <View style={styles.value}>
+        <Text style={classStyle("category-select__label")}>{label}</Text>
+        <View style={classStyle("category-select__value")}>
           <Text
-            style={
-              selected || (includeAll && value == null)
-                ? styles.valueText
-                : styles.placeholderText
-            }
+            style={classStyle(selected || (includeAll && value == null) ? "category-select__value-text" : "category-select__placeholder-text")}
             numberOfLines={1}
           >
             {displayName}
@@ -84,26 +80,26 @@ export function CategorySelect({
         onRequestClose={() => setOpen(false)}
       >
         <TouchableOpacity
-          style={styles.modalOverlay}
+          style={classStyle("category-select__modal-overlay")}
           activeOpacity={1}
           onPress={() => setOpen(false)}
         >
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>{label} 선택</Text>
-            <ScrollView style={styles.modalList}>
+          <View style={classStyle("category-select__modal-content")}>
+            <Text style={classStyle("category-select__modal-title")}>{label} 선택</Text>
+            <ScrollView style={classStyle("category-select__modal-list")}>
               {includeAll && (
                 <TouchableOpacity
-                  style={[
-                    styles.modalItem,
-                    value == null && styles.modalItemSelected,
-                  ]}
+                  style={classStyle(
+                    "category-select__modal-item",
+                    value == null && "category-select__modal-item-selected",
+                  )}
                   onPress={() => handleSelect(null)}
                 >
                   <Text
-                    style={[
-                      styles.modalItemText,
-                      value == null && styles.modalItemTextSelected,
-                    ]}
+                    style={classStyle(
+                      "category-select__modal-item-text",
+                      value == null && "category-select__modal-item-text-selected",
+                    )}
                   >
                     {allLabel}
                   </Text>
@@ -114,17 +110,17 @@ export function CategorySelect({
                 return (
                   <TouchableOpacity
                     key={category.id}
-                    style={[
-                      styles.modalItem,
-                      isSelected && styles.modalItemSelected,
-                    ]}
+                    style={classStyle(
+                      "category-select__modal-item",
+                      isSelected && "category-select__modal-item-selected",
+                    )}
                     onPress={() => handleSelect(category.id)}
                   >
                     <Text
-                      style={[
-                        styles.modalItemText,
-                        isSelected && styles.modalItemTextSelected,
-                      ]}
+                      style={classStyle(
+                        "category-select__modal-item-text",
+                        isSelected && "category-select__modal-item-text-selected",
+                      )}
                     >
                       {category.name}
                     </Text>

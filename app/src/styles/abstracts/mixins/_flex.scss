@@ -1,0 +1,29 @@
+// Flex 레이아웃 mixin
+// react-native-web 의 View 는 기본값이 display: flex / flex-direction: column 이므로 display 는 지정하지 않는다
+
+// 가로 정렬
+@mixin flex-row($gap: null) {
+  flex-direction: row;
+  gap: $gap;
+}
+
+// 가로 정렬 + 수직 중앙
+@mixin flex-row-center($gap: null) {
+  flex-direction: row;
+  align-items: center;
+  gap: $gap;
+}
+
+// 가로 정렬 + 양끝 정렬
+@mixin flex-row-between($gap: null) {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: $gap;
+}
+
+// 가로/세로 중앙 정렬
+@mixin flex-center {
+  align-items: center;
+  justify-content: center;
+}

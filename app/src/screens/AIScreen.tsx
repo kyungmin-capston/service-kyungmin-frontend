@@ -21,7 +21,8 @@ import {
 
 import { DEMO_PETS, getMockAiReply, SUGGESTED_QUESTIONS } from "@/services/aiMockService";
 import type { ChatMessage, DemoPet } from "@/types/ai";
-import { styles, chatPalette } from "@/styles/screens/AIScreen.styles";
+import { chatPalette } from "@/styles";
+import { classStyle } from "@/styles/classNames";
 
 const createMessage = (petId: number, role: ChatMessage["role"], content: string): ChatMessage => ({
   id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
@@ -96,88 +97,91 @@ export function AIScreen() {
   const hasMessages = messages.length > 0;
 
   return (
-    <View style={styles.container}>
-      <View id="ai-screen-header">
-        <View id="ai-screen-brand-icon">
+    <View style={classStyle("ai-screen__container")}>
+      <View style={classStyle("ai-screen-header")}>
+        <View style={classStyle("ai-screen-brand-icon")}>
           <PawPrint size={23} color={chatPalette.white} />
         </View>
-        <View id="ai-screen-header-title-wrap">
-          <Text id="ai-screen-header-title">AI 건강 도우미</Text>
-          <Text id="ai-screen-header-subtitle">반려동물과 함께하는 건강한 일상</Text>
+        <View style={classStyle("ai-screen-header-title-wrap")}>
+          <Text style={classStyle("ai-screen-header-title")}>AI 건강 도우미</Text>
+          <Text style={classStyle("ai-screen-header-subtitle")}>반려동물과 함께하는 건강한 일상</Text>
         </View>
-        <View id="ai-screen-demo-badge"><Text id="ai-screen-demo-badge-text">DEMO</Text></View>
+        <View style={classStyle("ai-screen-demo-badge")}><Text style={classStyle("ai-screen-demo-badge-text")}>DEMO</Text></View>
       </View>
 
-      <View style={styles.petArea}>
-        <Text style={styles.sectionEyebrow}>대화할 반려동물</Text>
+      <View style={classStyle("ai-screen__pet-area")}>
+        <Text style={classStyle("ai-screen__section-eyebrow")}>대화할 반려동물</Text>
         <TouchableOpacity
-          style={styles.petCard}
+          style={classStyle("ai-screen__pet-card")}
           onPress={() => setPickerOpen((current) => !current)}
           accessibilityRole="button"
           accessibilityLabel="대화할 반려동물 선택"
         >
-          <View style={styles.petAvatar}><Text style={styles.petAvatarText}>{pet.emoji}</Text></View>
-          <View style={styles.petDescription}>
-            <Text style={styles.petName}>{pet.name}</Text>
-            <Text style={styles.petSubtext}>{pet.name}의 건강 이야기를 나눠보세요</Text>
+          <View style={classStyle("ai-screen__pet-avatar")}><Text style={classStyle("ai-screen__pet-avatar-text")}>{pet.emoji}</Text></View>
+          <View style={classStyle("ai-screen__pet-description")}>
+            <Text style={classStyle("ai-screen__pet-name")}>{pet.name}</Text>
+            <Text style={classStyle("ai-screen__pet-subtext")}>{pet.name}의 건강 이야기를 나눠보세요</Text>
           </View>
           <ChevronDown size={19} color={chatPalette.muted} />
         </TouchableOpacity>
         {pickerOpen && (
-          <View style={styles.picker}>
+          <View style={classStyle("ai-screen__picker")}>
             {DEMO_PETS.map((candidate) => (
               <TouchableOpacity
                 key={candidate.id}
                 onPress={() => resetConversation(candidate.id)}
-                style={[styles.pickerItem, candidate.id === pet.id && styles.pickerItemActive]}
+                style={classStyle(
+                  "ai-screen__picker-item",
+                  candidate.id === pet.id && "ai-screen__picker-item-active",
+                )}
                 accessibilityRole="button"
               >
-                <Text style={styles.pickerEmoji}>{candidate.emoji}</Text>
-                <View style={styles.pickerTextWrap}>
-                  <Text style={styles.pickerName}>{candidate.name}</Text>
-                  <Text style={styles.pickerDetail}>{candidate.detail}</Text>
+                <Text style={classStyle("ai-screen__picker-emoji")}>{candidate.emoji}</Text>
+                <View style={classStyle("ai-screen__picker-text-wrap")}>
+                  <Text style={classStyle("ai-screen__picker-name")}>{candidate.name}</Text>
+                  <Text style={classStyle("ai-screen__picker-detail")}>{candidate.detail}</Text>
                 </View>
-                {candidate.id === pet.id && <Text style={styles.selectedIndicator}>선택됨</Text>}
+                {candidate.id === pet.id && <Text style={classStyle("ai-screen__selected-indicator")}>선택됨</Text>}
               </TouchableOpacity>
             ))}
           </View>
         )}
       </View>
 
-      <View style={styles.demoNotice}>
+      <View style={classStyle("ai-screen__demo-notice")}>
         <CircleHelp size={14} color={chatPalette.noticeText} />
-        <Text style={styles.demoNoticeText}>현재 시연용 화면입니다. 실제 DB 및 AI와 연결되지 않았습니다.</Text>
+        <Text style={classStyle("ai-screen__demo-notice-text")}>현재 시연용 화면입니다. 실제 DB 및 AI와 연결되지 않았습니다.</Text>
       </View>
 
       <ScrollView
         ref={scrollRef}
-        style={styles.chatScroll}
-        contentContainerStyle={styles.chatContent}
+        style={classStyle("ai-screen__chat-scroll")}
+        contentContainerStyle={classStyle("ai-screen__chat-content")}
         keyboardShouldPersistTaps="handled"
         onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
       >
-        <View style={styles.welcomeRow}>
-          <View style={styles.botAvatar}><Sparkles size={17} color={chatPalette.green} /></View>
-          <View style={styles.welcomeCard}>
-            <Text style={styles.welcomeTitle}>안녕하세요! {pet.name} 보호자님 🐾</Text>
-            <Text style={styles.welcomeDescription}>
+        <View style={classStyle("ai-screen__welcome-row")}>
+          <View style={classStyle("ai-screen__bot-avatar")}><Sparkles size={17} color={chatPalette.green} /></View>
+          <View style={classStyle("ai-screen__welcome-card")}>
+            <Text style={classStyle("ai-screen__welcome-title")}>안녕하세요! {pet.name} 보호자님 🐾</Text>
+            <Text style={classStyle("ai-screen__welcome-description")}>
               산책 기록과 음식 안전 등 {pet.name}에 대해 궁금한 점을 편하게 물어보세요.
             </Text>
           </View>
         </View>
 
         {!hasMessages && (
-          <View style={styles.suggestionsArea}>
-            <Text style={styles.suggestionHeading}>이런 질문을 해보세요</Text>
-            <View style={styles.suggestionsWrap}>
+          <View style={classStyle("ai-screen__suggestions-area")}>
+            <Text style={classStyle("ai-screen__suggestion-heading")}>이런 질문을 해보세요</Text>
+            <View style={classStyle("ai-screen__suggestions-wrap")}>
               {SUGGESTED_QUESTIONS.map((question) => (
                 <TouchableOpacity
                   key={question}
                   disabled={loading}
-                  style={styles.suggestionChip}
+                  style={classStyle("ai-screen__suggestion-chip")}
                   onPress={() => { void sendMessage(question); }}
                 >
-                  <Text style={styles.suggestionText}>{question}</Text>
+                  <Text style={classStyle("ai-screen__suggestion-text")}>{question}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -187,13 +191,22 @@ export function AIScreen() {
         {messages.map((message) => (
           <View
             key={message.id}
-            style={[styles.messageRow, message.role === "user" && styles.messageRowUser]}
+            style={classStyle(
+              "ai-screen__message-row",
+              message.role === "user" && "ai-screen__message-row-user",
+            )}
           >
             {message.role === "assistant" && (
-              <View style={styles.botAvatarSmall}><Sparkles size={14} color={chatPalette.green} /></View>
+              <View style={classStyle("ai-screen__bot-avatar-small")}><Sparkles size={14} color={chatPalette.green} /></View>
             )}
-            <View style={[styles.bubble, message.role === "user" ? styles.userBubble : styles.assistantBubble]}>
-              <Text style={[styles.bubbleText, message.role === "user" && styles.userBubbleText]}>
+            <View style={classStyle(
+              "ai-screen__bubble",
+              message.role === "user" ? "ai-screen__user-bubble" : "ai-screen__assistant-bubble",
+            )}>
+              <Text style={classStyle(
+                "ai-screen__bubble-text",
+                message.role === "user" && "ai-screen__user-bubble-text",
+              )}>
                 {message.content}
               </Text>
             </View>
@@ -201,31 +214,31 @@ export function AIScreen() {
         ))}
 
         {loading && (
-          <View style={styles.messageRow}>
-            <View style={styles.botAvatarSmall}><Sparkles size={14} color={chatPalette.green} /></View>
-            <View style={styles.loadingBubble}>
+          <View style={classStyle("ai-screen__message-row")}>
+            <View style={classStyle("ai-screen__bot-avatar-small")}><Sparkles size={14} color={chatPalette.green} /></View>
+            <View style={classStyle("ai-screen__loading-bubble")}>
               <ActivityIndicator size="small" color={chatPalette.green} />
-              <Text style={styles.loadingText}>데모 답변을 준비하고 있어요...</Text>
+              <Text style={classStyle("ai-screen__loading-text")}>데모 답변을 준비하고 있어요...</Text>
             </View>
           </View>
         )}
       </ScrollView>
 
-      <View style={styles.composerArea}>
+      <View style={classStyle("ai-screen__composer-area")}>
         <TouchableOpacity
-          style={styles.newChatButton}
+          style={classStyle("ai-screen__new-chat-button")}
           onPress={() => resetConversation(pet.id)}
           accessibilityRole="button"
           accessibilityLabel="새 대화"
         >
           <Plus size={17} color={chatPalette.green} />
-          <Text style={styles.newChatButtonText}>새 대화</Text>
+          <Text style={classStyle("ai-screen__new-chat-button-text")}>새 대화</Text>
         </TouchableOpacity>
-        <View style={styles.inputRow}>
-          <View style={styles.inputWrap}>
+        <View style={classStyle("ai-screen__input-row")}>
+          <View style={classStyle("ai-screen__input-wrap")}>
             <MessageCircle size={17} color={chatPalette.muted} />
             <TextInput
-              style={styles.input}
+              style={classStyle("ai-screen__input")}
               placeholder={`${pet.name}에 대해 질문해 주세요...`}
               placeholderTextColor={chatPalette.placeholder}
               multiline
@@ -237,7 +250,10 @@ export function AIScreen() {
             />
           </View>
           <TouchableOpacity
-            style={[styles.sendButton, (!draft.trim() || loading) && styles.sendButtonDisabled]}
+            style={classStyle(
+              "ai-screen__send-button",
+              (!draft.trim() || loading) && "ai-screen__send-button-disabled",
+            )}
             onPress={() => { void sendMessage(draft); }}
             disabled={!draft.trim() || loading}
             accessibilityRole="button"
@@ -246,9 +262,9 @@ export function AIScreen() {
             <Send size={20} color={chatPalette.white} />
           </TouchableOpacity>
         </View>
-        <View style={styles.disclaimerRow}>
+        <View style={classStyle("ai-screen__disclaimer-row")}>
           <ShieldCheck size={12} color={chatPalette.muted} />
-          <Text style={styles.disclaimerText}>AI 답변은 참고용이며 수의사의 진료를 대신하지 않습니다.</Text>
+          <Text style={classStyle("ai-screen__disclaimer-text")}>AI 답변은 참고용이며 수의사의 진료를 대신하지 않습니다.</Text>
         </View>
       </View>
     </View>

@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView } from "react-native";
 import { Outlet, useNavigate, useLocation } from "react-router";
 import { Users, Building2, MapPin, Menu, X, ChevronRight } from "lucide-react";
 import { colors } from "@/styles";
-import { styles } from "@/styles/screens/admin/AdminLayout.styles";
+import { classStyle } from "@/styles/classNames";
 
 const NAV_ITEMS = [
   { path: "/admin/users", label: "회원 관리", icon: Users },
@@ -17,13 +17,13 @@ export function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("admin-layout__container")}>
       {/* 사이드바 */}
-      <View style={[styles.sidebar, { width: sidebarOpen ? 220 : 60 }]}>
+      <View style={classStyle("admin-layout__sidebar", sidebarOpen ? "admin-layout__sidebar-open" : "admin-layout__sidebar-collapsed")}>
         {/* 헤더 */}
-        <View style={sidebarOpen ? styles.sidebarHeader : styles.sidebarHeaderCenter}>
+        <View style={classStyle(sidebarOpen ? "admin-layout__sidebar-header" : "admin-layout__sidebar-header-center")}>
           {sidebarOpen && (
-            <Text style={styles.sidebarTitle}>🐾 관리자</Text>
+            <Text style={classStyle("admin-layout__sidebar-title")}>🐾 관리자</Text>
           )}
           <TouchableOpacity onPress={() => setSidebarOpen(!sidebarOpen)}>
             {sidebarOpen
@@ -44,11 +44,17 @@ export function AdminLayout() {
               <TouchableOpacity
                 key={item.path}
                 onPress={() => navigate(item.path)}
-                style={[styles.navItem, isActive ? styles.navItemActive : styles.navItemInactive]}
+                style={classStyle(
+                  "admin-layout__nav-item",
+                  isActive ? "admin-layout__nav-item-active" : "admin-layout__nav-item-inactive",
+                )}
               >
                 <Icon size={20} color={isActive ? colors.white : colors.textTertiary} />
                 {sidebarOpen && (
-                  <Text style={[styles.navItemText, isActive ? styles.navItemTextActive : styles.navItemTextInactive]}>
+                  <Text style={classStyle(
+                    "admin-layout__nav-item-text",
+                    isActive ? "admin-layout__nav-item-text-active" : "admin-layout__nav-item-text-inactive",
+                  )}>
                     {item.label}
                   </Text>
                 )}
@@ -61,14 +67,14 @@ export function AdminLayout() {
         </ScrollView>
 
         {/* 홈으로 */}
-        <TouchableOpacity style={styles.homeButton} onPress={() => navigate("/home")}>
-          <Text style={{ fontSize: 16 }}>🏠</Text>
-          {sidebarOpen && <Text style={styles.homeButtonText}>홈으로</Text>}
+        <TouchableOpacity style={classStyle("admin-layout__home-button")} onPress={() => navigate("/home")}>
+          <Text style={classStyle("admin-layout__home-icon")}>🏠</Text>
+          {sidebarOpen && <Text style={classStyle("admin-layout__home-button-text")}>홈으로</Text>}
         </TouchableOpacity>
       </View>
 
       {/* 메인 콘텐츠 */}
-      <View style={styles.content}>
+      <View style={classStyle("admin-layout__content")}>
         <Outlet />
       </View>
     </View>

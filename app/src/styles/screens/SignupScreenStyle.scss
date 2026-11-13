@@ -1,0 +1,100 @@
+@use "../abstracts" as *;
+
+.signup-screen {
+  // 웹 <select> 전용 (지역 / 상세 지역), 선택 전에는 __select-empty 로 placeholder 색상
+  &__select {
+    border: 1px solid $color-gray-200;
+    border-radius: $border-radius-md;
+    width: 100%;
+    height: 48px;
+    box-sizing: border-box;
+    outline: none;
+    background-color: $color-background-cream;
+    padding-left: $spacing-md;
+    padding-right: $spacing-md;
+    font-size: $font-size-xl;
+    color: $color-black;
+
+    option {
+      background-color: $color-white;
+      color: $color-black;
+    }
+  }
+
+  &__container {
+    @include screen-container;
+  }
+
+  &__scroll-content {
+    padding-inline: $spacing-lg;
+    padding-top: $spacing-xxxl;
+    padding-bottom: $spacing-xxxl;
+  }
+
+  &__card {
+    @include auth-card;
+  }
+
+  &__card-title {
+    font-size: $font-size-md;
+    font-weight: $font-weight-bold;
+    color: $color-primary;
+    margin-bottom: $spacing-md;
+    letter-spacing: 0.5px;
+  }
+
+  &__label-row {
+    @include auth-label-row;
+  }
+
+  &__label {
+    @include auth-label;
+  }
+
+  &__required-badge {
+    border-radius: 4px;
+    padding-inline: 5px;
+    padding-block: 1px;
+    margin-left: $spacing-xs;
+    background-color: rgba($color-primary, 0.125);
+  }
+
+  &__required-text {
+    font-size: $font-size-2xs;
+    color: $color-primary;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__input {
+    @include auth-input;
+  }
+
+  &__input-focused {
+    @include auth-input-focused;
+  }
+
+  &__error {
+    @include auth-error;
+  }
+
+  &__submit {
+    @include auth-submit;
+  }
+
+  &__submit-text {
+    @include auth-submit-text;
+  }
+
+  &__secondary {
+    @include auth-link-button;
+  }
+
+  &__secondary-text {
+    @include auth-link-text;
+  }
+
+  // 선택 전에는 placeholder 색상
+  &__select-empty {
+    color: $color-placeholder;
+  }
+}

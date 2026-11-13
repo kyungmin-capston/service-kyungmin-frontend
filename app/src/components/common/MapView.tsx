@@ -2,7 +2,7 @@ import { Fragment, useEffect, useState, useCallback, useRef } from "react";
 import { View, Text } from "react-native";
 import { GoogleMap, useJsApiLoader, Polyline, Marker } from "@react-google-maps/api";
 import { colors } from "@/styles";
-import { styles } from "@/styles/components/MapView.styles";
+import { classStyle } from "@/styles/classNames";
 import type { WalkMapPath, WalkPathPoint } from "@/types/walk";
 import {
   haversineKm,
@@ -26,11 +26,6 @@ interface MapViewProps {
   walkPaths?: WalkMapPath[];
   initialPosition?: GeolocationPosition;
 }
-
-const containerStyle = {
-  width: "100%",
-  height: "100%",
-};
 
 const defaultCenter = {
   lat: 37.5665,
@@ -203,42 +198,31 @@ export function MapView({
 
   if (loadError) {
     return (
-      <View style={styles.errorContainer}>
-        <Text style={styles.errorText}>지도를 불러올 수 없습니다</Text>
+      <View style={classStyle("map-view__error-container")}>
+        <Text style={classStyle("map-view__error-text")}>지도를 불러올 수 없습니다</Text>
       </View>
     );
   }
 
   if (!isLoaded) {
     return (
-      <View style={styles.loadingContainer}>
-        <Text style={styles.loadingText}>지도 로딩 중...</Text>
+      <View style={classStyle("map-view__loading-container")}>
+        <Text style={classStyle("map-view__loading-text")}>지도 로딩 중...</Text>
       </View>
     );
   }
 
   return (
-    <View style={{ flex: 1, width: "100%", height: "100%" }}>
+    <View style={classStyle("map-view__container")}>
       {isWalkMockEnabled() && isTracking && (
-        <View
-          style={{
-            position: "absolute",
-            top: 8,
-            left: 8,
-            zIndex: 2,
-            backgroundColor: colors.warning,
-            paddingHorizontal: 10,
-            paddingVertical: 4,
-            borderRadius: 8,
-          }}
-        >
-          <Text style={{ fontSize: 12, fontWeight: "600", color: colors.white }}>
+        <View style={classStyle("map-view__mock-badge")}>
+          <Text style={classStyle("map-view__mock-badge-text")}>
             시뮬레이션 GPS
           </Text>
         </View>
       )}
     <GoogleMap
-      mapContainerStyle={containerStyle}
+      mapContainerClassName="map-view__google-map"
       center={(initialPath && initialPath.length > 0) || walkPaths?.some((walk) => walk.points.length > 0) ? undefined : currentLocation}
       zoom={16}
       onLoad={onLoad}

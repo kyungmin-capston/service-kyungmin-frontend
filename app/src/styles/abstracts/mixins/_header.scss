@@ -1,0 +1,38 @@
+// 헤더 공통 mixin
+@use "../variables" as *;
+@use "./flex" as *;
+
+// 상단 안전영역을 포함한 어두운 헤더 (게시판, 모임, 산책 기록 등)
+@mixin screen-header-dark {
+  @include flex-row-center;
+  padding: $header-safe-area-top $spacing-lg $spacing-md;
+  background-color: $color-dark;
+}
+
+// 흰 배경 + 하단 구분선 헤더
+@mixin screen-header-light {
+  padding: $spacing-lg;
+  background-color: $color-white;
+  border-bottom: 1px solid $color-gray-200;
+}
+
+// 헤더 제목
+@mixin header-title($color: $color-white, $font-size: $font-size-2xl, $font-weight: $font-weight-semibold) {
+  color: $color;
+  font-size: $font-size;
+  font-weight: $font-weight;
+}
+
+// 헤더 뒤로가기 버튼
+@mixin header-back-button {
+  margin-right: $spacing-sm;
+  padding: $spacing-sm;
+}
+
+// 헤더 원형 아바타
+@mixin header-avatar($size) {
+  width: $size;
+  height: $size;
+  border-radius: calc($size / 2);
+  background-color: $color-gray-200;
+}

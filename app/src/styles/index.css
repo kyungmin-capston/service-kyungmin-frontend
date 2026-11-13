@@ -1,28 +1,5 @@
+/* Tailwind (shadcn ui 컴포넌트용). 앱 스타일은 index.scss 에서 관리 */
 @import './fonts.css';
 @import './globals.css';
 @import './tailwind.css';
 @import './theme.css';
-@import './headers.css';
-
-html {
-  scrollbar-gutter: stable;
-}
-
-/* React Native Web styles */
-body {
-  margin: 0;
-  padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-#home-scroll {
-  scrollbar-gutter: stable;
-}

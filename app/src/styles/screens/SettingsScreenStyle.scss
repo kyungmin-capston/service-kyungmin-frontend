@@ -1,0 +1,173 @@
+@use "../abstracts" as *;
+
+.settings-screen {
+  &__container {
+    @include screen-container($color-background);
+  }
+
+  &__profile-section {
+    @include flex-row-center;
+    padding: 20px;
+    background-color: $color-white;
+    margin-top: $spacing-sm;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__profile-avatar {
+    @include flex-center;
+    border-radius: 30px;
+    width: 60px;
+    height: 60px;
+    background-color: $color-primary-light;
+  }
+
+  &__profile-info {
+    flex: 1;
+    margin-left: $spacing-lg;
+  }
+
+  &__profile-name {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-xs;
+  }
+
+  &__profile-email {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+  }
+
+  &__edit-button {
+    border-radius: $border-radius-xl;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-sm;
+  }
+
+  &__edit-button-text {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__settings-group {
+    margin-bottom: $spacing-lg;
+  }
+
+  &__group-title {
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-sm;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-tertiary;
+    text-transform: uppercase;
+  }
+
+  &__settings-list {
+    background-color: $color-white;
+  }
+
+  &__setting-item {
+    @include flex-row-between;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-lg;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-100;
+  }
+
+  &__setting-left {
+    @include flex-row-center($spacing-md);
+  }
+
+  &__setting-title {
+    font-size: $font-size-lg;
+    color: $color-text-primary;
+  }
+
+  &__version {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+    text-align: center;
+    margin-top: $spacing-xxl;
+  }
+
+  &__withdraw-message {
+    margin-inline: $spacing-lg;
+    font-size: $font-size-md;
+    text-align: center;
+    margin-top: $spacing-md;
+  }
+
+  &__withdraw-error {
+    color: $color-error;
+  }
+
+  &__withdraw-pending {
+    color: $color-text-secondary;
+  }
+
+  &__confirm-modal-overlay {
+    @include flex-center;
+    padding: $spacing-lg;
+    flex: 1;
+    background-color: $color-overlay;
+  }
+
+  &__confirm-modal-card {
+    border-radius: $border-radius-xl;
+    padding: $spacing-xl;
+    background-color: $color-white;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  &__confirm-modal-title {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-md;
+    text-align: center;
+  }
+
+  &__confirm-modal-body {
+    font-size: $font-size-lg;
+    color: $color-text-secondary;
+    text-align: center;
+    line-height: 22px;
+    margin-bottom: $spacing-xl;
+  }
+
+  &__confirm-modal-actions {
+    @include flex-row($spacing-md);
+    justify-content: stretch;
+  }
+
+  &__confirm-modal-btn {
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    padding-block: $spacing-md;
+    flex: 1;
+  }
+
+  &__confirm-modal-btn-cancel {
+    background-color: $color-gray-100;
+  }
+
+  &__confirm-modal-btn-cancel-text {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__confirm-modal-btn-danger {
+    background-color: $color-error;
+  }
+
+  &__confirm-modal-btn-danger-text {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+}

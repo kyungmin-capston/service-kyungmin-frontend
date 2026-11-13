@@ -1,0 +1,196 @@
+@use "../abstracts" as *;
+
+.walk-result-screen {
+  &__container {
+    @include screen-container($color-background);
+  }
+
+  &__content {
+    flex: 1;
+  }
+
+  &__detail-status {
+    padding: $spacing-lg;
+    align-items: center;
+    gap: $spacing-md;
+  }
+
+  &__detail-status-text {
+    padding: $spacing-lg;
+    color: $color-text-secondary;
+    font-size: $font-size-base;
+    text-align: center;
+  }
+
+  &__detail-retry-text {
+    color: $color-primary;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__completion-section {
+    padding-block: 40px;
+    background-color: $color-white;
+    align-items: center;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__badge {
+    @include flex-center;
+    border-radius: 60px;
+    width: 120px;
+    height: 120px;
+    background-color: $color-primary-light;
+    margin-bottom: 20px;
+  }
+
+  &__completion-title {
+    font-size: $font-size-4xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__completion-subtitle {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+  }
+
+  &__walk-info {
+    @include flex-row-center($spacing-md);
+    padding: $spacing-md;
+    border-radius: $border-radius-xl;
+    margin-inline: $spacing-lg;
+    background-color: $color-white;
+  }
+
+  &__walk-pet-image {
+    border-radius: $border-radius-xxxl;
+    width: 48px;
+    height: 48px;
+  }
+
+  &__walk-pet-placeholder {
+    @include flex-center;
+    border-radius: $border-radius-xxxl;
+    width: 48px;
+    height: 48px;
+    background-color: $color-primary-light;
+  }
+
+  &__walk-info-text {
+    flex: 1;
+  }
+
+  &__walk-pet-name {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__walk-date {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+    margin-top: $spacing-xs;
+  }
+
+  &__stats-grid {
+    @include flex-row($spacing-md);
+    padding: $spacing-lg;
+    flex-wrap: wrap;
+  }
+
+  &__stat-card {
+    padding: 20px;
+    border-radius: $border-radius-xl;
+    width: 48%;
+    background-color: $color-white;
+    align-items: center;
+  }
+
+  &__stat-icon {
+    @include stat-card-icon;
+  }
+
+  &__stat-label {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+    margin-bottom: $border-radius-sm;
+  }
+
+  &__stat-value {
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__evaluation-card {
+    padding: $spacing-lg;
+    border-radius: $border-radius-xl;
+    margin-inline: $spacing-lg;
+    background-color: $color-white;
+    gap: $spacing-sm;
+  }
+
+  &__evaluation-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__evaluation-level {
+    font-size: 17px;
+    font-weight: $font-weight-bold;
+  }
+
+  &__evaluation-text {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+
+  &__actions-container {
+    @include bottom-action-bar;
+  }
+
+  &__history-button {
+    border-width: 2px;
+    border-color: $color-primary;
+    border-radius: $border-radius-xxxl;
+    padding-block: $spacing-lg;
+    flex: 1;
+    background-color: $color-white;
+    align-items: center;
+  }
+
+  &__history-button-text {
+    color: $color-primary;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__done-button {
+    border-radius: $border-radius-xxxl;
+    padding-block: $spacing-lg;
+    flex: 1;
+    background-color: $color-primary;
+    align-items: center;
+  }
+
+  &__done-button-text {
+    color: $color-white;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__map-container {
+    height: 260px;
+    width: 100%;
+    margin-top: $spacing-md;
+  }
+}
+
+// AI 리포트의 출처, 제목, 안내 문구를 보존.
+.walk-result-screen {
+  &__evaluation-headline { font-size: $font-size-lg; font-weight: $font-weight-semibold; color: $color-text-primary; }
+  &__evaluation-source, &__evaluation-disclaimer { font-size: $font-size-sm; color: $color-text-tertiary; }
+}

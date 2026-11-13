@@ -1,0 +1,121 @@
+@use "../abstracts" as *;
+
+.birth-date-calendar {
+  &__calendar-panel {
+    width: 100%;
+  }
+
+  &__picker-row {
+    @include flex-row($spacing-sm);
+    display: flex;
+    padding-top: $spacing-xs;
+    padding-bottom: $spacing-xs;
+  }
+
+  &__select {
+    border: 1px solid $color-gray-200;
+    border-radius: $border-radius-md;
+    padding: 10px 12px;
+    flex: 1;
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: $color-background-cream;
+    font-size: $font-size-lg;
+    color: $color-text-primary;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  &__container {
+    gap: $spacing-sm;
+  }
+
+  &__trigger-row {
+    @include flex-row-between($spacing-sm);
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-md;
+    background-color: $color-background-cream;
+  }
+
+  &__trigger-row-disabled {
+    opacity: 0.5;
+  }
+
+  &__trigger-text-wrap {
+    flex: 1;
+  }
+
+  &__selected-text {
+    font-size: $font-size-lg;
+    color: $color-text-primary;
+    font-weight: $font-weight-medium;
+  }
+
+  &__placeholder-text {
+    font-size: $font-size-lg;
+    color: $color-placeholder;
+  }
+
+  &__trigger-actions {
+    @include flex-row-center($spacing-xs);
+  }
+
+  &__icon-button {
+    @include flex-center;
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    width: 36px;
+    height: 36px;
+    background-color: $color-white;
+  }
+
+  &__clear-button {
+    @include flex-center;
+    width: 36px;
+    height: 36px;
+  }
+
+  &__modal-overlay {
+    @include flex-center;
+    padding: $spacing-lg;
+    flex: 1;
+    background-color: rgba(0, 0, 0, 0.45);
+  }
+
+  &__modal-card {
+    border-radius: $border-radius-xl;
+    overflow: hidden;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    background-color: $color-white;
+    width: 100%;
+    max-width: 320px;
+    z-index: 1;
+  }
+
+  &__modal-header {
+    @include flex-row-between;
+    padding-inline: $spacing-lg;
+    padding-top: $spacing-lg;
+    padding-bottom: $spacing-sm;
+  }
+
+  &__modal-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__modal-close-button {
+    padding: $spacing-xs;
+  }
+
+  &__calendar-wrap {
+    padding-inline: $spacing-md;
+    padding-bottom: $spacing-md;
+  }
+}

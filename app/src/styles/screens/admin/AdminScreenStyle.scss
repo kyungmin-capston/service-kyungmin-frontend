@@ -1,0 +1,394 @@
+@use "../../abstracts" as *;
+
+.admin-screen {
+  &__container {
+    @include screen-container;
+  }
+
+  &__search-row {
+    @include flex-row($spacing-md);
+    flex-wrap: wrap;
+  }
+
+  &__search-box {
+    @include flex-row-center($spacing-sm);
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    flex: 1;
+    background-color: $color-gray-100;
+    min-width: 150px;
+  }
+
+  &__search-input {
+    padding-block: $spacing-sm;
+    flex: 1;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+  }
+
+  &__search-button {
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-lg;
+    background-color: $color-primary;
+    justify-content: center;
+  }
+
+  &__search-button-text {
+    color: $color-white;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__reset-button {
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-md;
+    justify-content: center;
+  }
+
+  &__table-header {
+    @include flex-row-center;
+    padding-inline: $spacing-xl;
+    padding-block: $spacing-md;
+    background-color: $color-gray-100;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-200;
+  }
+
+  &__table-header-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-secondary;
+  }
+
+  &__table-header-text-center {
+    text-align: center;
+    width: 100%;
+  }
+
+  &__table-row {
+    @include table-row;
+  }
+
+  &__table-row-pressable {
+    @include table-row;
+  }
+
+  &__table-cell {
+    font-size: $font-size-md;
+    color: $color-text-primary;
+  }
+
+  &__table-cell-sub {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+  }
+
+  &__table-cell-small {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__col-narrow {
+    flex: 0.5;
+  }
+
+  &__col-normal {
+    flex: 1;
+  }
+
+  &__col-action {
+    @include flex-center;
+    flex: 0.7;
+  }
+
+  &__col-delete {
+    @include flex-center;
+    flex: 0.5;
+  }
+
+  &__col-wide {
+    flex: 1.2;
+  }
+
+  &__row-title-cell {
+    @include flex-row-center($spacing-xs);
+  }
+
+  &__row-action-button {
+    @include flex-row($spacing-xs);
+    @include flex-center;
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+    background-color: $color-primary;
+    min-width: 64px;
+  }
+
+  &__row-action-button-text {
+    color: $color-white;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__row-actions {
+    @include flex-row-center($spacing-xs);
+    justify-content: flex-end;
+  }
+
+  &__icon-action-button {
+    padding: $spacing-xs;
+  }
+
+  &__pagination-left {
+    @include flex-row-center($spacing-md);
+  }
+
+  &__delete-button {
+    @include flex-center;
+    padding: $spacing-xs;
+    flex: 0.5;
+  }
+
+  &__delete-icon-button {
+    @include flex-center;
+    padding: $spacing-xs;
+  }
+
+  &__empty-container {
+    padding: 40px;
+    align-items: center;
+  }
+
+  &__empty-text {
+    color: $color-text-secondary;
+  }
+
+  &__pagination {
+    @include flex-row-between;
+    padding: $spacing-lg;
+    background-color: $color-white;
+    border-top-width: 1px;
+    border-top-color: $color-gray-200;
+  }
+
+  &__pagination-text {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+  }
+
+  &__pagination-buttons {
+    @include flex-row($spacing-sm);
+  }
+
+  &__page-button {
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+  }
+
+  &__page-button-active {
+    border-color: $color-primary;
+  }
+
+  &__page-button-disabled {
+    border-color: $color-gray-200;
+  }
+
+  &__page-button-text {
+    font-size: $font-size-md;
+    color: $color-primary;
+  }
+
+  &__page-button-text-disabled {
+    font-size: $font-size-md;
+    color: $color-text-tertiary;
+  }
+
+  &__add-button {
+    @include flex-row-center($spacing-xs);
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+    background-color: $color-primary;
+  }
+
+  &__add-button-text {
+    color: $color-white;
+    font-weight: $font-weight-semibold;
+    font-size: $font-size-md;
+  }
+
+  &__add-button-row {
+    padding-inline: $spacing-xl;
+    padding-block: $spacing-md;
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  &__modal-overlay {
+    @include flex-center;
+    flex: 1;
+    background-color: $color-overlay;
+  }
+
+  &__modal-content {
+    border-radius: $border-radius-xl;
+    padding: $spacing-xl;
+    background-color: $color-white;
+    width: 80%;
+    gap: $spacing-md;
+  }
+
+  &__modal-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__modal-input {
+    @include modal-input;
+  }
+
+  &__modal-buttons {
+    @include flex-row($spacing-md);
+  }
+
+  &__modal-cancel-button {
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-block: $spacing-md;
+    flex: 1;
+    align-items: center;
+  }
+
+  &__modal-cancel-text {
+    color: $color-text-secondary;
+  }
+
+  &__modal-submit-button {
+    border-radius: $border-radius-md;
+    padding-block: $spacing-md;
+    flex: 1;
+    align-items: center;
+    background-color: $color-primary;
+  }
+
+  &__modal-submit-text {
+    color: $color-white;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__region-card {
+    border-radius: $border-radius-lg;
+    overflow: hidden;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    background-color: $color-white;
+    margin-bottom: $spacing-md;
+  }
+
+  &__region-row {
+    @include flex-row-center;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-md;
+  }
+
+  &__region-name {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__region-toggle {
+    @include flex-row-center($spacing-sm);
+    flex: 1;
+  }
+
+  &__detail-row {
+    @include flex-row-center;
+    padding-inline: $spacing-xl;
+    padding-block: $spacing-sm;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-100;
+    background-color: $color-background-cream;
+  }
+
+  &__detail-name {
+    flex: 1;
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+    margin-left: $spacing-md;
+  }
+
+  &__detail-divider {
+    border-top-width: 1px;
+    border-top-color: $color-gray-200;
+  }
+
+  &__add-detail-button {
+    @include flex-row-center($spacing-xs);
+    padding-inline: $spacing-xl;
+    padding-block: $spacing-sm;
+  }
+
+  &__add-detail-text {
+    font-size: $font-size-md;
+    color: $color-primary;
+  }
+
+  &__edit-button {
+    padding: $spacing-xs;
+    margin-right: $spacing-sm;
+  }
+
+  &__category-card {
+    @include flex-row-center;
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-md;
+    background-color: $color-white;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__category-name {
+    flex: 1;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+  }
+
+  &__category-empty {
+    @include flex-center;
+    flex: 1;
+  }
+
+  &__category-empty-text {
+    color: $color-text-secondary;
+  }
+
+  &__category-select-hint {
+    @include flex-center;
+    flex: 1;
+  }
+
+  // 목록 스크롤 영역
+  &__list {
+    flex: 1;
+  }
+
+  &__region-list {
+    padding: $spacing-lg;
+  }
+
+  &__loading {
+    margin-top: 40px;
+  }
+
+  &__col-fill {
+    flex: 1;
+  }
+}

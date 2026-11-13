@@ -1,0 +1,19 @@
+@use "../abstracts" as *;
+
+.stat-card {
+  &__card {
+    @include stat-card;
+  }
+
+  &__icon-container {
+    @include stat-card-icon;
+  }
+
+  &__value {
+    @include stat-card-value;
+  }
+
+  &__label {
+    @include stat-card-label;
+  }
+}

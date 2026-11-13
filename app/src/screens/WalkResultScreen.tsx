@@ -6,7 +6,7 @@ import { ArrowLeft, Clock, MapPin, TrendingUp, Award, PawPrint } from "lucide-re
 import { getUserPets, type PetDTO } from "@/services/petServices";
 import { createWalkReport, getExistingWalkReport, getUserPetWalk } from "@/services/walkServices";
 import type { PetWalkResponseDTO, WalkPathPoint, WalkReportResponseDTO } from "@/types/walk";
-import { styles } from "@/styles/screens/WalkResultScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { KakaoMapView, MapView } from "@/components/common";
 import { calcAverageSpeedKmh } from "@/utils/geo";
@@ -210,137 +210,137 @@ export function WalkResultScreen() {
   });
 
   return (
-    <View style={styles.container}>
-      <View id="walk-result-screen-header">
+    <View style={classStyle("walk-result-screen__container")}>
+      <View style={classStyle("walk-result-screen-header")}>
         <TouchableOpacity
-          id="walk-result-back-button"
+          style={classStyle("walk-result-back-button")}
           onPress={() => isHistoricalResult ? returnToHistory() : navigate(-1)}
         >
           <ArrowLeft size={24} color={colors.textPrimary} />
         </TouchableOpacity>
-        <Text id="walk-result-header-title">{isHistoricalResult ? "산책 상세 기록" : "산책 결과"}</Text>
-        <View id="walk-result-header-spacer" />
+        <Text style={classStyle("walk-result-header-title")}>{isHistoricalResult ? "산책 상세 기록" : "산책 결과"}</Text>
+        <View style={classStyle("walk-result-header-spacer")} />
       </View>
 
-      <ScrollView style={styles.content}>
+      <ScrollView style={classStyle("walk-result-screen__content")}>
         {requiresDetail && detailLoading ? (
-          <Text style={styles.detailStatusText}>산책 상세를 불러오는 중...</Text>
+          <Text style={classStyle("walk-result-screen__detail-status-text")}>산책 상세를 불러오는 중...</Text>
         ) : requiresDetail && detailError ? (
-          <View style={styles.detailStatus}>
-            <Text style={styles.detailStatusText}>산책 상세를 불러오지 못했습니다.</Text>
+          <View style={classStyle("walk-result-screen__detail-status")}>
+            <Text style={classStyle("walk-result-screen__detail-status-text")}>산책 상세를 불러오지 못했습니다.</Text>
             <TouchableOpacity onPress={() => setRetryToken((value) => value + 1)}>
-              <Text style={styles.detailRetryText}>다시 시도</Text>
+              <Text style={classStyle("walk-result-screen__detail-retry-text")}>다시 시도</Text>
             </TouchableOpacity>
           </View>
         ) : (
         <>
         {!isHistoricalResult ? (
-          <View style={styles.completionSection}>
-            <View style={styles.badge}>
+          <View style={classStyle("walk-result-screen__completion-section")}>
+            <View style={classStyle("walk-result-screen__badge")}>
               <Award size={64} color={colors.primary} strokeWidth={1.5} />
             </View>
-            <Text style={styles.completionTitle}>산책 완료!</Text>
-            <Text style={styles.completionSubtitle}>오늘도 즐거운 산책이었습니다</Text>
+            <Text style={classStyle("walk-result-screen__completion-title")}>산책 완료!</Text>
+            <Text style={classStyle("walk-result-screen__completion-subtitle")}>오늘도 즐거운 산책이었습니다</Text>
           </View>
         ) : null}
 
-        <View style={styles.walkInfo}>
+        <View style={classStyle("walk-result-screen__walk-info")}>
           {petImageUrl ? (
-            <Image source={{ uri: petImageUrl }} style={styles.walkPetImage} />
+            <Image source={{ uri: petImageUrl }} style={classStyle("walk-result-screen__walk-pet-image")} />
           ) : (
-            <View style={styles.walkPetPlaceholder}>
+            <View style={classStyle("walk-result-screen__walk-pet-placeholder")}>
               <PawPrint size={22} color={colors.textSecondary} />
             </View>
           )}
-          <View style={styles.walkInfoText}>
-            <Text style={styles.walkPetName}>{selectedPet?.petName || "반려동물"}</Text>
-            <Text style={styles.walkDate}>
+          <View style={classStyle("walk-result-screen__walk-info-text")}>
+            <Text style={classStyle("walk-result-screen__walk-pet-name")}>{selectedPet?.petName || "반려동물"}</Text>
+            <Text style={classStyle("walk-result-screen__walk-date")}>
               {walkDate.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" })}
             </Text>
           </View>
         </View>
 
-        <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <View style={styles.statIcon}>
+        <View style={classStyle("walk-result-screen__stats-grid")}>
+          <View style={classStyle("walk-result-screen__stat-card")}>
+            <View style={classStyle("walk-result-screen__stat-icon")}>
               <Clock size={24} color={colors.primary} />
             </View>
-            <Text style={styles.statLabel}>시간</Text>
-            <Text style={styles.statValue}>{formatWalkDuration(duration)}</Text>
+            <Text style={classStyle("walk-result-screen__stat-label")}>시간</Text>
+            <Text style={classStyle("walk-result-screen__stat-value")}>{formatWalkDuration(duration)}</Text>
           </View>
 
-          <View style={styles.statCard}>
-            <View style={styles.statIcon}>
+          <View style={classStyle("walk-result-screen__stat-card")}>
+            <View style={classStyle("walk-result-screen__stat-icon")}>
               <MapPin size={24} color={colors.success} />
             </View>
-            <Text style={styles.statLabel}>거리</Text>
-            <Text style={styles.statValue}>{formatWalkDistanceKm(distanceKm)}</Text>
+            <Text style={classStyle("walk-result-screen__stat-label")}>거리</Text>
+            <Text style={classStyle("walk-result-screen__stat-value")}>{formatWalkDistanceKm(distanceKm)}</Text>
           </View>
 
-          <View style={styles.statCard}>
-            <View style={styles.statIcon}>
+          <View style={classStyle("walk-result-screen__stat-card")}>
+            <View style={classStyle("walk-result-screen__stat-icon")}>
               <TrendingUp size={24} color={colors.info} />
             </View>
-            <Text style={styles.statLabel}>평균 속도</Text>
-            <Text style={styles.statValue}>{`${avgSpeed} km/h`}</Text>
+            <Text style={classStyle("walk-result-screen__stat-label")}>평균 속도</Text>
+            <Text style={classStyle("walk-result-screen__stat-value")}>{`${avgSpeed} km/h`}</Text>
           </View>
 
-          <View style={styles.statCard}>
-            <View style={styles.statIcon}>
+          <View style={classStyle("walk-result-screen__stat-card")}>
+            <View style={classStyle("walk-result-screen__stat-icon")}>
               <Award size={24} color={colors.warning} />
             </View>
-            <Text style={styles.statLabel}>예상 소모 칼로리</Text>
-            <Text style={styles.statValue}>{estimatedCalories}</Text>
+            <Text style={classStyle("walk-result-screen__stat-label")}>예상 소모 칼로리</Text>
+            <Text style={classStyle("walk-result-screen__stat-value")}>{estimatedCalories}</Text>
           </View>
         </View>
 
-        <View style={styles.evaluationCard}>
-          <Text style={styles.evaluationTitle}>이번 산책의 상대 부담도</Text>
+        <View style={classStyle("walk-result-screen__evaluation-card")}>
+          <Text style={classStyle("walk-result-screen__evaluation-title")}>이번 산책의 상대 부담도</Text>
           {reportState.status === "loading" ? (
-            <Text style={styles.evaluationText}>평가 정보를 불러오는 중...</Text>
+            <Text style={classStyle("walk-result-screen__evaluation-text")}>평가 정보를 불러오는 중...</Text>
           ) : reportState.status === "generating" ? (
-            <Text style={styles.evaluationText}>산책 분석을 만드는 중...</Text>
+            <Text style={classStyle("walk-result-screen__evaluation-text")}>산책 분석을 만드는 중...</Text>
           ) : reportState.status === "missing" ? (
-            <Text style={styles.evaluationText}>평가 정보 없음</Text>
+            <Text style={classStyle("walk-result-screen__evaluation-text")}>평가 정보 없음</Text>
           ) : reportState.status === "error" ? (
-            <Text style={styles.evaluationText}>{reportState.message}</Text>
+            <Text style={classStyle("walk-result-screen__evaluation-text")}>{reportState.message}</Text>
           ) : evaluation ? (
             <>
-              <Text style={[styles.evaluationLevel, { color: evaluation.color }]}>
+              <Text style={[classStyle("walk-result-screen__evaluation-level"), { color: evaluation.color }]}>
                 {evaluation.label}
               </Text>
               {reportState.report.source === "AI" || reportState.report.source === "RULE" ? (
-                <Text style={styles.evaluationSource}>
+                <Text style={classStyle("walk-result-screen__evaluation-source")}>
                   {reportState.report.source === "AI" ? "AI 작성 문구" : "기본 분석 문구"}
                 </Text>
               ) : null}
               {reportState.report.headline ? (
-                <Text style={styles.evaluationHeadline}>{reportState.report.headline}</Text>
+                <Text style={classStyle("walk-result-screen__evaluation-headline")}>{reportState.report.headline}</Text>
               ) : null}
               {reportState.report.summary ? (
-                <Text style={styles.evaluationText}>{reportState.report.summary}</Text>
+                <Text style={classStyle("walk-result-screen__evaluation-text")}>{reportState.report.summary}</Text>
               ) : null}
               {reportState.report.tips?.map((tip, index) => (
-                <Text key={`${index}-${tip}`} style={styles.evaluationText}>• {tip}</Text>
+                <Text key={`${index}-${tip}`} style={classStyle("walk-result-screen__evaluation-text")}>• {tip}</Text>
               ))}
               {reportState.report.disclaimer ? (
-                <Text style={styles.evaluationDisclaimer}>{reportState.report.disclaimer}</Text>
+                <Text style={classStyle("walk-result-screen__evaluation-disclaimer")}>{reportState.report.disclaimer}</Text>
               ) : null}
             </>
           ) : (
-            <Text style={styles.evaluationText}>알 수 없는 평가 단계입니다.</Text>
+            <Text style={classStyle("walk-result-screen__evaluation-text")}>알 수 없는 평가 단계입니다.</Text>
           )}
         </View>
 
-        <View style={{ height: 260, width: "100%", marginTop: 12 }}>
+        <View style={classStyle("walk-result-screen__map-container")}>
           {path.length === 0 ? (
-            <Text style={styles.detailStatusText}>저장된 GPS 경로가 없습니다.</Text>
+            <Text style={classStyle("walk-result-screen__detail-status-text")}>저장된 GPS 경로가 없습니다.</Text>
           ) : import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
             <KakaoMapView isTracking={false} initialPath={path} />
           ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
             <MapView isTracking={false} initialPath={path} />
           ) : (
-            <Text style={styles.detailStatusText}>지도 API 키가 설정되지 않았습니다.</Text>
+            <Text style={classStyle("walk-result-screen__detail-status-text")}>지도 API 키가 설정되지 않았습니다.</Text>
           )}
         </View>
         </>
@@ -348,15 +348,15 @@ export function WalkResultScreen() {
       </ScrollView>
 
       {!isHistoricalResult ? (
-        <View style={styles.actionsContainer}>
-          <TouchableOpacity style={styles.historyButton} onPress={returnToHistory}>
-            <Text style={styles.historyButtonText}>산책 기록 보기</Text>
+        <View style={classStyle("walk-result-screen__actions-container")}>
+          <TouchableOpacity style={classStyle("walk-result-screen__history-button")} onPress={returnToHistory}>
+            <Text style={classStyle("walk-result-screen__history-button-text")}>산책 기록 보기</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={styles.doneButton}
+            style={classStyle("walk-result-screen__done-button")}
             onPress={() => navigate("/walk", { state: { pet: selectedPet } })}
           >
-            <Text style={styles.doneButtonText}>완료</Text>
+            <Text style={classStyle("walk-result-screen__done-button-text")}>완료</Text>
           </TouchableOpacity>
         </View>
       ) : null}

@@ -1,0 +1,85 @@
+@use "../abstracts" as *;
+
+.map-view {
+  &__error-container {
+    @include flex-center;
+    flex: 1;
+    background-color: $color-background;
+  }
+
+  &__error-text {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+
+  &__loading-container {
+    @include flex-center;
+    flex: 1;
+    background-color: $color-background;
+  }
+
+  &__loading-text {
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+  }
+
+  &__container {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__container-kakao {
+    min-height: 200px;
+  }
+
+  &__loading-overlay {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+  }
+
+  &__error-detail {
+    margin-top: $spacing-sm;
+    text-align: center;
+    padding-inline: $spacing-lg;
+  }
+
+  // 카카오맵 / 구글맵 캔버스 (DOM)
+  &__kakao-map {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    min-height: 240px;
+  }
+
+  &__kakao-map-hidden {
+    visibility: hidden;
+  }
+
+  &__google-map {
+    width: 100%;
+    height: 100%;
+  }
+
+  // 시뮬레이션 GPS 표시
+  &__mock-badge {
+    position: absolute;
+    top: $spacing-sm;
+    left: $spacing-sm;
+    z-index: 2;
+    background-color: $color-warning;
+    padding-inline: 10px;
+    padding-block: $spacing-xs;
+    border-radius: $border-radius-md;
+  }
+
+  &__mock-badge-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+}

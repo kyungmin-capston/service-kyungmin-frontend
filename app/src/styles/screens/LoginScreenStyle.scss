@@ -1,0 +1,74 @@
+@use "../abstracts" as *;
+
+.login-screen {
+  &__container {
+    padding-inline: $spacing-lg;
+    flex: 1;
+    background-color: $color-background-cream;
+    justify-content: center;
+  }
+
+  &__card {
+    @include auth-card;
+  }
+
+  &__label-row {
+    @include auth-label-row;
+  }
+
+  &__label {
+    @include auth-label;
+  }
+
+  &__input {
+    @include auth-input;
+  }
+
+  &__input-focused {
+    @include auth-input-focused;
+  }
+
+  &__error {
+    @include auth-error;
+  }
+
+  &__submit {
+    @include auth-submit;
+  }
+
+  &__submit-text {
+    @include auth-submit-text;
+  }
+
+  &__link-row {
+    @include flex-row($spacing-sm);
+    @include flex-center;
+    margin-top: $spacing-lg;
+  }
+
+  &__divider {
+    font-size: $font-size-md;
+    color: $color-gray-200;
+  }
+
+  &__secondary {
+    padding-block: $spacing-xs;
+    padding-inline: $spacing-xs;
+  }
+
+  &__secondary-text {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+    text-decoration-line: underline;
+  }
+
+  &__signup-button {
+    @include auth-link-button;
+  }
+
+  &__signup-text {
+    font-size: $font-size-base;
+    color: $color-primary;
+    font-weight: $font-weight-semibold;
+  }
+}

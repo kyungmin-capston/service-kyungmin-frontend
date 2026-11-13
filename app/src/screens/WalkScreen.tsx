@@ -12,7 +12,7 @@ import type { PetDTO } from "@/services/petServices";
 import { createUserPetWalk, savePetWalkPoints, getUserPets, createWalkReport } from "@/services";
 import { toImageDisplayUrl } from "@/utils/imageUrl";
 
-import { styles } from "@/styles/screens/WalkScreen.styles";
+import { classStyle } from "@/styles/classNames";
 
 import { colors } from "@/styles";
 
@@ -27,8 +27,6 @@ import { calcAverageSpeedKmh } from "@/utils/geo";
 
 import { isWalkMockEnabled } from "@/utils/mockWalk";
 import { getWalkGeolocationAlert, requestCurrentWalkPosition } from "@/utils/geolocation";
-
-
 
 async function saveWalkForPet(
 
@@ -70,8 +68,6 @@ async function saveWalkForPet(
 
   });
 
-
-
   if (payload.path.length > 0 && res.data?.id) {
 
     await savePetWalkPoints(res.data.id, payload.path);
@@ -82,8 +78,6 @@ async function saveWalkForPet(
 
 }
 
-
-
 export function WalkScreen() {
 
   const navigate = useNavigate();
@@ -91,8 +85,6 @@ export function WalkScreen() {
   const location = useLocation();
 
   const { pet: routePet } = (location.state ?? {}) as { pet?: PetDTO };
-
-
 
   const [pets, setPets] = useState<PetDTO[]>([]);
 
@@ -105,8 +97,6 @@ export function WalkScreen() {
   const [showPetModal, setShowPetModal] = useState(true);
 
   const [petsConfirmed, setPetsConfirmed] = useState(false);
-
-
 
   const [isWalking, setIsWalking] = useState(false);
 
@@ -128,8 +118,6 @@ export function WalkScreen() {
   const startRequestInFlightRef = useRef(false);
   const stopRequestInFlightRef = useRef(false);
 
-
-
   const loadPets = useCallback(async () => {
 
     setPetsLoading(true);
@@ -143,8 +131,6 @@ export function WalkScreen() {
       const petList = res.data ?? [];
 
       setPets(petList);
-
-
 
       const urlMap: Record<number, string> = {};
 
@@ -170,15 +156,11 @@ export function WalkScreen() {
 
   }, []);
 
-
-
   useEffect(() => {
 
     loadPets();
 
   }, [loadPets]);
-
-
 
   useEffect(() => {
 
@@ -195,8 +177,6 @@ export function WalkScreen() {
     setShowPetModal(false);
 
   }, [routePet?.id, pets]);
-
-
 
   useEffect(() => {
 
@@ -216,8 +196,6 @@ export function WalkScreen() {
 
   }, [isWalking, isPaused]);
 
-
-
   const handleDistanceUpdate = useCallback((newDistance: number, newPath?: WalkPathPoint[]) => {
 
     setDistance(newDistance);
@@ -229,8 +207,6 @@ export function WalkScreen() {
     }
 
   }, []);
-
-
 
   const formatTime = (seconds: number) => {
 
@@ -248,8 +224,6 @@ export function WalkScreen() {
 
   };
 
-
-
   const handleTogglePet = (pet: PetDTO, petIndex: number) => {
 
     setSelectedPets((prev) => {
@@ -266,15 +240,11 @@ export function WalkScreen() {
 
   };
 
-
-
   const handleRemoveSelected = (entryId: string) => {
 
     setSelectedPets((prev) => prev.filter((entry) => entry.entryId !== entryId));
 
   };
-
-
 
   const handleConfirmPets = () => {
 
@@ -286,8 +256,6 @@ export function WalkScreen() {
 
   };
 
-
-
   const handleOpenPetModal = () => {
 
     if (isWalking) return;
@@ -295,8 +263,6 @@ export function WalkScreen() {
     setShowPetModal(true);
 
   };
-
-
 
   const handleStop = async () => {
     if (!isWalking || stopRequestInFlightRef.current) return;
@@ -323,8 +289,6 @@ export function WalkScreen() {
     const elapsedSeconds = (new Date(end).getTime() - new Date(start).getTime()) / 1000;
     const averageSpeed = Math.max(0, Math.round(calcAverageSpeedKmh(distance, elapsedSeconds)));
 
-
-
     let saved = false;
 
     let walkId: number | undefined;
@@ -334,8 +298,6 @@ export function WalkScreen() {
     let otherWalkIds: number[] = [];
 
     const savePayload = { distanceMeters, averageSpeed, start, end, path };
-
-
 
     try {
 
@@ -417,15 +379,11 @@ export function WalkScreen() {
 
   };
 
-
-
   const handleTogglePause = () => {
 
     setIsPaused((prev) => !prev);
 
   };
-
-
 
   const handleStartWalk = async () => {
     if (stopRequestInFlightRef.current) return;
@@ -487,25 +445,19 @@ export function WalkScreen() {
 
   };
 
-
-
   const handleNavigateToHistory = () => {
 
     navigate("/walk-history", { state: { pet: selectedPets[0]?.pet } });
 
   };
 
-
-
   const avgSpeedDisplay = calcAverageSpeedKmh(distance, duration).toFixed(1);
 
   const selectedPetLabel = selectedPets.map((entry) => entry.pet.petName).join(", ");
 
-
-
   return (
 
-    <View style={styles.container}>
+    <View style={classStyle("walk-screen__container")}>
 
       <WalkPetSelectModal
 
@@ -529,14 +481,12 @@ export function WalkScreen() {
 
       />
 
-
-
-      <View id="walk-screen-header">
-        <Text id="walk-screen-header-title">산책</Text>
+      <View style={classStyle("walk-screen-header")}>
+        <Text style={classStyle("walk-screen-header-title")}>산책</Text>
 
         {isWalkMockEnabled() && (
 
-          <Text id="walk-screen-header-badge">시뮬레이션 모드 (VITE_WALK_MOCK)</Text>
+          <Text style={classStyle("walk-screen-header-badge")}>시뮬레이션 모드 (VITE_WALK_MOCK)</Text>
 
         )}
 
@@ -544,13 +494,13 @@ export function WalkScreen() {
 
           <>
 
-            <View style={styles.selectedPetsRow}>
+            <View style={classStyle("walk-screen__selected-pets-row")}>
 
               {selectedPets.map((entry) => (
 
-                <View key={entry.entryId} style={styles.selectedPetChip}>
+                <View key={entry.entryId} style={classStyle("walk-screen__selected-pet-chip")}>
 
-                  <Text style={styles.selectedPetChipText}>{entry.pet.petName}</Text>
+                  <Text style={classStyle("walk-screen__selected-pet-chip-text")}>{entry.pet.petName}</Text>
 
                 </View>
 
@@ -560,9 +510,9 @@ export function WalkScreen() {
 
             {!isWalking && (
 
-              <TouchableOpacity style={styles.changePetButton} onPress={handleOpenPetModal}>
+              <TouchableOpacity style={classStyle("walk-screen__change-pet-button")} onPress={handleOpenPetModal}>
 
-                <Text style={styles.changePetButtonText}>펫 변경</Text>
+                <Text style={classStyle("walk-screen__change-pet-button-text")}>펫 변경</Text>
 
               </TouchableOpacity>
 
@@ -574,7 +524,7 @@ export function WalkScreen() {
 
         {!petsConfirmed && !petsLoading && (
 
-          <Text style={{ marginTop: 4, fontSize: 13, color: colors.textSecondary }}>
+          <Text style={classStyle("walk-screen__selected-pet-text")}>
 
             산책할 펫: {selectedPetLabel || "미선택"}
 
@@ -584,9 +534,7 @@ export function WalkScreen() {
 
       </View>
 
-
-
-      <View style={styles.statsContainer}>
+      <View style={classStyle("walk-screen__stats-container")}>
 
         <StatCard label="시간" value={formatTime(duration)} />
 
@@ -602,9 +550,7 @@ export function WalkScreen() {
 
       </View>
 
-
-
-      <View style={styles.mapContainer}>
+      <View style={classStyle("walk-screen__map-container")}>
 
         {import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
 
@@ -634,11 +580,11 @@ export function WalkScreen() {
 
         ) : (
 
-          <View style={styles.mapPlaceholder}>
+          <View style={classStyle("walk-screen__map-placeholder")}>
 
-            <Text style={styles.mapText}>🗺️ 지도 기능</Text>
+            <Text style={classStyle("walk-screen__map-text")}>🗺️ 지도 기능</Text>
 
-            <Text style={styles.mapSubTextCentered}>
+            <Text style={classStyle("walk-screen__map-sub-text-centered")}>
 
               app/.env에 카카오맵 API 키를 설정하세요
 
@@ -650,15 +596,16 @@ export function WalkScreen() {
 
       </View>
 
-
-
-      <View style={styles.controlsContainer}>
+      <View style={classStyle("walk-screen__controls-container")}>
 
         {!isWalking ? (
 
           <TouchableOpacity
 
-            style={[styles.startButton, (isCheckingLocation || isSavingWalk) && styles.startButtonDisabled]}
+            style={classStyle(
+              "walk-screen__start-button",
+              (isCheckingLocation || isSavingWalk) && "walk-screen__start-button-disabled",
+            )}
 
             onPress={handleStartWalk}
 
@@ -668,7 +615,7 @@ export function WalkScreen() {
 
             <Play size={32} color={colors.white} fill={colors.white} />
 
-            <Text style={styles.startButtonText}>
+            <Text style={classStyle("walk-screen__start-button-text")}>
 
               {isSavingWalk ? "저장 중..." : isCheckingLocation ? "위치 확인 중..." : "산책 시작"}
 
@@ -678,11 +625,11 @@ export function WalkScreen() {
 
         ) : (
 
-          <View style={styles.activeControls}>
+          <View style={classStyle("walk-screen__active-controls")}>
 
             <TouchableOpacity
 
-              style={styles.pauseButton}
+              style={classStyle("walk-screen__pause-button")}
 
               onPress={handleTogglePause}
 
@@ -698,7 +645,7 @@ export function WalkScreen() {
 
               )}
 
-              <Text style={styles.pauseButtonText}>
+              <Text style={classStyle("walk-screen__pause-button-text")}>
 
                 {isPaused ? "다시 시작" : "일시정지"}
 
@@ -706,9 +653,9 @@ export function WalkScreen() {
 
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.stopButton} onPress={handleStop}>
+            <TouchableOpacity style={classStyle("walk-screen__stop-button")} onPress={handleStop}>
 
-              <Text style={styles.stopButtonText}>종료</Text>
+              <Text style={classStyle("walk-screen__stop-button-text")}>종료</Text>
 
             </TouchableOpacity>
 
@@ -716,19 +663,17 @@ export function WalkScreen() {
 
         )}
 
-
-
         {!isWalking && duration === 0 && (
 
           <TouchableOpacity
 
-            style={styles.historyButton}
+            style={classStyle("walk-screen__history-button")}
 
             onPress={handleNavigateToHistory}
 
           >
 
-            <Text style={styles.historyButtonText}>산책 기록 보기</Text>
+            <Text style={classStyle("walk-screen__history-button-text")}>산책 기록 보기</Text>
 
           </TouchableOpacity>
 

@@ -1,0 +1,351 @@
+@use "../abstracts" as *;
+
+.walk-history-screen {
+  &__container {
+    @include screen-container;
+  }
+
+  &__scroll-container {
+    flex: 1;
+  }
+
+  &__pet-status-card {
+    margin: $spacing-lg;
+    border-radius: $border-radius-lg;
+    padding: $spacing-xl;
+    background-color: $color-white;
+    align-items: center;
+    gap: $spacing-md;
+  }
+
+  &__pet-selector-content {
+    padding-inline: $spacing-lg;
+    padding-top: $spacing-lg;
+    gap: $spacing-sm;
+  }
+
+  &__pet-option {
+    @include flex-row-center($spacing-sm);
+    border-width: 2px;
+    border-color: $color-gray-200;
+    border-radius: $border-radius-xxxl;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+    max-width: 170px;
+    background-color: $color-white;
+  }
+
+  &__pet-option-selected {
+    border-color: $color-dark;
+    background-color: $color-background-cream;
+  }
+
+  &__pet-option-image {
+    border-radius: 14px;
+    width: 28px;
+    height: 28px;
+  }
+
+  &__pet-option-placeholder {
+    @include flex-center;
+    border-radius: 14px;
+    width: 28px;
+    height: 28px;
+    background-color: $color-gray-100;
+  }
+
+  &__pet-option-name {
+    flex-shrink: 1;
+    color: $color-text-primary;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__loading-text {
+    padding: $spacing-lg;
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+    text-align: center;
+  }
+
+  &__calendar-section {
+    padding: $spacing-lg;
+  }
+
+  &__month-header {
+    @include flex-row-between;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__month-section-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__month-controls {
+    @include flex-row-center($spacing-sm);
+  }
+
+  &__month-button {
+    padding: $spacing-xs;
+  }
+
+  &__month-label {
+    min-width: 92px;
+    text-align: center;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__section-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__week-scroll-container {
+    padding-block: $spacing-sm;
+    padding-inline: $spacing-xs;
+    gap: $spacing-sm;
+    align-items: flex-end;
+  }
+
+  &__status-card {
+    border-radius: $border-radius-lg;
+    padding: $spacing-xl;
+    background-color: $color-white;
+    align-items: center;
+    gap: $spacing-md;
+  }
+
+  &__error-text {
+    font-size: $font-size-base;
+    line-height: 21px;
+    color: $color-text-secondary;
+    text-align: center;
+  }
+
+  &__retry-button {
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-lg;
+    padding-block: $spacing-sm;
+    background-color: $color-dark;
+  }
+
+  &__retry-button-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-white;
+  }
+
+  &__empty-text {
+    margin-top: $spacing-md;
+    font-size: $font-size-base;
+    color: $color-text-secondary;
+    text-align: center;
+  }
+
+  &__day-column {
+    min-width: 44px;
+    align-items: center;
+  }
+
+  &__bar-container {
+    height: 88px;
+    width: 44px;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__walk-bar {
+    border-radius: $border-radius-sm;
+    width: 12px;
+    background-color: $color-background-beige;
+  }
+
+  &__date-badge {
+    @include flex-center;
+    border-radius: $border-radius-xl;
+    width: 32px;
+    height: 32px;
+  }
+
+  &__date-badge-active {
+    background-color: #8B7355;
+  }
+
+  &__today-label {
+    font-size: $font-size-2xs;
+    color: $color-text-secondary;
+    height: 12px;
+    margin-top: 3px;
+  }
+
+  &__date-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__date-text-active {
+    color: $color-white;
+  }
+
+  &__summary-section {
+    padding: $spacing-lg;
+    padding-top: 0;
+  }
+
+  &__stats-card {
+    @include flex-row-center;
+    border-radius: $border-radius-xl;
+    padding: $spacing-xl;
+    background-color: $color-white;
+  }
+
+  &__secondary-stats-card {
+    margin-top: $spacing-md;
+  }
+
+  &__daily-intensity-text {
+    margin-top: $spacing-sm;
+    color: $color-text-secondary;
+    font-size: $font-size-md;
+  }
+
+  &__stat-item {
+    flex: 1;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+
+  &__stat-value {
+    font-size: $font-size-5xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__stat-label {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+  }
+
+  &__divider {
+    width: 1px;
+    height: 60px;
+    background-color: $color-gray-200;
+  }
+
+  &__walk-list-section {
+    padding-inline: $spacing-lg;
+    padding-top: $spacing-lg;
+  }
+
+  &__list-status-text {
+    padding-block: $spacing-md;
+    color: $color-text-secondary;
+    font-size: $font-size-base;
+    text-align: center;
+  }
+
+  &__walk-cards {
+    gap: $spacing-sm;
+  }
+
+  &__walk-card {
+    border-radius: $border-radius-lg;
+    padding: $spacing-md;
+    background-color: $color-white;
+    gap: $spacing-sm;
+  }
+
+  &__walk-card-header {
+    @include flex-row-center($spacing-sm);
+  }
+
+  &__walk-pet-image {
+    border-radius: $border-radius-xxl;
+    width: 40px;
+    height: 40px;
+  }
+
+  &__walk-pet-placeholder {
+    @include flex-center;
+    border-radius: $border-radius-xxl;
+    width: 40px;
+    height: 40px;
+    background-color: $color-background-cream;
+  }
+
+  &__walk-card-heading {
+    flex: 1;
+  }
+
+  &__walk-pet-name {
+    color: $color-text-primary;
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__walk-start-time {
+    color: $color-text-secondary;
+    font-size: $font-size-md;
+  }
+
+  &__walk-level-badge {
+    border-width: 1px;
+    border-radius: $border-radius-lg;
+    padding-inline: $spacing-sm;
+    padding-block: $spacing-xs;
+    font-size: $font-size-xs;
+    font-weight: $font-weight-bold;
+    text-align: center;
+  }
+
+  &__walk-card-stats {
+    color: $color-text-primary;
+    font-size: $font-size-base;
+  }
+
+  &__ai-section {
+    padding: $spacing-lg;
+    padding-top: $spacing-sm;
+  }
+
+  &__ai-header {
+    @include flex-row-center($spacing-sm);
+    margin-bottom: $spacing-md;
+  }
+
+  &__ai-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__ai-content {
+    border-radius: $border-radius-lg;
+    padding: $spacing-lg;
+    background-color: $color-accent-yellow-light;
+  }
+
+  &__ai-text {
+    font-size: $font-size-base;
+    line-height: 22px;
+    color: $color-text-primary;
+  }
+}
+
+// 기능 브랜치의 다중 경로 지도와 범례 스타일을 SCSS 테마로 통합.
+.walk-history-screen {
+  &__route-section { padding-inline: $spacing-lg; padding-top: $spacing-lg; }
+  &__route-map { height: 260px; width: 100%; overflow: hidden; border-radius: $border-radius-lg; }
+  &__route-legend { margin-top: $spacing-sm; gap: $spacing-xs; }
+  &__route-legend-item { @include flex-row-center($spacing-sm); }
+  &__route-swatch { width: 12px; height: 12px; border-radius: 6px; }
+  &__route-legend-text { color: $color-text-secondary; font-size: $font-size-md; }
+}

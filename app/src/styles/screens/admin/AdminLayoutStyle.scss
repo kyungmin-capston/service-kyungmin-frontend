@@ -1,0 +1,106 @@
+@use "../../abstracts" as *;
+
+.admin-layout {
+  &__container {
+    flex: 1;
+    flex-direction: row;
+    background-color: $color-background;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  &__sidebar {
+    background-color: $color-dark;
+    padding-top: $spacing-xl;
+    min-height: 100%;
+  }
+
+  &__sidebar-header {
+    @include flex-row-between;
+    padding-inline: $spacing-md;
+    padding-bottom: $spacing-xl;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255,255,255,0.1);
+    margin-bottom: $spacing-md;
+  }
+
+  &__sidebar-header-center {
+    @include flex-row;
+    @include flex-center;
+    padding-inline: $spacing-md;
+    padding-bottom: $spacing-xl;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255,255,255,0.1);
+    margin-bottom: $spacing-md;
+  }
+
+  &__sidebar-title {
+    color: $color-white;
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+  }
+
+  &__nav-item {
+    @include flex-row-center($spacing-md);
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-md;
+    margin-inline: $spacing-sm;
+    margin-bottom: $spacing-xs;
+  }
+
+  &__nav-item-active {
+    background-color: $color-primary;
+  }
+
+  &__nav-item-inactive {
+    background-color: transparent;
+  }
+
+  &__nav-item-text {
+    flex: 1;
+    font-size: $font-size-base;
+    font-weight: $font-weight-regular;
+  }
+
+  &__nav-item-text-active {
+    color: $color-white;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__nav-item-text-inactive {
+    color: $color-text-tertiary;
+  }
+
+  &__home-button {
+    @include flex-row-center($spacing-md);
+    border-radius: $border-radius-md;
+    border-width: 1px;
+    border-color: rgba(255,255,255,0.2);
+    padding-inline: $spacing-md;
+    padding-block: $spacing-md;
+    margin-inline: $spacing-sm;
+    margin-bottom: $spacing-xl;
+  }
+
+  &__home-button-text {
+    font-size: $font-size-base;
+    color: $color-text-tertiary;
+  }
+
+  &__content {
+    flex: 1;
+  }
+
+  &__sidebar-open {
+    width: 220px;
+  }
+
+  &__sidebar-collapsed {
+    width: 60px;
+  }
+
+  &__home-icon {
+    font-size: $font-size-xl;
+  }
+}

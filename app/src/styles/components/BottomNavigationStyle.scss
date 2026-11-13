@@ -1,0 +1,30 @@
+@use "../abstracts" as *;
+
+.bottom-navigation {
+  &__container {
+    flex-direction: row;
+    background-color: $color-white;
+    border-top-width: 1px;
+    border-top-color: $color-gray-200;
+    padding-bottom: $spacing-sm;
+    padding-top: $spacing-sm;
+    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.05);
+  }
+
+  &__tab {
+    @include flex-center;
+    padding-block: $spacing-sm;
+    flex: 1;
+  }
+
+  &__label {
+    font-size: $font-size-sm;
+    margin-top: $spacing-xs;
+    color: $color-text-tertiary;
+  }
+
+  &__active-label {
+    color: $color-primary;
+    font-weight: $font-weight-semibold;
+  }
+}

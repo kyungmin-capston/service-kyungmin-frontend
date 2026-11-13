@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator, Modal } from "react-native";
+import type { Insets } from "react-native";
 import { toast } from "sonner";
 import { useNavigate, useParams, useNavigationType } from "react-router";
 import { ArrowLeft, Plus, Filter, Search, Settings2 } from "lucide-react";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
-import { styles, SEARCH_CLEAR_HIT_SLOP } from "@/styles/screens/BoardScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import {
   getCategoriesByCommunity,
@@ -21,6 +22,9 @@ import { getCommunityImageUrl } from "@/utils/imageUrl";
 import { CategorySelect, Pagination } from "@/components/common";
 import { isCommunityManager } from "@/utils/community";
 import type { MemberRank } from "@/types/community";
+
+/** 검색 지우기 버튼 터치 영역 확대 (RN `hitSlop`) */
+const SEARCH_CLEAR_HIT_SLOP: Insets = { top: 8, bottom: 8, left: 8, right: 8 };
 
 export function BoardScreen() {
   const navigate = useNavigate();
@@ -236,46 +240,46 @@ export function BoardScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={classStyle("board-screen__container")}>
       {/* Header */}
-      <View id="board-screen-header">
+      <View style={classStyle("board-screen-header")}>
         <TouchableOpacity
-          id="board-screen-back-button"
+          style={classStyle("board-screen-back-button")}
           onPress={handleNavigateBack}
         >
           <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
-        <View id="board-screen-header-content">
-          <View id="board-screen-header-title-wrap">
-            <Text id="board-screen-header-title">게시판</Text>
+        <View style={classStyle("board-screen-header-content")}>
+          <View style={classStyle("board-screen-header-title-wrap")}>
+            <Text style={classStyle("board-screen-header-title")}>게시판</Text>
           </View>
           {isJoined !== null ? (
-            <View style={styles.membershipRow}>
+            <View style={classStyle("board-screen__membership-row")}>
               {membershipActionLoading ? (
                 <ActivityIndicator color={colors.primary} />
               ) : isJoined ? (
                 <TouchableOpacity
-                  style={styles.leaveCommunityButton}
+                  style={classStyle("board-screen__leave-community-button")}
                   onPress={handleLeaveCommunity}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.leaveCommunityButtonText}>모임 탈퇴</Text>
+                  <Text style={classStyle("board-screen__leave-community-button-text")}>모임 탈퇴</Text>
                 </TouchableOpacity>
               ) : isKicked ? (
-                <View style={styles.joinPendingPill}>
-                  <Text style={styles.joinPendingText}>가입 불가</Text>
+                <View style={classStyle("board-screen__join-pending-pill")}>
+                  <Text style={classStyle("board-screen__join-pending-text")}>가입 불가</Text>
                 </View>
               ) : joinRequestPending ? (
-                <View style={styles.joinPendingPill}>
-                  <Text style={styles.joinPendingText}>가입 승인 대기 중</Text>
+                <View style={classStyle("board-screen__join-pending-pill")}>
+                  <Text style={classStyle("board-screen__join-pending-text")}>가입 승인 대기 중</Text>
                 </View>
               ) : (
                 <TouchableOpacity
-                  style={styles.joinCommunityButton}
+                  style={classStyle("board-screen__join-community-button")}
                   onPress={handleJoinCommunity}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.joinCommunityButtonText}>모임 가입</Text>
+                  <Text style={classStyle("board-screen__join-community-button-text")}>모임 가입</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -284,33 +288,31 @@ export function BoardScreen() {
       </View>
 
       <ScrollView
-        style={styles.scrollContainer}
-        contentContainerStyle={
-          isApprovedMember ? styles.scrollContent : styles.scrollContentCompact
-        }
+        style={classStyle("board-screen__scroll-container")}
+        contentContainerStyle={classStyle(isApprovedMember ? "board-screen__scroll-content" : "board-screen__scroll-content-compact")}
       >
         {/* Board Title Section */}
-        <View style={styles.titleSection}>
+        <View style={classStyle("board-screen__title-section")}>
           {communityImageUrl ? (
             <ImageWithFallback
               src={communityImageUrl}
               alt={communityName}
-              style={styles.communityImage}
+              className="board-screen__community-image"
             />
           ) : (
-            <View style={styles.iconContainer}>
-              <Text style={styles.iconText}>🐕</Text>
+            <View style={classStyle("board-screen__icon-container")}>
+              <Text style={classStyle("board-screen__icon-text")}>🐕</Text>
             </View>
           )}
-          <Text style={styles.boardTitle}>
+          <Text style={classStyle("board-screen__board-title")}>
             {communityName}{" "}
-            <Text style={styles.fireEmoji}>🔥</Text>
+            <Text style={classStyle("board-screen__fire-emoji")}>🔥</Text>
           </Text>
         </View>
 
         {membershipResolved && !isApprovedMember ? (
-          <View style={styles.membersOnlyBanner}>
-            <Text style={styles.membersOnlyBannerText}>
+          <View style={classStyle("board-screen__members-only-banner")}>
+            <Text style={classStyle("board-screen__members-only-banner-text")}>
               {isKicked
                 ? "강제 탈퇴된 모임입니다. 다시 가입할 수 없습니다."
                 : joinRequestPending
@@ -321,19 +323,19 @@ export function BoardScreen() {
         ) : null}
 
         {canManageCommunity ? (
-          <View style={styles.manageRow}>
+          <View style={classStyle("board-screen__manage-row")}>
             <TouchableOpacity
-              style={styles.manageButton}
+              style={classStyle("board-screen__manage-button")}
               onPress={handleNavigateToManage}
               activeOpacity={0.8}
             >
               <Settings2 size={18} color={colors.textPrimary} />
-              <Text style={styles.manageButtonText}>모임 관리</Text>
+              <Text style={classStyle("board-screen__manage-button-text")}>모임 관리</Text>
             </TouchableOpacity>
           </View>
         ) : null}
 
-        <View style={styles.actionsRow}>
+        <View style={classStyle("board-screen__actions-row")}>
           <CategorySelect
             variant="inline"
             includeAll
@@ -345,10 +347,10 @@ export function BoardScreen() {
         </View>
 
         {/* Post Search */}
-        <View style={styles.searchRow}>
-          <View style={styles.searchInputWrap}>
+        <View style={classStyle("board-screen__search-row")}>
+          <View style={classStyle("board-screen__search-input-wrap")}>
             <TextInput
-              style={styles.searchInput}
+              style={classStyle("board-screen__search-input")}
               value={searchValue}
               onChangeText={setSearchValue}
               placeholder="제목 검색"
@@ -364,11 +366,11 @@ export function BoardScreen() {
                 accessibilityRole="button"
                 accessibilityLabel="검색어 지우기"
               >
-                <Text style={styles.searchClearSymbol}>×</Text>
+                <Text style={classStyle("board-screen__search-clear-symbol")}>×</Text>
               </TouchableOpacity>
             ) : null}
             <TouchableOpacity
-              style={styles.searchSubmit}
+              style={classStyle("board-screen__search-submit")}
               onPress={handleSubmitSearch}
               accessibilityRole="button"
               accessibilityLabel="검색"
@@ -377,43 +379,43 @@ export function BoardScreen() {
             </TouchableOpacity>
           </View>
           <TouchableOpacity
-            style={styles.filterButton}
+            style={classStyle("board-screen__filter-button")}
             onPress={handleToggleSortBy}
           >
             <Filter size={16} color={colors.textSecondary} />
-            <Text style={styles.filterText}>{sortBy === "latest" ? "최신순" : "인기순"}</Text>
+            <Text style={classStyle("board-screen__filter-text")}>{sortBy === "latest" ? "최신순" : "인기순"}</Text>
           </TouchableOpacity>
         </View>
 
         {/* Posts Table */}
-        <View style={styles.tableContainer}>
+        <View style={classStyle("board-screen__table-container")}>
           {/* Table Header */}
-          <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderText, styles.col1]}>제목</Text>
-            <Text style={[styles.tableHeaderText, styles.col2]}>날짜</Text>
-            <Text style={[styles.tableHeaderText, styles.col3]}>조회수</Text>
+          <View style={classStyle("board-screen__table-header")}>
+            <Text style={classStyle("board-screen__table-header-text", "board-screen__col-1")}>제목</Text>
+            <Text style={classStyle("board-screen__table-header-text", "board-screen__col-2")}>날짜</Text>
+            <Text style={classStyle("board-screen__table-header-text", "board-screen__col-3")}>조회수</Text>
           </View>
 
           {/* Table Rows */}
           {loading ? (
-            <View style={styles.tableRow}>
-              <Text style={styles.tableCell}>로딩 중...</Text>
+            <View style={classStyle("board-screen__table-row")}>
+              <Text style={classStyle("board-screen__table-cell")}>로딩 중...</Text>
             </View>
           ) : posts.length > 0 ? (
             posts.map((post) => {
               return (
-                <View key={post.id} style={styles.tableRow}>
+                <View key={post.id} style={classStyle("board-screen__table-row")}>
                   <TouchableOpacity
-                    style={styles.tableRowMain}
+                    style={classStyle("board-screen__table-row-main")}
                     onPress={() => handleOpenPost(post.id)}
                   >
-                    <Text style={[styles.tableCell, styles.col1]} numberOfLines={1}>
+                    <Text style={classStyle("board-screen__table-cell", "board-screen__col-1")} numberOfLines={1}>
                       {post.title || post.content}
                     </Text>
-                    <Text style={[styles.tableCell, styles.col2]}>
+                    <Text style={classStyle("board-screen__table-cell", "board-screen__col-2")}>
                       {post.createdAt ? post.createdAt.slice(0, 10) : ""}
                     </Text>
-                    <Text style={[styles.tableCell, styles.col3]}>
+                    <Text style={classStyle("board-screen__table-cell", "board-screen__col-3")}>
                       {post.viewCount}
                     </Text>
                   </TouchableOpacity>
@@ -421,8 +423,8 @@ export function BoardScreen() {
               );
             })
           ) : (
-            <View style={styles.tableRow}>
-              <Text style={styles.tableCell}>게시글이 없습니다</Text>
+            <View style={classStyle("board-screen__table-row")}>
+              <Text style={classStyle("board-screen__table-cell")}>게시글이 없습니다</Text>
             </View>
           )}
         </View>
@@ -436,7 +438,7 @@ export function BoardScreen() {
 
       {isApprovedMember ? (
         <TouchableOpacity
-          style={styles.floatingButton}
+          style={classStyle("board-screen__floating-button")}
           onPress={() => navigate(`/board/${boardId}/create`)}
         >
           <Plus size={24} color={colors.textPrimary} />
@@ -449,26 +451,26 @@ export function BoardScreen() {
         animationType="fade"
         onRequestClose={() => setLeaveModalVisible(false)}
       >
-        <View style={styles.leaveModalRoot}>
-          <View style={styles.leaveModalCard}>
-            <Text style={styles.leaveModalTitle}>모임 탈퇴</Text>
-            <Text style={styles.leaveModalMessage}>
+        <View style={classStyle("board-screen__leave-modal-root")}>
+          <View style={classStyle("board-screen__leave-modal-card")}>
+            <Text style={classStyle("board-screen__leave-modal-title")}>모임 탈퇴</Text>
+            <Text style={classStyle("board-screen__leave-modal-message")}>
               이 모임에서 나가시겠습니까?
             </Text>
-            <View style={styles.leaveModalActions}>
+            <View style={classStyle("board-screen__leave-modal-actions")}>
               <TouchableOpacity
-                style={styles.leaveModalCancel}
+                style={classStyle("board-screen__leave-modal-cancel")}
                 onPress={() => setLeaveModalVisible(false)}
                 disabled={membershipActionLoading}
               >
-                <Text style={styles.leaveModalCancelText}>취소</Text>
+                <Text style={classStyle("board-screen__leave-modal-cancel-text")}>취소</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.leaveModalConfirm}
+                style={classStyle("board-screen__leave-modal-confirm")}
                 onPress={() => void confirmLeaveCommunity()}
                 disabled={membershipActionLoading}
               >
-                <Text style={styles.leaveModalConfirmText}>탈퇴</Text>
+                <Text style={classStyle("board-screen__leave-modal-confirm-text")}>탈퇴</Text>
               </TouchableOpacity>
             </View>
           </View>

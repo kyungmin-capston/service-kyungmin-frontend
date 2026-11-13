@@ -35,3 +35,19 @@ export const colors = {
   error: "#F44336",
   warning: "#FF9800",
 } as const;
+
+/** AI 채팅 화면 전용 팔레트 (앱 전역 테마와 분리, _variables.scss 의 $chat-* 와 동일) */
+export const chatPalette = {
+  green: "#228B65",
+  greenDark: "#176747",
+  greenLight: "#E8F6EE",
+  greenBorder: "#CCE8D8",
+  bg: "#F7F9F7",
+  paper: "#FFFFFF",
+  ink: "#24342B",
+  muted: "#7A8980",
+  placeholder: "#A3ADA6",
+  notice: "#F1F7F1",
+  noticeText: "#65796A",
+  white: "#FFFFFF",
+} as const;

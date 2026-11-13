@@ -11,7 +11,7 @@ import { useNavigate } from "react-router";
 import axios from "axios";
 import { findId } from "@/services";
 import type { UserFindIdResponseDTO } from "@/types/user";
-import { styles } from "@/styles/screens/FindIdScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 function getErrorMessage(err: unknown): string {
@@ -58,17 +58,17 @@ export function FindIdScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={classStyle("find-id-screen__container")}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Text style={styles.title}>아이디 찾기</Text>
-      <Text style={styles.subtitle}>
+      <Text style={classStyle("find-id-screen__title")}>아이디 찾기</Text>
+      <Text style={classStyle("find-id-screen__subtitle")}>
         가입 시 등록한 이메일로 아이디를 조회합니다.
       </Text>
 
-      <Text style={styles.label}>이메일</Text>
+      <Text style={classStyle("find-id-screen__label")}>이메일</Text>
       <TextInput
-        style={styles.input}
+        style={classStyle("find-id-screen__input")}
         value={userEmail}
         onChangeText={setUserEmail}
         placeholder="example@email.com"
@@ -79,31 +79,31 @@ export function FindIdScreen() {
         editable={!submitting}
       />
 
-      {error ? <Text style={styles.error}>올바른 이메일 주소 형식을 입력하세요.</Text> : null}
+      {error ? <Text style={classStyle("find-id-screen__error")}>올바른 이메일 주소 형식을 입력하세요.</Text> : null}
 
       {result ? (
-        <View style={styles.resultBox}>
-          <Text style={styles.resultTitle}>조회된 아이디</Text>
-          <Text style={styles.resultValue}>{result.userName}</Text>
+        <View style={classStyle("find-id-screen__result-box")}>
+          <Text style={classStyle("find-id-screen__result-title")}>조회된 아이디</Text>
+          <Text style={classStyle("find-id-screen__result-value")}>{result.userName}</Text>
         </View>
       ) : null}
 
       <TouchableOpacity
-        style={styles.submit}
+        style={classStyle("find-id-screen__submit")}
         onPress={handleSubmit}
         disabled={submitting}
       >
-        <Text style={styles.submitText}>
+        <Text style={classStyle("find-id-screen__submit-text")}>
           {submitting ? "조회 중…" : "아이디 찾기"}
         </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.secondary}
+        style={classStyle("find-id-screen__secondary")}
         onPress={() => navigate("/login")}
         disabled={submitting}
       >
-        <Text style={styles.secondaryText}>로그인으로 돌아가기</Text>
+        <Text style={classStyle("find-id-screen__secondary-text")}>로그인으로 돌아가기</Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );

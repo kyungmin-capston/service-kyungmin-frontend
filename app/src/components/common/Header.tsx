@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, Image } from "react-native";
 import { ArrowLeft } from "lucide-react";
 import { colors } from "@/styles";
 
+import { classStyle } from "@/styles/classNames";
 interface HeaderProps {
   title: string;
   onBack?: () => void;
@@ -14,20 +15,20 @@ export function Header({ title, onBack, avatar, variant = "light", rightComponen
   const isDark = variant === "dark";
 
   return (
-    <View id={isDark ? "shared-screen-header-dark" : "shared-screen-header"}>
+    <View style={classStyle(isDark ? "shared-screen-header-dark" : "shared-screen-header")}>
       {onBack && (
-        <TouchableOpacity id="header-back-button" onPress={onBack}>
+        <TouchableOpacity style={classStyle("header-back-button")} onPress={onBack}>
           <ArrowLeft size={24} color={isDark ? colors.white : colors.textPrimary} />
         </TouchableOpacity>
       )}
 
       {avatar && (
-        <Image source={{ uri: avatar }} id="shared-header-avatar" />
+        <Image source={{ uri: avatar }} style={classStyle("shared-header-avatar")} />
       )}
 
-      <Text id={isDark ? "shared-header-title-dark" : "shared-header-title"}>{title}</Text>
+      <Text style={classStyle(isDark ? "shared-header-title-dark" : "shared-header-title")}>{title}</Text>
 
-      {rightComponent || <View id="shared-header-spacer" />}
+      {rightComponent || <View style={classStyle("shared-header-spacer")} />}
     </View>
   );
 }

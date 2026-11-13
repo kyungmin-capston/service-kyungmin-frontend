@@ -9,7 +9,7 @@ import {
 import { useNavigate } from "react-router";
 import axios from "axios";
 import { resetPassword } from "@/services";
-import { styles } from "@/styles/screens/ResetPasswordScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { PASSWORD_PLACEHOLDER, validatePassword } from "@/utils/passwordValidation";
 
@@ -80,17 +80,17 @@ export function ResetPasswordScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={classStyle("reset-password-screen__container")}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Text style={styles.title}>비밀번호 재설정</Text>
-      <Text style={styles.subtitle}>
+      <Text style={classStyle("reset-password-screen__title")}>비밀번호 재설정</Text>
+      <Text style={classStyle("reset-password-screen__subtitle")}>
         가입한 아이디와 이메일을 입력한 뒤 새 비밀번호를 설정하세요.
       </Text>
 
-      <Text style={styles.label}>아이디</Text>
+      <Text style={classStyle("reset-password-screen__label")}>아이디</Text>
       <TextInput
-        style={styles.input}
+        style={classStyle("reset-password-screen__input")}
         value={userName}
         onChangeText={setUserName}
         placeholder="아이디"
@@ -100,9 +100,9 @@ export function ResetPasswordScreen() {
         editable={!submitting}
       />
 
-      <Text style={styles.label}>이메일</Text>
+      <Text style={classStyle("reset-password-screen__label")}>이메일</Text>
       <TextInput
-        style={styles.input}
+        style={classStyle("reset-password-screen__input")}
         value={userEmail}
         onChangeText={setUserEmail}
         placeholder="example@email.com"
@@ -113,9 +113,9 @@ export function ResetPasswordScreen() {
         editable={!submitting}
       />
 
-      <Text style={styles.label}>새 비밀번호</Text>
+      <Text style={classStyle("reset-password-screen__label")}>새 비밀번호</Text>
       <TextInput
-        style={styles.input}
+        style={classStyle("reset-password-screen__input")}
         value={newPassword}
         onChangeText={setNewPassword}
         placeholder={PASSWORD_PLACEHOLDER}
@@ -124,9 +124,9 @@ export function ResetPasswordScreen() {
         editable={!submitting}
       />
 
-      <Text style={styles.label}>새 비밀번호 확인</Text>
+      <Text style={classStyle("reset-password-screen__label")}>새 비밀번호 확인</Text>
       <TextInput
-        style={styles.input}
+        style={classStyle("reset-password-screen__input")}
         value={newPasswordConfirm}
         onChangeText={setNewPasswordConfirm}
         placeholder="새 비밀번호 확인"
@@ -135,24 +135,24 @@ export function ResetPasswordScreen() {
         editable={!submitting}
       />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={classStyle("reset-password-screen__error")}>{error}</Text> : null}
 
       <TouchableOpacity
-        style={styles.submit}
+        style={classStyle("reset-password-screen__submit")}
         onPress={handleSubmit}
         disabled={submitting}
       >
-        <Text style={styles.submitText}>
+        <Text style={classStyle("reset-password-screen__submit-text")}>
           {submitting ? "저장 중…" : "비밀번호 재설정"}
         </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.secondary}
+        style={classStyle("reset-password-screen__secondary")}
         onPress={() => navigate("/login")}
         disabled={submitting}
       >
-        <Text style={styles.secondaryText}>로그인으로 돌아가기</Text>
+        <Text style={classStyle("reset-password-screen__secondary-text")}>로그인으로 돌아가기</Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );

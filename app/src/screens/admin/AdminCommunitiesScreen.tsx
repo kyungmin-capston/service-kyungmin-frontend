@@ -4,7 +4,8 @@ import { useNavigate } from "react-router";
 import { Trash2, Search, RefreshCw, Users, Tag, ChevronRight } from "lucide-react";
 import { searchCommunities, deleteCommunity } from "@/services";
 import type { CommunityDTO } from "@/types/community";
-import { styles } from "@/styles/screens/admin/AdminScreen.styles";
+import { classStyle } from "@/styles/classNames";
+import { colors } from "@/styles";
 
 export function AdminCommunitiesScreen() {
   const navigate = useNavigate();
@@ -41,14 +42,14 @@ export function AdminCommunitiesScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View id="admin-screen-header">
-        <Text id="admin-screen-header-title">커뮤니티 관리</Text>
-        <View style={styles.searchRow}>
-          <View style={styles.searchBox}>
+    <View style={classStyle("admin-screen__container")}>
+      <View style={classStyle("admin-screen-header")}>
+        <Text style={classStyle("admin-screen-header-title")}>커뮤니티 관리</Text>
+        <View style={classStyle("admin-screen__search-row")}>
+          <View style={classStyle("admin-screen__search-box")}>
             <Search size={16} />
             <TextInput
-              style={styles.searchInput}
+              style={classStyle("admin-screen__search-input")}
               placeholder="커뮤니티 이름 검색"
               value={keyword}
               onChangeText={setKeyword}
@@ -56,97 +57,97 @@ export function AdminCommunitiesScreen() {
               returnKeyType="search"
             />
           </View>
-          <TouchableOpacity style={styles.searchButton} onPress={() => loadCommunities(0)}>
-            <Text style={styles.searchButtonText}>검색</Text>
+          <TouchableOpacity style={classStyle("admin-screen__search-button")} onPress={() => loadCommunities(0)}>
+            <Text style={classStyle("admin-screen__search-button-text")}>검색</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.resetButton} onPress={() => { setKeyword(""); loadCommunities(0); }}>
+          <TouchableOpacity style={classStyle("admin-screen__reset-button")} onPress={() => { setKeyword(""); loadCommunities(0); }}>
             <RefreshCw size={16} />
           </TouchableOpacity>
         </View>
       </View>
 
-      <View style={styles.tableHeader}>
-        <View style={styles.colNarrow}>
-          <Text style={styles.tableHeaderText}>ID</Text>
+      <View style={classStyle("admin-screen__table-header")}>
+        <View style={classStyle("admin-screen__col-narrow")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>ID</Text>
         </View>
-        <View style={styles.colNormal}>
-          <Text style={styles.tableHeaderText}>커뮤니티명</Text>
+        <View style={classStyle("admin-screen__col-normal")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>커뮤니티명</Text>
         </View>
-        <View style={styles.colNormal}>
-          <Text style={styles.tableHeaderText}>소개</Text>
+        <View style={classStyle("admin-screen__col-normal")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>소개</Text>
         </View>
-        <View style={styles.colNormal}>
-          <Text style={styles.tableHeaderText}>좋아요</Text>
+        <View style={classStyle("admin-screen__col-normal")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>좋아요</Text>
         </View>
-        <View style={styles.colNormal}>
-          <Text style={styles.tableHeaderText}>멤버</Text>
+        <View style={classStyle("admin-screen__col-normal")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>멤버</Text>
         </View>
-        <View style={styles.colAction}>
-          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>회원</Text>
+        <View style={classStyle("admin-screen__col-action")}>
+          <Text style={classStyle("admin-screen__table-header-text", "admin-screen__table-header-text-center")}>회원</Text>
         </View>
-        <View style={styles.colAction}>
-          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>카테고리</Text>
+        <View style={classStyle("admin-screen__col-action")}>
+          <Text style={classStyle("admin-screen__table-header-text", "admin-screen__table-header-text-center")}>카테고리</Text>
         </View>
-        <View style={styles.colDelete}>
-          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>삭제</Text>
+        <View style={classStyle("admin-screen__col-delete")}>
+          <Text style={classStyle("admin-screen__table-header-text", "admin-screen__table-header-text-center")}>삭제</Text>
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : communities.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>커뮤니티가 없어요</Text>
+          <View style={classStyle("admin-screen__empty-container")}>
+            <Text style={classStyle("admin-screen__empty-text")}>커뮤니티가 없어요</Text>
           </View>
         ) : (
           communities.map((c) => (
             <TouchableOpacity
               key={c.id}
-              style={styles.tableRowPressable}
+              style={classStyle("admin-screen__table-row-pressable")}
               onPress={() => navigate(`/admin/communities/${c.id}/posts`)}
               activeOpacity={0.7}
             >
-              <Text style={[styles.tableCellSub, styles.colNarrow]}>{c.id}</Text>
-              <View style={[styles.colNormal, styles.rowTitleCell]}>
-                <Text style={[styles.tableCell, { flex: 1 }]} numberOfLines={1}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-narrow")}>{c.id}</Text>
+              <View style={classStyle("admin-screen__col-normal", "admin-screen__row-title-cell")}>
+                <Text style={classStyle("admin-screen__table-cell", "admin-screen__col-fill")} numberOfLines={1}>
                   {c.communityName}
                 </Text>
-                <ChevronRight size={14} color="#999" />
+                <ChevronRight size={14} color={colors.textTertiary} />
               </View>
-              <Text style={[styles.tableCellSub, styles.colNormal]} numberOfLines={1}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")} numberOfLines={1}>
                 {c.simpleIntroduce}
               </Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")}>
                 {String(c.likeCount)}
               </Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")}>
                 {String(c.memberCount)}
               </Text>
-              <View style={styles.colAction}>
+              <View style={classStyle("admin-screen__col-action")}>
                 <TouchableOpacity
-                  style={styles.rowActionButton}
+                  style={classStyle("admin-screen__row-action-button")}
                   onPress={() => navigate(`/admin/communities/${c.id}/members`)}
                 >
-                  <Users size={14} color="#fff" />
-                  <Text style={styles.rowActionButtonText}>회원</Text>
+                  <Users size={14} color={colors.white} />
+                  <Text style={classStyle("admin-screen__row-action-button-text")}>회원</Text>
                 </TouchableOpacity>
               </View>
-              <View style={styles.colAction}>
+              <View style={classStyle("admin-screen__col-action")}>
                 <TouchableOpacity
-                  style={styles.rowActionButton}
+                  style={classStyle("admin-screen__row-action-button")}
                   onPress={() => navigate(`/admin/communities/${c.id}/categories`)}
                 >
-                  <Tag size={14} color="#fff" />
-                  <Text style={styles.rowActionButtonText}>카테고리</Text>
+                  <Tag size={14} color={colors.white} />
+                  <Text style={classStyle("admin-screen__row-action-button-text")}>카테고리</Text>
                 </TouchableOpacity>
               </View>
-              <View style={styles.colDelete}>
+              <View style={classStyle("admin-screen__col-delete")}>
                 <TouchableOpacity
-                  style={styles.deleteIconButton}
+                  style={classStyle("admin-screen__delete-icon-button")}
                   onPress={() => void handleDelete(c.id, c.communityName)}
                 >
-                  <Trash2 size={16} color="#F44336" />
+                  <Trash2 size={16} color={colors.error} />
                 </TouchableOpacity>
               </View>
             </TouchableOpacity>
@@ -154,22 +155,28 @@ export function AdminCommunitiesScreen() {
         )}
       </ScrollView>
 
-      <View style={styles.pagination}>
-        <Text style={styles.paginationText}>총 {totalCount}개</Text>
-        <View style={styles.paginationButtons}>
+      <View style={classStyle("admin-screen__pagination")}>
+        <Text style={classStyle("admin-screen__pagination-text")}>총 {totalCount}개</Text>
+        <View style={classStyle("admin-screen__pagination-buttons")}>
           <TouchableOpacity
             onPress={() => loadCommunities(Math.max(0, page - 1))}
             disabled={page === 0}
-            style={[styles.pageButton, page === 0 ? styles.pageButtonDisabled : styles.pageButtonActive]}
+            style={classStyle(
+              "admin-screen__page-button",
+              page === 0 ? "admin-screen__page-button-disabled" : "admin-screen__page-button-active",
+            )}
           >
-            <Text style={page === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText}>이전</Text>
+            <Text style={classStyle(page === 0 ? "admin-screen__page-button-text-disabled" : "admin-screen__page-button-text")}>이전</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => loadCommunities(page + 1)}
             disabled={(page + 1) * size >= totalCount}
-            style={[styles.pageButton, (page + 1) * size >= totalCount ? styles.pageButtonDisabled : styles.pageButtonActive]}
+            style={classStyle(
+              "admin-screen__page-button",
+              (page + 1) * size >= totalCount ? "admin-screen__page-button-disabled" : "admin-screen__page-button-active",
+            )}
           >
-            <Text style={(page + 1) * size >= totalCount ? styles.pageButtonTextDisabled : styles.pageButtonText}>다음</Text>
+            <Text style={classStyle((page + 1) * size >= totalCount ? "admin-screen__page-button-text-disabled" : "admin-screen__page-button-text")}>다음</Text>
           </TouchableOpacity>
         </View>
       </View>

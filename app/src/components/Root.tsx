@@ -1,7 +1,7 @@
 import { Outlet, useLocation } from "react-router";
 import { BottomNavigation } from "./BottomNavigation";
 import { View } from "react-native";
-import { styles } from "@/styles/components/Root.styles";
+import { classStyle } from "@/styles/classNames";
 
 export function Root() {
   const location = useLocation();
@@ -11,8 +11,8 @@ export function Root() {
     hideNavRoutes.includes(location.pathname) || location.pathname.startsWith("/walk-result/") || isAdminRoute;
 
   return (
-    <View style={[styles.container, isAdminRoute && styles.containerFullScreen]}>
-      <View style={styles.content}>
+    <View style={classStyle("root__container", isAdminRoute && "root__container-full-screen")}>
+      <View style={classStyle("root__content")}>
         <Outlet />
       </View>
       {!shouldHideNav && <BottomNavigation />}

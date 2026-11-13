@@ -1,0 +1,168 @@
+@use "../abstracts" as *;
+
+.community-manage-screen {
+  &__container {
+    @include screen-container;
+  }
+
+  &__scroll-container {
+    flex: 1;
+  }
+
+  &__summary-card {
+    margin: $spacing-lg;
+    padding: $spacing-lg;
+    border-radius: $border-radius-lg;
+    background-color: $color-white;
+    gap: $spacing-sm;
+  }
+
+  &__summary-title {
+    font-size: $font-size-xl;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__summary-meta {
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+  }
+
+  &__section {
+    margin-inline: $spacing-lg;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__section-title {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-secondary;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__member-card {
+    @include flex-row-between($spacing-sm);
+    border-radius: $border-radius-lg;
+    padding: $spacing-md;
+    background-color: $color-white;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__member-info {
+    flex: 1;
+    gap: $spacing-xs;
+  }
+
+  &__member-name {
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__member-meta {
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
+  }
+
+  &__member-actions {
+    @include flex-row($spacing-xs);
+  }
+
+  &__action-button {
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+  }
+
+  &__approve-button {
+    background-color: $color-accent-yellow;
+  }
+
+  &__reject-button {
+    background-color: $color-primary-light;
+  }
+
+  &__kick-button {
+    background-color: $color-gray-100;
+  }
+
+  &__action-button-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__empty-text {
+    padding: $spacing-lg;
+    border-radius: $border-radius-lg;
+    font-size: $font-size-md;
+    color: $color-text-tertiary;
+    text-align: center;
+    background-color: $color-white;
+  }
+
+  &__category-add-row {
+    @include flex-row($spacing-sm);
+    margin-bottom: $spacing-sm;
+  }
+
+  &__category-input {
+    border-radius: $border-radius-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    padding-inline: $spacing-md;
+    padding-block: $spacing-sm;
+    flex: 1;
+    background-color: $color-white;
+    font-size: $font-size-base;
+    color: $color-text-primary;
+  }
+
+  &__category-add-button {
+    @include flex-row($spacing-xs);
+    @include flex-center;
+    border-radius: $border-radius-lg;
+    padding-inline: $spacing-md;
+    background-color: $color-accent-yellow;
+    min-width: 72px;
+  }
+
+  &__category-add-button-disabled {
+    opacity: 0.6;
+  }
+
+  &__category-add-button-text {
+    font-size: $font-size-md;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__category-card {
+    @include flex-row-between($spacing-sm);
+    border-radius: $border-radius-lg;
+    padding: $spacing-md;
+    background-color: $color-white;
+    margin-bottom: $spacing-sm;
+  }
+
+  &__category-name {
+    flex: 1;
+    font-size: $font-size-base;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+  }
+
+  &__category-delete-button {
+    padding: $spacing-sm;
+  }
+
+  &__center {
+    @include flex-center;
+    padding: $spacing-xl;
+    flex: 1;
+  }
+
+  &__loading-text {
+    @include loading-text;
+  }
+}

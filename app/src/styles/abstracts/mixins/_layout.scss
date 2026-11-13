@@ -1,0 +1,24 @@
+// 레이아웃 공통 mixin
+@use "../variables" as *;
+@use "./flex" as *;
+
+// 화면 루트 컨테이너
+@mixin screen-container($background: $color-background-cream) {
+  flex: 1;
+  background-color: $background;
+}
+
+// 화면 하단 취소/확인 버튼 영역
+@mixin bottom-action-bar {
+  @include flex-row($spacing-md);
+  padding: $spacing-lg;
+  background-color: $color-white;
+  border-top-width: 1px;
+  border-top-color: $color-gray-200;
+}
+
+// 로딩 중 안내 문구 (ActivityIndicator 아래)
+@mixin loading-text {
+  margin-top: $spacing-md;
+  color: $color-text-secondary;
+}

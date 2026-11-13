@@ -11,7 +11,8 @@ import {
 } from "@/services";
 import type { CommunityMemberDTO } from "@/types/community";
 import { memberRankLabel, memberStatusLabel } from "@/utils/community";
-import { styles } from "@/styles/screens/admin/AdminScreen.styles";
+import { classStyle } from "@/styles/classNames";
+import { colors } from "@/styles";
 
 function canRemoveMember(member: CommunityMemberDTO): boolean {
   if (member.rank === "OWNER") return false;
@@ -85,80 +86,80 @@ export function AdminCommunityMembersScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View id="admin-screen-header">
+    <View style={classStyle("admin-screen__container")}>
+      <View style={classStyle("admin-screen-header")}>
         <TouchableOpacity
-          id="admin-screen-back-row"
+          style={classStyle("admin-screen-back-row")}
           onPress={() => navigate("/admin/communities")}
         >
-          <ArrowLeft size={18} color="#333" />
-          <Text id="admin-screen-back-text">커뮤니티 관리</Text>
+          <ArrowLeft size={18} color={colors.textPrimary} />
+          <Text style={classStyle("admin-screen-back-text")}>커뮤니티 관리</Text>
         </TouchableOpacity>
-        <Text id="admin-screen-header-title">
+        <Text style={classStyle("admin-screen-header-title")}>
           {communityName ? `${communityName} · 회원 관리` : "회원 관리"}
         </Text>
       </View>
 
-      <View style={styles.tableHeader}>
-        <View style={styles.colNarrow}>
-          <Text style={styles.tableHeaderText}>회원 ID</Text>
+      <View style={classStyle("admin-screen__table-header")}>
+        <View style={classStyle("admin-screen__col-narrow")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>회원 ID</Text>
         </View>
-        <View style={styles.colNormal}>
-          <Text style={styles.tableHeaderText}>역할</Text>
+        <View style={classStyle("admin-screen__col-normal")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>역할</Text>
         </View>
-        <View style={styles.colNormal}>
-          <Text style={styles.tableHeaderText}>상태</Text>
+        <View style={classStyle("admin-screen__col-normal")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>상태</Text>
         </View>
-        <View style={styles.colNormal}>
-          <Text style={styles.tableHeaderText}>승인일</Text>
+        <View style={classStyle("admin-screen__col-normal")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>승인일</Text>
         </View>
-        <View style={styles.colAction}>
-          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>승인</Text>
+        <View style={classStyle("admin-screen__col-action")}>
+          <Text style={classStyle("admin-screen__table-header-text", "admin-screen__table-header-text-center")}>승인</Text>
         </View>
-        <View style={styles.colDelete}>
-          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>삭제</Text>
+        <View style={classStyle("admin-screen__col-delete")}>
+          <Text style={classStyle("admin-screen__table-header-text", "admin-screen__table-header-text-center")}>삭제</Text>
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : members.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>회원이 없어요</Text>
+          <View style={classStyle("admin-screen__empty-container")}>
+            <Text style={classStyle("admin-screen__empty-text")}>회원이 없어요</Text>
           </View>
         ) : (
           members.map((member) => (
-            <View key={member.id} style={styles.tableRow}>
-              <Text style={[styles.tableCell, styles.colNarrow]}>
+            <View key={member.id} style={classStyle("admin-screen__table-row")}>
+              <Text style={classStyle("admin-screen__table-cell", "admin-screen__col-narrow")}>
                 #{member.userId}
               </Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")}>
                 {memberRankLabel(member.rank)}
               </Text>
-              <Text style={[styles.tableCellSub, styles.colNormal]}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-normal")}>
                 {memberStatusLabel(member.status)}
               </Text>
-              <Text style={[styles.tableCellSmall, styles.colNormal]}>
+              <Text style={classStyle("admin-screen__table-cell-small", "admin-screen__col-normal")}>
                 {member.approvedAt?.slice(0, 10) ?? "-"}
               </Text>
-              <View style={styles.colAction}>
+              <View style={classStyle("admin-screen__col-action")}>
                 {member.status === "PENDING" ? (
                   <TouchableOpacity
-                    style={styles.iconActionButton}
+                    style={classStyle("admin-screen__icon-action-button")}
                     onPress={() => handleApprove(member.userId)}
                   >
-                    <Check size={16} color="#4CAF50" />
+                    <Check size={16} color={colors.success} />
                   </TouchableOpacity>
                 ) : null}
               </View>
-              <View style={styles.colDelete}>
+              <View style={classStyle("admin-screen__col-delete")}>
                 {canRemoveMember(member) ? (
                   <TouchableOpacity
-                    style={styles.deleteIconButton}
+                    style={classStyle("admin-screen__delete-icon-button")}
                     onPress={() => handleRemove(member)}
                   >
-                    <Trash2 size={16} color="#F44336" />
+                    <Trash2 size={16} color={colors.error} />
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -167,26 +168,24 @@ export function AdminCommunityMembersScreen() {
         )}
       </ScrollView>
 
-      <View style={styles.pagination}>
-        <View style={styles.paginationLeft}>
-          <Text style={styles.paginationText}>총 {totalCount}명</Text>
+      <View style={classStyle("admin-screen__pagination")}>
+        <View style={classStyle("admin-screen__pagination-left")}>
+          <Text style={classStyle("admin-screen__pagination-text")}>총 {totalCount}명</Text>
           <TouchableOpacity onPress={() => loadMembers(page)}>
             <RefreshCw size={16} />
           </TouchableOpacity>
         </View>
-        <View style={styles.paginationButtons}>
+        <View style={classStyle("admin-screen__pagination-buttons")}>
           <TouchableOpacity
             onPress={() => loadMembers(Math.max(0, page - 1))}
             disabled={page === 0}
-            style={[
-              styles.pageButton,
-              page === 0 ? styles.pageButtonDisabled : styles.pageButtonActive,
-            ]}
+            style={classStyle(
+              "admin-screen__page-button",
+              page === 0 ? "admin-screen__page-button-disabled" : "admin-screen__page-button-active",
+            )}
           >
             <Text
-              style={
-                page === 0 ? styles.pageButtonTextDisabled : styles.pageButtonText
-              }
+              style={classStyle(page === 0 ? "admin-screen__page-button-text-disabled" : "admin-screen__page-button-text")}
             >
               이전
             </Text>
@@ -194,19 +193,13 @@ export function AdminCommunityMembersScreen() {
           <TouchableOpacity
             onPress={() => loadMembers(page + 1)}
             disabled={(page + 1) * size >= totalCount}
-            style={[
-              styles.pageButton,
-              (page + 1) * size >= totalCount
-                ? styles.pageButtonDisabled
-                : styles.pageButtonActive,
-            ]}
+            style={classStyle(
+              "admin-screen__page-button",
+              (page + 1) * size >= totalCount ? "admin-screen__page-button-disabled" : "admin-screen__page-button-active",
+            )}
           >
             <Text
-              style={
-                (page + 1) * size >= totalCount
-                  ? styles.pageButtonTextDisabled
-                  : styles.pageButtonText
-              }
+              style={classStyle((page + 1) * size >= totalCount ? "admin-screen__page-button-text-disabled" : "admin-screen__page-button-text")}
             >
               다음
             </Text>

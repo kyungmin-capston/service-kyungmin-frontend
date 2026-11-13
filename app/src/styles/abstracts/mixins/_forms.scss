@@ -1,0 +1,150 @@
+// 폼 공통 mixin
+@use "../variables" as *;
+@use "./flex" as *;
+
+// 계정 찾기/재설정/프로필 폼 (FindId, ResetPassword, ProfileSettings)
+@mixin account-form-container {
+  padding-inline: $spacing-lg;
+  flex: 1;
+  background-color: $color-background-cream;
+  padding-top: $spacing-xxxl;
+}
+
+@mixin account-form-title {
+  font-size: $font-size-4xl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+@mixin account-form-subtitle {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-xl;
+}
+
+@mixin account-form-label {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-xs;
+  margin-top: $spacing-md;
+}
+
+@mixin account-form-input {
+  border-width: 1px;
+  border-color: $color-gray-200;
+  border-radius: $border-radius-md;
+  padding-inline: $spacing-md;
+  padding-block: $spacing-md;
+  background-color: $color-white;
+  font-size: $font-size-xl;
+  color: $color-text-primary;
+}
+
+@mixin account-form-error {
+  margin-top: $spacing-md;
+  font-size: $font-size-md;
+  color: $color-error;
+}
+
+@mixin account-form-submit {
+  border-radius: $border-radius-lg;
+  padding-block: $spacing-md;
+  margin-top: $spacing-xl;
+  background-color: $color-primary;
+  align-items: center;
+}
+
+@mixin account-form-submit-text {
+  color: $color-white;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+}
+
+// 폼 하단 보조 링크 버튼
+@mixin auth-link-button {
+  padding-block: $spacing-sm;
+  margin-top: $spacing-md;
+  align-items: center;
+}
+
+@mixin auth-link-text {
+  font-size: $font-size-base;
+  color: $color-text-secondary;
+  text-decoration-line: underline;
+}
+
+// 로그인/회원가입 폼
+@mixin auth-card {
+  border-radius: $border-radius-lg;
+  padding: $spacing-lg;
+  background-color: $color-white;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+@mixin auth-label-row {
+  @include flex-row-center;
+  margin-bottom: $spacing-xs;
+  margin-top: $spacing-md;
+}
+
+@mixin auth-label {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+}
+
+@mixin auth-input {
+  border-width: 1.5px;
+  border-color: $color-gray-200;
+  border-radius: $border-radius-md;
+  padding-inline: $spacing-md;
+  padding-block: $spacing-md;
+  background-color: $color-background-cream;
+  font-size: $font-size-lg;
+  color: $color-text-primary;
+}
+
+@mixin auth-input-focused {
+  border-color: $color-primary;
+  background-color: $color-white;
+}
+
+@mixin auth-error {
+  padding: $spacing-sm;
+  border-radius: $border-radius-md;
+  margin-top: $spacing-md;
+  font-size: $font-size-md;
+  color: $color-error;
+  text-align: center;
+  background-color: rgba($color-error, 0.063);
+}
+
+@mixin auth-submit {
+  border-radius: $border-radius-lg;
+  padding-block: 14px;
+  margin-top: $spacing-xl;
+  background-color: $color-primary;
+  align-items: center;
+  box-shadow: $shadow-primary;
+}
+
+@mixin auth-submit-text {
+  color: $color-white;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  letter-spacing: 0.5px;
+}
+
+// 드롭다운 트리거
+@mixin dropdown-field {
+  @include flex-row-between;
+  border-radius: $border-radius-md;
+  border-width: 1px;
+  border-color: $color-gray-200;
+  padding-inline: $spacing-md;
+  padding-block: 10px;
+  flex: 1;
+  background-color: $color-white;
+}

@@ -1,0 +1,287 @@
+@use "../../abstracts" as *;
+
+// 화면별 헤더 (기존 headers.css 의 id 셀렉터를 클래스로 전환)
+
+// 홈
+.home-screen-header {
+  @include screen-header-dark;
+  justify-content: space-between;
+}
+
+.home-screen-header-content {
+  gap: $spacing-xs;
+}
+
+.home-screen-header-label {
+  color: $color-text-tertiary;
+  font-size: $font-size-sm;
+}
+
+.home-screen-location-row {
+  @include flex-row-center($spacing-xs);
+}
+
+.home-screen-location-text {
+  color: $color-white;
+  font-size: $font-size-base;
+  font-weight: $font-weight-medium;
+}
+
+// 어두운 헤더 (게시판, 모임, 커뮤니티 관리, 산책 기록)
+.board-screen-header,
+.groups-screen-header,
+.community-manage-header,
+.walk-history-header {
+  @include screen-header-dark;
+}
+
+.groups-screen-header {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.board-screen-header-content {
+  @include flex-row-center($spacing-md);
+  flex: 1;
+  min-height: 32px;
+}
+
+.board-screen-header-title-wrap {
+  flex: 1;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 32px;
+}
+
+.board-screen-header-title,
+.groups-screen-header-title,
+.community-manage-header-title,
+.create-group-header-title,
+.create-post-header-title,
+.walk-history-header-title {
+  @include header-title;
+}
+
+.community-manage-header-title {
+  flex: 1;
+}
+
+.walk-history-header-title {
+  flex-shrink: 1;
+}
+
+.walk-history-header-content {
+  @include flex-row-center($spacing-md);
+  flex: 1;
+}
+
+.walk-history-header-avatar {
+  @include header-avatar(32px);
+}
+
+.walk-history-header-avatar-placeholder {
+  @include header-avatar(32px);
+  @include flex-center;
+  background-color: $color-background-beige;
+}
+
+// 모임 생성 / 글쓰기 (하단 라운드)
+.create-group-screen-header,
+.create-post-screen-header {
+  @include screen-header-dark;
+  gap: $spacing-md;
+  border-bottom-left-radius: $border-radius-xxxl;
+  border-bottom-right-radius: $border-radius-xxxl;
+}
+
+.create-post-header-avatar {
+  @include header-avatar(40px);
+}
+
+// 흰 헤더 (산책, 산책 결과, 게시글 상세, 공용 Header)
+.walk-screen-header,
+.walk-result-screen-header,
+.post-detail-screen-header,
+.shared-screen-header,
+.shared-screen-header-dark {
+  @include screen-header-light;
+  @include flex-row-between;
+}
+
+.shared-screen-header-dark {
+  padding-top: $header-safe-area-top;
+  padding-bottom: $spacing-md;
+  background-color: $color-dark;
+  border-bottom: 0;
+}
+
+.walk-screen-header-title,
+.settings-screen-header-title {
+  @include header-title($color-text-primary, $font-size-3xl, $font-weight-bold);
+}
+
+.walk-screen-header-badge {
+  margin-top: $spacing-xs;
+  color: $color-warning;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+}
+
+.walk-result-header-title {
+  @include header-title($color-text-primary);
+}
+
+.walk-result-header-spacer,
+.post-detail-header-spacer,
+.shared-header-spacer {
+  width: 40px;
+}
+
+.post-detail-header-actions {
+  @include flex-row-center($spacing-xs);
+}
+
+.post-detail-header-action-button-edit,
+.post-detail-header-action-button-delete {
+  @include flex-center;
+  width: 40px;
+  height: 40px;
+}
+
+// 설정
+.settings-screen-header {
+  @include screen-header-light;
+}
+
+// AI
+.ai-screen-header {
+  @include flex-row-center(11px);
+  padding: 19px 18px $spacing-lg;
+  background-color: $color-white;
+  border-bottom: 1px solid #ecf0ec;
+}
+
+.ai-screen-header-title-wrap {
+  flex: 1;
+  gap: $spacing-xs;
+}
+
+.ai-screen-header-title {
+  @include header-title($chat-ink, $font-size-2xl, $font-weight-extrabold);
+}
+
+.ai-screen-header-subtitle {
+  color: $chat-muted;
+  font-size: $font-size-xs;
+}
+
+.ai-screen-brand-icon {
+  @include flex-center;
+  width: 43px;
+  height: 43px;
+  border-radius: 15px;
+  background-color: $chat-green;
+}
+
+.ai-screen-demo-badge {
+  padding: 6px 9px;
+  border-radius: $border-radius-full;
+  background-color: $chat-green-light;
+}
+
+.ai-screen-demo-badge-text {
+  color: $chat-green-dark;
+  font-size: $font-size-2xs;
+  font-weight: $font-weight-extrabold;
+  letter-spacing: 0.7px;
+}
+
+// 로그인 / 회원가입
+.login-screen-header,
+.signup-screen-header {
+  align-items: center;
+}
+
+.login-screen-header {
+  margin-bottom: $spacing-xxxl;
+}
+
+.login-screen-header-emoji {
+  margin-bottom: $spacing-md;
+  font-size: 56px;
+}
+
+.signup-screen-header {
+  margin-bottom: $spacing-xl;
+}
+
+.signup-screen-header-emoji {
+  margin-bottom: $spacing-sm;
+  font-size: 48px;
+}
+
+.auth-screen-header-title {
+  @include header-title($color-text-primary, 26px, $font-weight-extrabold);
+  margin-bottom: $spacing-xs;
+}
+
+.auth-screen-header-subtitle {
+  color: $color-text-secondary;
+  font-size: $font-size-base;
+  text-align: center;
+}
+
+// 관리자
+.admin-screen-header,
+.admin-screen-header-row {
+  @include screen-header-light;
+  padding: $spacing-xl $spacing-xl $spacing-lg;
+}
+
+.admin-screen-header-title,
+.admin-screen-header-title-no-margin {
+  @include header-title($color-text-primary, 22px, $font-weight-bold);
+}
+
+.admin-screen-header-title {
+  margin-bottom: $spacing-md;
+}
+
+.admin-screen-back-row {
+  @include flex-row-center($spacing-sm);
+  margin-bottom: $spacing-md;
+}
+
+.admin-screen-back-text {
+  color: $color-text-secondary;
+  font-size: $font-size-base;
+}
+
+// 뒤로가기 버튼
+.header-back-button,
+.community-manage-back-button,
+.board-screen-back-button,
+.walk-history-back-button {
+  @include header-back-button;
+}
+
+.walk-result-back-button {
+  margin-left: -$spacing-sm;
+  padding: $spacing-sm;
+}
+
+// 공용 Header 컴포넌트
+.shared-header-avatar {
+  @include header-avatar(32px);
+  margin-right: $spacing-md;
+}
+
+.shared-header-title,
+.shared-header-title-dark {
+  @include header-title($color-text-primary);
+  flex: 1;
+}
+
+.shared-header-title-dark {
+  color: $color-white;
+}

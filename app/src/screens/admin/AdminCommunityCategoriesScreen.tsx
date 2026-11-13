@@ -19,7 +19,7 @@ import {
 } from "@/services";
 import type { CategoryDTO } from "@/types/category";
 import { colors } from "@/styles";
-import { styles } from "@/styles/screens/admin/AdminScreen.styles";
+import { classStyle } from "@/styles/classNames";
 
 export function AdminCommunityCategoriesScreen() {
   const navigate = useNavigate();
@@ -97,17 +97,17 @@ export function AdminCommunityCategoriesScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View id="admin-screen-header">
+    <View style={classStyle("admin-screen__container")}>
+      <View style={classStyle("admin-screen-header")}>
         <TouchableOpacity
-          id="admin-screen-back-row"
+          style={classStyle("admin-screen-back-row")}
           onPress={() => navigate("/admin/communities")}
         >
-          <ArrowLeft size={18} color="#333" />
-          <Text id="admin-screen-back-text">커뮤니티 관리</Text>
+          <ArrowLeft size={18} color={colors.textPrimary} />
+          <Text style={classStyle("admin-screen-back-text")}>커뮤니티 관리</Text>
         </TouchableOpacity>
-        <View id="admin-screen-header-row">
-          <Text id="admin-screen-header-title-no-margin">
+        <View style={classStyle("admin-screen-header-row")}>
+          <Text style={classStyle("admin-screen-header-title-no-margin")}>
             {communityName ? `${communityName} · 카테고리 관리` : "카테고리 관리"}
           </Text>
           <TouchableOpacity onPress={() => loadCategories()}>
@@ -116,56 +116,56 @@ export function AdminCommunityCategoriesScreen() {
         </View>
       </View>
 
-      <View style={styles.addButtonRow}>
-        <TouchableOpacity style={styles.addButton} onPress={openCreateModal}>
+      <View style={classStyle("admin-screen__add-button-row")}>
+        <TouchableOpacity style={classStyle("admin-screen__add-button")} onPress={openCreateModal}>
           <Plus size={16} color={colors.white} />
-          <Text style={styles.addButtonText}>카테고리 추가</Text>
+          <Text style={classStyle("admin-screen__add-button-text")}>카테고리 추가</Text>
         </TouchableOpacity>
       </View>
 
-      <View style={styles.tableHeader}>
-        <View style={styles.colNarrow}>
-          <Text style={styles.tableHeaderText}>ID</Text>
+      <View style={classStyle("admin-screen__table-header")}>
+        <View style={classStyle("admin-screen__col-narrow")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>ID</Text>
         </View>
-        <View style={styles.colNormal}>
-          <Text style={styles.tableHeaderText}>카테고리명</Text>
+        <View style={classStyle("admin-screen__col-normal")}>
+          <Text style={classStyle("admin-screen__table-header-text")}>카테고리명</Text>
         </View>
-        <View style={styles.colAction}>
-          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>수정</Text>
+        <View style={classStyle("admin-screen__col-action")}>
+          <Text style={classStyle("admin-screen__table-header-text", "admin-screen__table-header-text-center")}>수정</Text>
         </View>
-        <View style={styles.colDelete}>
-          <Text style={[styles.tableHeaderText, styles.tableHeaderTextCenter]}>삭제</Text>
+        <View style={classStyle("admin-screen__col-delete")}>
+          <Text style={classStyle("admin-screen__table-header-text", "admin-screen__table-header-text-center")}>삭제</Text>
         </View>
       </View>
 
-      <ScrollView style={{ flex: 1 }}>
+      <ScrollView style={classStyle("admin-screen__list")}>
         {loading ? (
-          <ActivityIndicator style={{ marginTop: 40 }} />
+          <ActivityIndicator style={classStyle("admin-screen__loading")} />
         ) : categories.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>카테고리가 없어요</Text>
+          <View style={classStyle("admin-screen__empty-container")}>
+            <Text style={classStyle("admin-screen__empty-text")}>카테고리가 없어요</Text>
           </View>
         ) : (
           categories.map((cat) => (
-            <View key={cat.id} style={styles.tableRow}>
-              <Text style={[styles.tableCellSub, styles.colNarrow]}>{cat.id}</Text>
-              <Text style={[styles.tableCell, styles.colNormal]} numberOfLines={1}>
+            <View key={cat.id} style={classStyle("admin-screen__table-row")}>
+              <Text style={classStyle("admin-screen__table-cell-sub", "admin-screen__col-narrow")}>{cat.id}</Text>
+              <Text style={classStyle("admin-screen__table-cell", "admin-screen__col-normal")} numberOfLines={1}>
                 {cat.name}
               </Text>
-              <View style={styles.colAction}>
+              <View style={classStyle("admin-screen__col-action")}>
                 <TouchableOpacity
-                  style={styles.iconActionButton}
+                  style={classStyle("admin-screen__icon-action-button")}
                   onPress={() => openEditModal(cat)}
                 >
                   <Edit2 size={16} color={colors.info} />
                 </TouchableOpacity>
               </View>
-              <View style={styles.colDelete}>
+              <View style={classStyle("admin-screen__col-delete")}>
                 <TouchableOpacity
-                  style={styles.deleteIconButton}
+                  style={classStyle("admin-screen__delete-icon-button")}
                   onPress={() => void handleDelete(cat.id, cat.name)}
                 >
-                  <Trash2 size={16} color="#F44336" />
+                  <Trash2 size={16} color={colors.error} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -179,27 +179,27 @@ export function AdminCommunityCategoriesScreen() {
         animationType="fade"
         onRequestClose={() => setShowModal(false)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>
+        <View style={classStyle("admin-screen__modal-overlay")}>
+          <View style={classStyle("admin-screen__modal-content")}>
+            <Text style={classStyle("admin-screen__modal-title")}>
               카테고리 {modalType === "create" ? "추가" : "수정"}
             </Text>
             <TextInput
-              style={styles.modalInput}
+              style={classStyle("admin-screen__modal-input")}
               placeholder="카테고리 이름"
               value={modalValue}
               onChangeText={setModalValue}
               autoFocus
             />
-            <View style={styles.modalButtons}>
+            <View style={classStyle("admin-screen__modal-buttons")}>
               <TouchableOpacity
-                style={styles.modalCancelButton}
+                style={classStyle("admin-screen__modal-cancel-button")}
                 onPress={() => setShowModal(false)}
               >
-                <Text style={styles.modalCancelText}>취소</Text>
+                <Text style={classStyle("admin-screen__modal-cancel-text")}>취소</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={styles.modalSubmitButton} onPress={handleSubmit}>
-                <Text style={styles.modalSubmitText}>저장</Text>
+              <TouchableOpacity style={classStyle("admin-screen__modal-submit-button")} onPress={handleSubmit}>
+                <Text style={classStyle("admin-screen__modal-submit-text")}>저장</Text>
               </TouchableOpacity>
             </View>
           </View>

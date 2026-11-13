@@ -14,7 +14,7 @@ import { getStoredUser, setStoredUser } from "@/utils/authStorage";
 import type { UserUpdateDTO } from "@/types/user";
 import type { RegionDetailDTO, RegionDTO } from "@/types/region";
 import { CategorySelect } from "@/components/common";
-import { styles } from "@/styles/screens/ProfileSettingsScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { PASSWORD_PLACEHOLDER, validatePassword } from "@/utils/passwordValidation";
 
@@ -164,15 +164,15 @@ export function ProfileSettingsScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={classStyle("profile-settings-screen__container")}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <Text style={styles.title}>프로필 설정</Text>
-      <Text style={styles.subtitle}>닉네임/지역 정보를 수정할 수 있습니다.</Text>
+      <Text style={classStyle("profile-settings-screen__title")}>프로필 설정</Text>
+      <Text style={classStyle("profile-settings-screen__subtitle")}>닉네임/지역 정보를 수정할 수 있습니다.</Text>
 
-      <Text style={styles.label}>닉네임 *</Text>
+      <Text style={classStyle("profile-settings-screen__label")}>닉네임 *</Text>
       <TextInput
-        style={styles.input}
+        style={classStyle("profile-settings-screen__input")}
         value={userNickname}
         onChangeText={setUserNickname}
         placeholder="닉네임"
@@ -180,7 +180,7 @@ export function ProfileSettingsScreen() {
         editable={!submitting}
       />
 
-      <View style={styles.selectField}>
+      <View style={classStyle("profile-settings-screen__select-field")}>
         <CategorySelect
           categories={regionOptions}
           value={selectedRegionId}
@@ -195,7 +195,7 @@ export function ProfileSettingsScreen() {
         />
       </View>
 
-      <View style={styles.selectField}>
+      <View style={classStyle("profile-settings-screen__select-field")}>
         <CategorySelect
           categories={detailOptions}
           value={selectedDetailId}
@@ -208,9 +208,9 @@ export function ProfileSettingsScreen() {
         />
       </View>
 
-      <Text style={styles.label}>비밀번호 변경 (선택)</Text>
+      <Text style={classStyle("profile-settings-screen__label")}>비밀번호 변경 (선택)</Text>
       <TextInput
-        style={styles.input}
+        style={classStyle("profile-settings-screen__input")}
         value={userPassword}
         onChangeText={setUserPassword}
         placeholder={PASSWORD_PLACEHOLDER}
@@ -219,9 +219,9 @@ export function ProfileSettingsScreen() {
         editable={!submitting}
       />
 
-      <Text style={styles.label}>비밀번호 확인</Text>
+      <Text style={classStyle("profile-settings-screen__label")}>비밀번호 확인</Text>
       <TextInput
-        style={styles.input}
+        style={classStyle("profile-settings-screen__input")}
         value={userPasswordConfirm}
         onChangeText={setUserPasswordConfirm}
         placeholder="새 비밀번호 확인"
@@ -230,24 +230,24 @@ export function ProfileSettingsScreen() {
         editable={!submitting}
       />
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <Text style={classStyle("profile-settings-screen__error")}>{error}</Text> : null}
 
       <TouchableOpacity
-        style={styles.submit}
+        style={classStyle("profile-settings-screen__submit")}
         onPress={() => void handleSubmit()}
         disabled={!canSubmit}
       >
-        <Text style={styles.submitText}>
+        <Text style={classStyle("profile-settings-screen__submit-text")}>
           {submitting ? "저장 중…" : "저장"}
         </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.secondary}
+        style={classStyle("profile-settings-screen__secondary")}
         onPress={() => navigate("/settings")}
         disabled={submitting}
       >
-        <Text style={styles.secondaryText}>설정으로 돌아가기</Text>
+        <Text style={classStyle("profile-settings-screen__secondary-text")}>설정으로 돌아가기</Text>
       </TouchableOpacity>
     </KeyboardAvoidingView>
   );

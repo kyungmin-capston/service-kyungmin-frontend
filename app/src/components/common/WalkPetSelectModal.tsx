@@ -1,11 +1,10 @@
-import type { CSSProperties } from "react";
 import { View, Text, TouchableOpacity, Modal, ScrollView } from "react-native";
 import { X } from "lucide-react";
 import type { PetDTO } from "@/services/petServices";
 import type { SelectedWalkPet } from "@/types/walk";
 import { isPetIndexSelected } from "@/types/walk";
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
-import { styles } from "@/styles/screens/WalkScreen.styles";
+import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
 interface WalkPetSelectModalProps {
@@ -33,29 +32,29 @@ export function WalkPetSelectModal({
 }: WalkPetSelectModalProps) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.petModalOverlay}>
-        <View style={styles.petModalCard}>
-          <View style={styles.petModalHeader}>
-            <Text style={styles.petModalTitle}>펫을 선택해 주세요</Text>
+      <View style={classStyle("walk-screen__pet-modal-overlay")}>
+        <View style={classStyle("walk-screen__pet-modal-card")}>
+          <View style={classStyle("walk-screen__pet-modal-header")}>
+            <Text style={classStyle("walk-screen__pet-modal-title")}>펫을 선택해 주세요</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <X size={22} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
-          <Text style={styles.petModalSubtitle}>
+          <Text style={classStyle("walk-screen__pet-modal-subtitle")}>
             펫을 탭하면 선택/해제됩니다. 여러 마리를 선택할 수 있어요.
           </Text>
 
           {loading ? (
-            <Text style={styles.petModalEmpty}>펫 목록을 불러오는 중...</Text>
+            <Text style={classStyle("walk-screen__pet-modal-empty")}>펫 목록을 불러오는 중...</Text>
           ) : pets.length === 0 ? (
-            <Text style={styles.petModalEmpty}>
+            <Text style={classStyle("walk-screen__pet-modal-empty")}>
               등록된 반려견이 없습니다. 홈 화면에서 펫을 먼저 등록해 주세요.
             </Text>
           ) : (
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.petModalGrid}
+              contentContainerStyle={classStyle("walk-screen__pet-modal-grid")}
             >
               {pets.map((pet, index) => {
                 const isSelected = isPetIndexSelected(selectedPets, index);
@@ -65,31 +64,31 @@ export function WalkPetSelectModal({
                     key={`walk-pet-card-${index}`}
                     style={
                       isSelected
-                        ? [styles.petModalItem, styles.petModalItemSelected]
-                        : styles.petModalItem
+                        ? classStyle("walk-screen__pet-modal-item", "walk-screen__pet-modal-item-selected")
+                        : classStyle("walk-screen__pet-modal-item")
                     }
                     onPress={() => onTogglePet(pet, index)}
                     activeOpacity={0.8}
                   >
-                    <View style={styles.petModalImageWrap}>
+                    <View style={classStyle("walk-screen__pet-modal-image-wrap")}>
                       {imageUrl ? (
                         <ImageWithFallback
                           src={imageUrl}
                           alt={pet.petName}
-                          style={styles.petModalImage as CSSProperties}
+                          className="walk-screen__pet-modal-image"
                         />
                       ) : (
-                        <View style={styles.petModalImagePlaceholder}>
-                          <Text style={styles.petModalImagePlaceholderText}>🐾</Text>
+                        <View style={classStyle("walk-screen__pet-modal-image-placeholder")}>
+                          <Text style={classStyle("walk-screen__pet-modal-image-placeholder-text")}>🐾</Text>
                         </View>
                       )}
                       {isSelected && (
-                        <View style={styles.petModalBadge}>
-                          <Text style={styles.petModalBadgeText}>✓</Text>
+                        <View style={classStyle("walk-screen__pet-modal-badge")}>
+                          <Text style={classStyle("walk-screen__pet-modal-badge-text")}>✓</Text>
                         </View>
                       )}
                     </View>
-                    <Text style={styles.petModalName} numberOfLines={1}>
+                    <Text style={classStyle("walk-screen__pet-modal-name")} numberOfLines={1}>
                       {pet.petName}
                     </Text>
                   </TouchableOpacity>
@@ -99,10 +98,10 @@ export function WalkPetSelectModal({
           )}
 
           {selectedPets.length > 0 && (
-            <View style={styles.petModalSelectedList}>
+            <View style={classStyle("walk-screen__pet-modal-selected-list")}>
               {selectedPets.map((entry) => (
-                <View key={entry.entryId} style={styles.petModalSelectedChip}>
-                  <Text style={styles.petModalSelectedChipText}>{entry.pet.petName}</Text>
+                <View key={entry.entryId} style={classStyle("walk-screen__pet-modal-selected-chip")}>
+                  <Text style={classStyle("walk-screen__pet-modal-selected-chip-text")}>{entry.pet.petName}</Text>
                   <TouchableOpacity
                     onPress={() => onRemoveSelected(entry.entryId)}
                     hitSlop={8}
@@ -115,14 +114,14 @@ export function WalkPetSelectModal({
           )}
 
           <TouchableOpacity
-            style={[
-              styles.petModalConfirm,
-              selectedPets.length === 0 && styles.petModalConfirmDisabled,
-            ]}
+            style={classStyle(
+              "walk-screen__pet-modal-confirm",
+              selectedPets.length === 0 && "walk-screen__pet-modal-confirm-disabled",
+            )}
             onPress={onConfirm}
             disabled={selectedPets.length === 0}
           >
-            <Text style={styles.petModalConfirmText}>
+            <Text style={classStyle("walk-screen__pet-modal-confirm-text")}>
               {selectedPets.length > 0
                 ? `${selectedPets.length}마리 선택 완료`
                 : "펫을 선택해 주세요"}
