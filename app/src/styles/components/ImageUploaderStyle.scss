@@ -134,34 +134,23 @@
     border-width: 1px;
     border-color: $color-gray-200;
     position: relative;
+    touch-action: none;
+    cursor: grab;
     width: 260px;
     height: 260px;
     background-color: $color-gray-100;
     align-self: center;
   }
 
+  &__crop-interaction {
+    align-self: center;
+    touch-action: none;
+  }
+
   &__crop-modal-image {
-    width: 100%;
-    height: 100%;
+    position: absolute;
+    max-width: none;
     background-color: $color-gray-200;
-  }
-
-  &__crop-mask {
-    inset: 0;
-    border-width: 2px;
-    border-color: rgba(255,255,255,0.95);
-    border-radius: $border-radius-xxl;
-    position: absolute;
-    background-color: rgba(0,0,0,0.12);
-  }
-
-  &__crop-selection {
-    border-width: 2px;
-    border-color: $color-white;
-    border-radius: $border-radius-md;
-    position: absolute;
-    background-color: rgba(255,255,255,0.08);
-    box-shadow: 0 0 8px rgba(0, 0, 0, 0.2);
   }
 
   &__crop-modal-actions {

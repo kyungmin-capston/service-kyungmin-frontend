@@ -8,6 +8,7 @@ import {
   PanResponder,
   Modal,
 } from "react-native";
+import type { TouchEvent as ReactTouchEvent, WheelEvent as ReactWheelEvent } from "react";
 import { ImagePlus, X } from "lucide-react";
 import { CroppedImage } from "./CroppedImage";
 import { deleteImage, uploadImage } from "@/services";
@@ -28,9 +29,12 @@ interface ImageUploaderProps {
   cropAspectRatio?: number;
 }
 
-type CropSelection = {
+type CropOffset = {
   x: number;
   y: number;
+};
+
+type CropImageSize = {
   width: number;
   height: number;
 };
@@ -39,6 +43,14 @@ type PendingCrop = {
   file: File;
   previewUrl: string;
 };
+
+type PinchStart = {
+  distance: number;
+  zoom: number;
+};
+
+const MIN_CROP_ZOOM = 1;
+const MAX_CROP_ZOOM = 3;
 
 function pickImageFiles(multiple: boolean): Promise<File[]> {
   return new Promise((resolve) => {
@@ -66,7 +78,8 @@ function loadImageFromUrl(src: string): Promise<HTMLImageElement> {
 
 async function cropImage(
   file: File,
-  selection: CropSelection,
+  zoom: number,
+  offset: CropOffset,
   aspectRatio: number,
   frameWidth: number,
   frameHeight: number,
@@ -74,13 +87,13 @@ async function cropImage(
   const previewUrl = URL.createObjectURL(file);
   try {
     const img = await loadImageFromUrl(previewUrl);
-    const scale = Math.max(frameWidth / img.width, frameHeight / img.height);
-    const imageOffsetX = (frameWidth - img.width * scale) / 2;
-    const imageOffsetY = (frameHeight - img.height * scale) / 2;
-    const cropX = clamp((selection.x - imageOffsetX) / scale, 0, img.width);
-    const cropY = clamp((selection.y - imageOffsetY) / scale, 0, img.height);
-    const cropWidth = Math.min(selection.width / scale, img.width - cropX);
-    const cropHeight = Math.min(selection.height / scale, img.height - cropY);
+    const scale = Math.max(frameWidth / img.width, frameHeight / img.height) * zoom;
+    const cropWidth = Math.min(frameWidth / scale, img.width);
+    const cropHeight = Math.min(frameHeight / scale, img.height);
+    const imageOffsetX = (frameWidth - img.width * scale) / 2 + offset.x;
+    const imageOffsetY = (frameHeight - img.height * scale) / 2 + offset.y;
+    const cropX = clamp(-imageOffsetX / scale, 0, img.width - cropWidth);
+    const cropY = clamp(-imageOffsetY / scale, 0, img.height - cropHeight);
     const outputWidth = 1024;
     const outputHeight = Math.round(outputWidth / aspectRatio);
     const canvas = document.createElement("canvas");
@@ -125,13 +138,23 @@ export function ImageUploader({
   const [deletingKeys, setDeletingKeys] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
   const [pendingCrop, setPendingCrop] = useState<PendingCrop | null>(null);
-  const [cropSelection, setCropSelection] = useState<CropSelection>({ x: 0, y: 0, width: 0, height: 0 });
+  const [cropZoom, setCropZoom] = useState(MIN_CROP_ZOOM);
+  const [cropOffset, setCropOffset] = useState<CropOffset>({ x: 0, y: 0 });
+  const [cropImageSize, setCropImageSize] = useState<CropImageSize | null>(null);
   const [thumbnailPreviewUrls, setThumbnailPreviewUrls] = useState<Record<string, string>>({});
-  const cropStartRef = useRef<{ x: number; y: number } | null>(null);
+  const cropStartRef = useRef<CropOffset | null>(null);
+  const cropTransformRef = useRef({ zoom: MIN_CROP_ZOOM, offset: { x: 0, y: 0 }, imageSize: null as CropImageSize | null });
+  const pinchStartRef = useRef<PinchStart | null>(null);
   const localThumbnailUrls = useRef(new Set<string>());
 
   const cropFrameWidth = 260;
   const cropFrameHeight = cropAspectRatio ? cropFrameWidth / cropAspectRatio : cropFrameWidth;
+  cropTransformRef.current = { zoom: cropZoom, offset: cropOffset, imageSize: cropImageSize };
+  const cropImageScale = cropImageSize
+    ? Math.max(cropFrameWidth / cropImageSize.width, cropFrameHeight / cropImageSize.height) * cropZoom
+    : 0;
+  const cropImageWidth = cropImageSize ? cropImageSize.width * cropImageScale : 0;
+  const cropImageHeight = cropImageSize ? cropImageSize.height * cropImageScale : 0;
   const remaining = maxCount - value.length;
   const isDeleting = deletingKeys.size > 0;
   const isBusy = disabled || uploading || isDeleting;
@@ -151,8 +174,11 @@ export function ImageUploader({
       if (prev) URL.revokeObjectURL(prev.previewUrl);
       return null;
     });
-    setCropSelection({ x: 0, y: 0, width: 0, height: 0 });
+    setCropZoom(MIN_CROP_ZOOM);
+    setCropOffset({ x: 0, y: 0 });
+    setCropImageSize(null);
     cropStartRef.current = null;
+    pinchStartRef.current = null;
   }, []);
 
   const handleCropConfirm = useCallback(async () => {
@@ -163,7 +189,8 @@ export function ImageUploader({
     try {
       const { file: croppedFile, cropRect } = await cropImage(
         pendingCrop.file,
-        cropSelection,
+        cropZoom,
+        cropOffset,
         cropAspectRatio,
         cropFrameWidth,
         cropFrameHeight,
@@ -197,7 +224,8 @@ export function ImageUploader({
     closeCropModal,
     cropAspectRatio,
     cropFrameHeight,
-    cropSelection,
+    cropOffset,
+    cropZoom,
     onChange,
     pendingCrop,
     thumbnailPreviewUrls,
@@ -255,12 +283,19 @@ export function ImageUploader({
       return;
     }
 
-    setPendingCrop({
-      file: selectedFile,
-      previewUrl: URL.createObjectURL(selectedFile),
-    });
-    setCropSelection({ x: 0, y: 0, width: 0, height: 0 });
-    cropStartRef.current = null;
+    const previewUrl = URL.createObjectURL(selectedFile);
+    try {
+      const image = await loadImageFromUrl(previewUrl);
+      setCropZoom(MIN_CROP_ZOOM);
+      setCropOffset({ x: 0, y: 0 });
+      setCropImageSize({ width: image.naturalWidth, height: image.naturalHeight });
+      cropStartRef.current = null;
+      pinchStartRef.current = null;
+      setPendingCrop({ file: selectedFile, previewUrl });
+    } catch {
+      URL.revokeObjectURL(previewUrl);
+      setError("이미지를 불러오지 못했습니다.");
+    }
   }, [canPick, canReplaceSingle, cropAspectRatio, remaining, uploadOriginal]);
 
   const handleRemove = useCallback(
@@ -299,34 +334,72 @@ export function ImageUploader({
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: (event) => {
-        const x = clamp(event.nativeEvent.locationX ?? 0, 0, cropFrameWidth);
-        const y = clamp(event.nativeEvent.locationY ?? 0, 0, cropFrameHeight);
-        cropStartRef.current = { x, y };
-        setCropSelection({ x, y, width: 0, height: 0 });
+      onPanResponderGrant: () => {
+        const { offset } = cropTransformRef.current;
+        cropStartRef.current = { ...offset };
       },
-      onPanResponderMove: (event) => {
+      onPanResponderMove: (_event, gestureState) => {
         const start = cropStartRef.current;
-        if (!start) return;
+        const { zoom, imageSize } = cropTransformRef.current;
+        if (!start || !imageSize) return;
 
-        const x = clamp(event.nativeEvent.locationX ?? start.x, 0, cropFrameWidth);
-        const y = clamp(event.nativeEvent.locationY ?? start.y, 0, cropFrameHeight);
-        const minX = Math.min(start.x, x);
-        const minY = Math.min(start.y, y);
-        const maxWidth = Math.min(cropFrameWidth - minX, (cropFrameHeight - minY) * (cropAspectRatio ?? 1));
-        const width = Math.min(
-          Math.max(Math.abs(x - start.x), Math.abs(y - start.y) * (cropAspectRatio ?? 1)),
-          maxWidth,
-        );
-        const height = width / (cropAspectRatio ?? 1);
-
-        setCropSelection({ x: minX, y: minY, width, height });
+        const scale = Math.max(cropFrameWidth / imageSize.width, cropFrameHeight / imageSize.height) * zoom;
+        const maxOffsetX = Math.max(0, (imageSize.width * scale - cropFrameWidth) / 2);
+        const maxOffsetY = Math.max(0, (imageSize.height * scale - cropFrameHeight) / 2);
+        setCropOffset({
+          x: clamp(start.x + gestureState.dx, -maxOffsetX, maxOffsetX),
+          y: clamp(start.y + gestureState.dy, -maxOffsetY, maxOffsetY),
+        });
       },
       onPanResponderRelease: () => {
         cropStartRef.current = null;
       },
     }),
   ).current;
+
+  const updateCropZoom = useCallback((nextZoom: number) => {
+    const zoom = clamp(nextZoom, MIN_CROP_ZOOM, MAX_CROP_ZOOM);
+    setCropZoom(zoom);
+    if (!cropImageSize) return;
+
+    const scale = Math.max(cropFrameWidth / cropImageSize.width, cropFrameHeight / cropImageSize.height) * zoom;
+    const maxOffsetX = Math.max(0, (cropImageSize.width * scale - cropFrameWidth) / 2);
+    const maxOffsetY = Math.max(0, (cropImageSize.height * scale - cropFrameHeight) / 2);
+    setCropOffset((current) => ({
+      x: clamp(current.x, -maxOffsetX, maxOffsetX),
+      y: clamp(current.y, -maxOffsetY, maxOffsetY),
+    }));
+  }, [cropFrameHeight, cropImageSize]);
+
+  const handleCropWheel = useCallback((event: ReactWheelEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    updateCropZoom(cropZoom - event.deltaY * 0.002);
+  }, [cropZoom, updateCropZoom]);
+
+  const handleCropTouchStart = useCallback((event: ReactTouchEvent<HTMLDivElement>) => {
+    if (event.touches.length !== 2) return;
+    event.preventDefault();
+    const [first, second] = [event.touches[0], event.touches[1]];
+    if (!first || !second) return;
+    pinchStartRef.current = {
+      distance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY),
+      zoom: cropZoom,
+    };
+  }, [cropZoom]);
+
+  const handleCropTouchMove = useCallback((event: ReactTouchEvent<HTMLDivElement>) => {
+    const pinchStart = pinchStartRef.current;
+    if (!pinchStart || event.touches.length !== 2) return;
+    event.preventDefault();
+    const [first, second] = [event.touches[0], event.touches[1]];
+    if (!first || !second || pinchStart.distance === 0) return;
+    const distance = Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY);
+    updateCropZoom(pinchStart.zoom * (distance / pinchStart.distance));
+  }, [updateCropZoom]);
+
+  const handleCropTouchEnd = useCallback((event: ReactTouchEvent<HTMLDivElement>) => {
+    if (event.touches.length < 2) pinchStartRef.current = null;
+  }, []);
 
   return (
     <View style={classStyle("image-uploader__container")}>
@@ -393,37 +466,41 @@ export function ImageUploader({
         <View style={classStyle("image-uploader__crop-modal-overlay")}>
           <View style={classStyle("image-uploader__crop-modal-card")}>
             <Text style={classStyle("image-uploader__crop-modal-title")}>사진 자르기</Text>
-            <Text style={classStyle("image-uploader__crop-modal-hint")}>영역을 드래그해서 원하는 위치를 맞춰주세요</Text>
+            <Text style={classStyle("image-uploader__crop-modal-hint")}>
+              이미지를 드래그해 위치를 맞추고 두 손가락으로 확대·축소하세요
+            </Text>
 
-            <View
-              style={[
-                classStyle("image-uploader__crop-modal-frame"),
-                { width: cropFrameWidth, height: cropFrameHeight },
-              ]}
-              {...cropModalPanResponder.panHandlers}
+            <div
+              className="image-uploader__crop-interaction"
+              onWheel={handleCropWheel}
+              onTouchStart={handleCropTouchStart}
+              onTouchMove={handleCropTouchMove}
+              onTouchEnd={handleCropTouchEnd}
+              onTouchCancel={handleCropTouchEnd}
             >
-              {pendingCrop ? (
-                <Image
-                  source={{ uri: pendingCrop.previewUrl }}
-                  style={classStyle("image-uploader__crop-modal-image")}
-                  resizeMode="cover"
-                />
-              ) : null}
-              {cropSelection.width > 0 && (
-                <View
-                  style={[
-                    classStyle("image-uploader__crop-selection"),
-                    {
-                      left: cropSelection.x,
-                      top: cropSelection.y,
-                      width: cropSelection.width,
-                      height: cropSelection.height,
-                    },
-                  ]}
-                  pointerEvents="none"
-                />
-              )}
-            </View>
+              <View
+                style={[
+                  classStyle("image-uploader__crop-modal-frame"),
+                  { width: cropFrameWidth, height: cropFrameHeight },
+                ]}
+                {...cropModalPanResponder.panHandlers}
+              >
+                {pendingCrop ? (
+                  <Image
+                    source={{ uri: pendingCrop.previewUrl }}
+                    style={[
+                      classStyle("image-uploader__crop-modal-image"),
+                      {
+                        width: cropImageWidth,
+                        height: cropImageHeight,
+                        left: (cropFrameWidth - cropImageWidth) / 2 + cropOffset.x,
+                        top: (cropFrameHeight - cropImageHeight) / 2 + cropOffset.y,
+                      },
+                    ]}
+                  />
+                ) : null}
+              </View>
+            </div>
 
             <View style={classStyle("image-uploader__crop-modal-actions")}>
               <TouchableOpacity style={classStyle("image-uploader__crop-cancel-button")} onPress={closeCropModal}>
@@ -432,7 +509,7 @@ export function ImageUploader({
               <TouchableOpacity
                 style={classStyle("image-uploader__crop-confirm-button")}
                 onPress={() => void handleCropConfirm()}
-                disabled={uploading || cropSelection.width === 0}
+                disabled={uploading || !cropImageSize}
               >
                 <Text style={classStyle("image-uploader__crop-confirm-text")}>{uploading ? "업로드 중..." : "완료"}</Text>
               </TouchableOpacity>
