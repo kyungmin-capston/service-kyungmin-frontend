@@ -4,8 +4,7 @@
   "version": "0.0.1",
   "scripts": {
     "dev": "pnpm --filter app dev",
-    "build": "pnpm --filter app build",
-    "test:walk": "node scripts/verify-walk.mjs"
+    "build": "pnpm --filter app build"
   },
   "pnpm": {
     "overrides": {

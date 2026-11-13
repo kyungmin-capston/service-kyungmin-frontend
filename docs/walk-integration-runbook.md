@@ -155,7 +155,7 @@ print('Second route seeded through API in H2 only; first walk created through br
 공통 헤더와 기존 dev SCSS 선언을 유지했으며 ours/theirs 일괄 덮어쓰기는 하지 않았습니다. 주요 기능 파일은 위 화면들, KakaoMapView.tsx, services/walkServices.ts, types/walk.ts 및 types/kakao.d.ts입니다. 문서 파일은 docs/walk-integration-runbook.md입니다.
 
 ## 검사 명령과 결과 구분
-프론트 루트에서 `pnpm build`, `pnpm --filter app exec tsc --noEmit`을 실행합니다. 기존 핵심 검사 7개는 GPS 정상/노이즈 필터, 경과 시간과 속도, 일별 집계 단위 변환, 로컬 날짜/시간, 알 수 없는 AI 강도, 컴파일된 호환 스타일 존재를 확인합니다.
+프론트 루트에서 `pnpm build`, `pnpm --filter app exec tsc --noEmit`을 실행합니다. 당시 사용한 수동 보조 스크립트의 7개 검사는 GPS 정상/노이즈 필터, 경과 시간과 속도, 일별 집계 단위 변환, 로컬 날짜/시간, 알 수 없는 AI 강도, 컴파일된 스타일 존재를 확인했습니다. 해당 스크립트와 전용 명령은 PR 정리 과정에서 제거했으며, 아래 7개 통과 기록은 과거 실행 결과입니다. 현재 정식 자동 테스트로 제공하는 명령은 아닙니다.
 
 이전 dev 병합 후 프로덕션 빌드와 핵심 검사 7개는 통과했습니다. TypeScript는 18개 오류로 당시 dev 단독 진단과 동일하고 신규 오류는 0개였습니다. 기능 브랜치 병합 전 기준 오류는 15개였습니다. 최신 fe118f1 추가 통합 후에도 프로덕션 빌드 및 핵심 검사 7개 재실행이 통과했고, 최신 dev 단독과 통합본 타입 오류는 각각 18개로 진단 전체 동일·신규 0개였습니다. H2 전체 E2E 및 백엔드 66개 테스트는 앞선 병합 후 실행 결과이며 추가 dev 병합 후 재실행하지 않았습니다. 산책 핵심 코드가 동일함을 diff로 확인했습니다.
 
@@ -173,3 +173,6 @@ H2·모의 GPS·FakeLlmClient 브라우저 검증에서는 A/B 선택→시작�
 
 ## PR #11 스타일 리뷰 반영
 `WalkHistoryScreen.styles.ts`, `WalkResultScreen.styles.ts`를 삭제했습니다. 강도·막대 높이·범례·카카오 CustomOverlay 번호의 UI 선언은 SCSS modifier로 관리합니다. dev의 `classStyle`은 React Native Web에 SCSS 클래스명을 전달하는 기존 공통 연결 기능으로만 사용하며 스타일 값을 선언하지 않습니다. 상세 범위와 이번 검사 결과는 [스타일 리뷰 검증](walk-style-review.md)을 참고하세요.
+
+
+검증 보조 파일 정리: `scripts/verify-walk.mjs`는 CI에 연결되지 않은 PR 점검 도구였으므로 전용 실행 명령과 함께 제거했습니다. 산책 기능·SCSS·빌드/실행 경로는 변경하지 않았으며, 이전 테스트 결과와 수동 재현 절차는 유지합니다. 정리 이유와 범위는 [스타일 리뷰 검증](walk-style-review.md#검증-보조-스크립트-정리)에 기록했습니다.
