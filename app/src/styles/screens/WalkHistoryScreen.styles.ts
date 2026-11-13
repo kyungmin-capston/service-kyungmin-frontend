@@ -213,6 +213,34 @@ export const styles = StyleSheet.create({
     height: 60,
     backgroundColor: colors.gray200,
   },
+  routeSection: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+  },
+  routeMap: {
+    height: 260,
+    width: "100%",
+    overflow: "hidden",
+    borderRadius: borderRadius.lg,
+  },
+  routeLegend: {
+    marginTop: spacing.sm,
+    gap: spacing.xs,
+  },
+  routeLegendItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  routeSwatch: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  routeLegendText: {
+    color: colors.textSecondary,
+    fontSize: 13,
+  },
   walkListSection: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,

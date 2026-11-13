@@ -30,6 +30,14 @@ export interface WalkPathPoint {
   accuracy?: number;
 }
 
+/** 기록 화면에서 산책별 경로를 구분해 표시할 때 사용 */
+export interface WalkMapPath {
+  walkId: number;
+  order: number;
+  color: string;
+  points: Pick<WalkPathPoint, "lat" | "lng">[];
+}
+
 /** 산책 펫 선택 모달 — 카드 index 기준 (동일 petId 중복 방지) */
 export interface SelectedWalkPet {
   entryId: string;

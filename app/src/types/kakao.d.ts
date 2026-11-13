@@ -31,6 +31,18 @@ declare namespace kakao.maps {
     setPosition(position: LatLng): void;
   }
 
+  interface CustomOverlayOptions {
+    position: LatLng;
+    content: HTMLElement;
+    xAnchor?: number;
+    yAnchor?: number;
+  }
+
+  class CustomOverlay {
+    constructor(options: CustomOverlayOptions);
+    setMap(map: Map | null): void;
+  }
+
   interface PolylineOptions {
     path: LatLng[];
     strokeWeight?: number;
