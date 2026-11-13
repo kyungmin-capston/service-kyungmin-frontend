@@ -1,4 +1,5 @@
 @use "../abstracts" as *;
+@use "../abstracts/walk-presentation" as walk;
 
 .walk-result-screen {
   &__container {
@@ -194,3 +195,5 @@
   &__evaluation-headline { font-size: $font-size-lg; font-weight: $font-weight-semibold; color: $color-text-primary; }
   &__evaluation-source, &__evaluation-disclaimer { font-size: $font-size-sm; color: $color-text-tertiary; }
 }
+
+.walk-result-screen__evaluation-level { @include walk.level-colors(color); }

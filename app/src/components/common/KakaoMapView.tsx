@@ -322,11 +322,10 @@ export function KakaoMapView({
 
       const number = document.createElement("div");
       number.textContent = String(walk.order);
-      Object.assign(number.style, {
-        width: "28px", height: "28px", borderRadius: "50%", textAlign: "center",
-        lineHeight: "24px", fontWeight: "700", color: colors.white,
-        backgroundColor: walk.color, border: `2px solid ${colors.white}`,
-      });
+      number.className = classNames(
+        "map-view__route-number",
+        `map-view__route-number--color-${(walk.order - 1) % 6}`,
+      );
       const label = new window.kakao.maps.CustomOverlay({ position: points[0], content: number, yAnchor: 0.5 });
       label.setMap(mapRef.current);
       multiLabelsRef.current.push(label);

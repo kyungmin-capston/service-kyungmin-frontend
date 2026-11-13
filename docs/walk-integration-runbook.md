@@ -149,8 +149,8 @@ print('Second route seeded through API in H2 only; first walk created through br
 | screens/WalkHistoryScreen.tsx | 경로 조회·캐시·재시도·범례를 유지하고 SCSS 클래스 연결 |
 | screens/WalkResultScreen.tsx | AI 자동 생성·생성 중 상태·출처·제목·팁·안내를 유지하고 SCSS 연결 |
 | screens/WalkScreen.tsx | LocalDateTime·경과 시간 평균 속도·다중 반려동물 저장과 AI 요청 유지 |
-| styles/screens/WalkHistoryScreen.styles.ts | 수정/삭제 충돌에서 기존 키를 SCSS 호환 export로 보존하고 경로 스타일을 SCSS에 통합 |
-| styles/screens/WalkResultScreen.styles.ts | 수정/삭제 충돌에서 기존 키를 보존하고 추가 AI 스타일을 SCSS에 통합 |
+| styles/screens/WalkHistoryScreen.styles.ts | 수정/삭제 충돌에서 경로 스타일을 SCSS에 통합. PR #11 스타일 리뷰 후 TS 호환 파일은 삭제하고 TSX에서 SCSS 클래스를 직접 선택 |
+| styles/screens/WalkResultScreen.styles.ts | 수정/삭제 충돌에서 추가 AI 스타일을 SCSS에 통합. PR #11 스타일 리뷰 후 TS 호환 파일 삭제 |
 
 공통 헤더와 기존 dev SCSS 선언을 유지했으며 ours/theirs 일괄 덮어쓰기는 하지 않았습니다. 주요 기능 파일은 위 화면들, KakaoMapView.tsx, services/walkServices.ts, types/walk.ts 및 types/kakao.d.ts입니다. 문서 파일은 docs/walk-integration-runbook.md입니다.
 
@@ -169,3 +169,7 @@ H2·모의 GPS·FakeLlmClient 브라우저 검증에서는 A/B 선택→시작�
 실제 브라우저 Geolocation은 별도 localhost 페이지에서 앱과 동일한 옵션으로 호출했습니다. secureContext=true, API 존재, 권한 상태 prompt였으나 getCurrentPosition/watchPosition 모두 10초 후 시간 초과(code 3), 좌표 수집 0개였습니다. 실제 위치 수집 성공으로 판정하지 않았습니다. 실제 휴대폰 GPS·실제 앱 GPS 저장 E2E·Google 지도·유료 AI는 미검증입니다. 위치 좌표는 로그·파일·서버에 기록하지 않았고 검사 페이지와 서버는 정리했습니다.
 
 기존 TypeScript 오류는 polyfills 1개, CreatePostScreen 3개, GroupsScreen 13개, HomeScreen 1개입니다. 전체 타입 검사는 통과 상태가 아닙니다. 개별/일별 시간의 반올림·절삭 차이, 활동 시간/경과 시간 기준, GPS 부분 저장 원자성 및 AI 생성 멱등성은 협의가 필요합니다. 브라우저 오류 주입, 모든 화면/해상도 회귀 검사는 미실행입니다.
+
+
+## PR #11 스타일 리뷰 반영
+`WalkHistoryScreen.styles.ts`, `WalkResultScreen.styles.ts`를 삭제했습니다. 강도·막대 높이·범례·카카오 CustomOverlay 번호의 UI 선언은 SCSS modifier로 관리합니다. dev의 `classStyle`은 React Native Web에 SCSS 클래스명을 전달하는 기존 공통 연결 기능으로만 사용하며 스타일 값을 선언하지 않습니다. 상세 범위와 이번 검사 결과는 [스타일 리뷰 검증](walk-style-review.md)을 참고하세요.

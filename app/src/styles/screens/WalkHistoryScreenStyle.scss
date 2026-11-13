@@ -1,4 +1,5 @@
 @use "../abstracts" as *;
+@use "../abstracts/walk-presentation" as walk;
 
 .walk-history-screen {
   &__container {
@@ -348,4 +349,19 @@
   &__route-legend-item { @include flex-row-center($spacing-sm); }
   &__route-swatch { width: 12px; height: 12px; border-radius: 6px; }
   &__route-legend-text { color: $color-text-secondary; font-size: $font-size-md; }
+}
+
+// 동적 상태는 modifier로 선택하고 UI 값을 TS에 정의하지 않는다.
+.walk-history-screen {
+  &__walk-bar {
+    @include walk.level-colors(background-color);
+    @for $height from 0 through 88 {
+      &--height-#{$height} { height: $height * 1px; }
+    }
+  }
+  &__walk-level-badge {
+    border-color: currentColor;
+    @include walk.level-colors(color);
+  }
+  &__route-swatch { @include walk.route-colors; }
 }

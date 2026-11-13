@@ -447,11 +447,11 @@ export function WalkHistoryScreen() {
                     <View style={classStyle("walk-history-screen__bar-container")}>
                       {item.walkDistance > 0 ? (
                         <View
-                          style={[
-                            classStyle("walk-history-screen__walk-bar"),
-                            { height: getWalkDistanceBarHeight(item.walkDistance, maxDistance) },
-                            { backgroundColor: getWalkLevelDisplay(item.walkData?.intensityLevel)?.color ?? colors.backgroundBeige },
-                          ]}
+                          style={classStyle(
+                            "walk-history-screen__walk-bar",
+                            `walk-history-screen__walk-bar--height-${Math.round(getWalkDistanceBarHeight(item.walkDistance, maxDistance))}`,
+                            getWalkLevelDisplay(item.walkData?.intensityLevel) && `walk-history-screen__walk-bar--${item.walkData?.intensityLevel}`,
+                          )}
                         />
                       ) : null}
                     </View>
@@ -460,10 +460,10 @@ export function WalkHistoryScreen() {
                       selectedDate === item.date && "walk-history-screen__date-badge-active",
                     )}>
                       <Text
-                        style={[
-                          classStyle("walk-history-screen__date-text"),
-                          selectedDate === item.date ? classStyle("walk-history-screen__date-text-active") : null,
-                        ]}
+                        style={classStyle(
+                          "walk-history-screen__date-text",
+                          selectedDate === item.date && "walk-history-screen__date-text-active",
+                        )}
                       >
                         {item.date}
                       </Text>
@@ -547,7 +547,7 @@ export function WalkHistoryScreen() {
                         const route = visibleRouteData.paths.find((path) => path.walkId === walk.id);
                         return (
                           <View key={walk.id} style={classStyle("walk-history-screen__route-legend-item")}>
-                            <View style={[classStyle("walk-history-screen__route-swatch"), { backgroundColor: WALK_ROUTE_COLORS[index % WALK_ROUTE_COLORS.length] }]} />
+                            <View style={classStyle("walk-history-screen__route-swatch", `walk-history-screen__route-swatch--color-${index % WALK_ROUTE_COLORS.length}`)} />
                             <Text style={classStyle("walk-history-screen__route-legend-text")}>
                               {`${index + 1}번째 산책 · ${formatWalkStartTime(walk.startAt)}${!route ? " · 불러오기 실패" : route.points.length === 0 ? " · GPS 경로 없음" : ""}`}
                             </Text>
@@ -606,10 +606,10 @@ export function WalkHistoryScreen() {
                           </View>
                           {walkLevel ? (
                             <Text
-                              style={[
-                                classStyle("walk-history-screen__walk-level-badge"),
-                                { color: walkLevel.color, borderColor: walkLevel.color },
-                              ]}
+                              style={classStyle(
+                                "walk-history-screen__walk-level-badge",
+                                `walk-history-screen__walk-level-badge--${walk.level}`,
+                              )}
                               accessibilityLabel={`산책 강도 ${walkLevel.label}`}
                             >
                               {walkLevel.label}

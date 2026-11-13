@@ -306,7 +306,7 @@ export function WalkResultScreen() {
             <Text style={classStyle("walk-result-screen__evaluation-text")}>{reportState.message}</Text>
           ) : evaluation ? (
             <>
-              <Text style={[classStyle("walk-result-screen__evaluation-level"), { color: evaluation.color }]}>
+              <Text style={classStyle("walk-result-screen__evaluation-level", reportState.status === "ready" && `walk-result-screen__evaluation-level--${reportState.report.level}`)}>
                 {evaluation.label}
               </Text>
               {reportState.report.source === "AI" || reportState.report.source === "RULE" ? (
