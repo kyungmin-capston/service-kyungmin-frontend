@@ -29,6 +29,7 @@ interface WalkResultLocationState {
   historyDate?: string;
   startTime?: string;
   saved?: boolean;
+  saveWarning?: string;
 }
 
 type WalkReportState =
@@ -239,8 +240,12 @@ export function WalkResultScreen() {
             <View style={classStyle("walk-result-screen__badge")}>
               <Award size={64} color={colors.primary} strokeWidth={1.5} />
             </View>
-            <Text style={classStyle("walk-result-screen__completion-title")}>산책 완료!</Text>
-            <Text style={classStyle("walk-result-screen__completion-subtitle")}>오늘도 즐거운 산책이었습니다</Text>
+            <Text style={classStyle("walk-result-screen__completion-title")}>
+              {locationState.saveWarning ? "일부 산책 기록만 저장됐습니다" : "산책 완료!"}
+            </Text>
+            <Text style={classStyle("walk-result-screen__completion-subtitle")}>
+              {locationState.saveWarning || "오늘도 즐거운 산책이었습니다"}
+            </Text>
           </View>
         ) : null}
 
