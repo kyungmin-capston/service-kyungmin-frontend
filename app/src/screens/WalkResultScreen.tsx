@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { View, Text, TouchableOpacity, ScrollView, Image } from "react-native";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Clock, MapPin, TrendingUp, Award, PawPrint } from "lucide-react";
 import { getUserPets, type PetDTO } from "@/services/petServices";
-import { getExistingWalkReport, getUserPetWalk } from "@/services/walkServices";
+import { createWalkReport, getExistingWalkReport, getUserPetWalk } from "@/services/walkServices";
 import type { PetWalkResponseDTO, WalkPathPoint, WalkReportResponseDTO } from "@/types/walk";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
@@ -28,10 +28,13 @@ interface WalkResultLocationState {
   pets?: PetDTO[];
   historyDate?: string;
   startTime?: string;
+  saved?: boolean;
+  saveWarning?: string;
 }
 
 type WalkReportState =
   | { status: "loading" }
+  | { status: "generating" }
   | { status: "missing" }
   | { status: "error"; message: string }
   | { status: "ready"; report: WalkReportResponseDTO };
@@ -57,6 +60,8 @@ export function WalkResultScreen() {
   const parsedWalkId = Number(walkIdParam ?? locationState.walkId);
   const walkId = Number.isInteger(parsedWalkId) && parsedWalkId > 0 ? parsedWalkId : undefined;
   const isHistoricalResult = Boolean(locationState.historyDate || !locationState.path);
+  const autoGenerateReport = locationState.saved === true && !isHistoricalResult &&
+    locationState.walkId === walkId;
   const requiresDetail = Boolean(walkId && isHistoricalResult);
   const routePets =
     locationState.pets && locationState.pets.length > 0
@@ -72,6 +77,8 @@ export function WalkResultScreen() {
   const [reportState, setReportState] = useState<WalkReportState>(
     walkId ? { status: "loading" } : { status: "missing" }
   );
+  const generationInFlightRef = useRef(false);
+  const consumedAutoWalkIdRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     if (!walkId) return;
@@ -123,12 +130,33 @@ export function WalkResultScreen() {
       return;
     }
 
+    if (autoGenerateReport && consumedAutoWalkIdRef.current !== walkId) {
+      consumedAutoWalkIdRef.current = walkId;
+      // 완료 직후의 생성 신호를 소비해 새로고침이나 과거 기록에서는 POST하지 않습니다.
+      navigate(location.pathname, { replace: true, state: { ...locationState, saved: false } });
+    }
+
     let active = true;
     setReportState({ status: "loading" });
     getExistingWalkReport(walkId).then((response) => {
       if (!active) return;
       if (response.status === 204) {
-        setReportState({ status: "missing" });
+        if (autoGenerateReport && !generationInFlightRef.current) {
+          generationInFlightRef.current = true;
+          setReportState({ status: "generating" });
+          // AI 실패는 이미 저장된 산책 기록과 결과 화면에 영향을 주지 않습니다.
+          createWalkReport(walkId).then((created) => {
+            if (!active) return;
+            setReportState(created.data?.walkId === walkId
+              ? { status: "ready", report: created.data }
+              : { status: "error", message: "산책 분석 결과를 확인할 수 없습니다." });
+          }).catch((error: unknown) => {
+            console.error("Failed to create walk report:", error);
+            if (active) setReportState({ status: "error", message: "산책 분석을 완료하지 못했습니다. 산책 기록은 저장됐습니다." });
+          }).finally(() => { generationInFlightRef.current = false; });
+        } else if (!generationInFlightRef.current) {
+          setReportState({ status: "missing" });
+        }
       } else if (response.data && response.data.walkId === walkId) {
         setReportState({ status: "ready", report: response.data });
       } else {
@@ -212,8 +240,12 @@ export function WalkResultScreen() {
             <View style={classStyle("walk-result-screen__badge")}>
               <Award size={64} color={colors.primary} strokeWidth={1.5} />
             </View>
-            <Text style={classStyle("walk-result-screen__completion-title")}>산책 완료!</Text>
-            <Text style={classStyle("walk-result-screen__completion-subtitle")}>오늘도 즐거운 산책이었습니다</Text>
+            <Text style={classStyle("walk-result-screen__completion-title")}>
+              {locationState.saveWarning ? "일부 산책 기록만 저장됐습니다" : "산책 완료!"}
+            </Text>
+            <Text style={classStyle("walk-result-screen__completion-subtitle")}>
+              {locationState.saveWarning || "오늘도 즐거운 산책이었습니다"}
+            </Text>
           </View>
         ) : null}
 
@@ -271,17 +303,33 @@ export function WalkResultScreen() {
           <Text style={classStyle("walk-result-screen__evaluation-title")}>이번 산책의 상대 부담도</Text>
           {reportState.status === "loading" ? (
             <Text style={classStyle("walk-result-screen__evaluation-text")}>평가 정보를 불러오는 중...</Text>
+          ) : reportState.status === "generating" ? (
+            <Text style={classStyle("walk-result-screen__evaluation-text")}>산책 분석을 만드는 중...</Text>
           ) : reportState.status === "missing" ? (
             <Text style={classStyle("walk-result-screen__evaluation-text")}>평가 정보 없음</Text>
           ) : reportState.status === "error" ? (
             <Text style={classStyle("walk-result-screen__evaluation-text")}>{reportState.message}</Text>
           ) : evaluation ? (
             <>
-              <Text style={[classStyle("walk-result-screen__evaluation-level"), { color: evaluation.color }]}>
+              <Text style={classStyle("walk-result-screen__evaluation-level", reportState.status === "ready" && `walk-result-screen__evaluation-level--${reportState.report.level}`)}>
                 {evaluation.label}
               </Text>
+              {reportState.report.source === "AI" || reportState.report.source === "RULE" ? (
+                <Text style={classStyle("walk-result-screen__evaluation-source")}>
+                  {reportState.report.source === "AI" ? "AI 작성 문구" : "기본 분석 문구"}
+                </Text>
+              ) : null}
+              {reportState.report.headline ? (
+                <Text style={classStyle("walk-result-screen__evaluation-headline")}>{reportState.report.headline}</Text>
+              ) : null}
               {reportState.report.summary ? (
                 <Text style={classStyle("walk-result-screen__evaluation-text")}>{reportState.report.summary}</Text>
+              ) : null}
+              {reportState.report.tips?.map((tip, index) => (
+                <Text key={`${index}-${tip}`} style={classStyle("walk-result-screen__evaluation-text")}>• {tip}</Text>
+              ))}
+              {reportState.report.disclaimer ? (
+                <Text style={classStyle("walk-result-screen__evaluation-disclaimer")}>{reportState.report.disclaimer}</Text>
               ) : null}
             </>
           ) : (

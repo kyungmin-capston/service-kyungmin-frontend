@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { format } from "date-fns";
 
 import { View, Text, TouchableOpacity, Alert } from "react-native";
 
@@ -8,7 +9,7 @@ import { Play, Pause } from "lucide-react";
 
 import type { PetDTO } from "@/services/petServices";
 
-import { createUserPetWalk, savePetWalkPoints, getUserPets } from "@/services";
+import { createUserPetWalk, savePetWalkPoints, getUserPets, createWalkReport } from "@/services";
 import { toImageDisplayUrl } from "@/utils/imageUrl";
 
 import { classStyle } from "@/styles/classNames";
@@ -28,53 +29,42 @@ import { isWalkMockEnabled } from "@/utils/mockWalk";
 import { getWalkGeolocationAlert, requestCurrentWalkPosition } from "@/utils/geolocation";
 
 async function saveWalkForPet(
-
   pet: PetDTO,
-
   payload: {
-
     distanceMeters: number;
-
     averageSpeed: number;
-
     start: string;
-
     end: string;
-
     path: WalkPathPoint[];
-
   }
-
 ) {
-
   if (pet.id == null) {
-
     throw new Error(`펫 "${pet.petName}"의 id가 없습니다. 펫 목록을 다시 불러와 주세요.`);
-
   }
 
-  const res = await createUserPetWalk({
-
+  const response = await createUserPetWalk({
     petId: pet.id,
-
     distance: payload.distanceMeters,
-
     averageSpeed: payload.averageSpeed,
-
     startAt: payload.start,
-
     endAt: payload.end,
-
   });
-
-  if (payload.path.length > 0 && res.data?.id) {
-
-    await savePetWalkPoints(res.data.id, payload.path);
-
+  const walkId = response.data?.id;
+  if (typeof walkId !== "number" || !Number.isInteger(walkId) || walkId <= 0) {
+    throw new Error("생성된 산책 기록의 id를 확인할 수 없습니다.");
   }
 
-  return res.data;
-
+  try {
+    // 경로가 비어 있으면 포인트 요청을 생략하고 기록 생성 성공으로 처리한다.
+    if (payload.path.length > 0) {
+      await savePetWalkPoints(walkId, payload.path);
+    }
+    return { walkId, pointsSaved: true };
+  } catch (error) {
+    // 기록 생성은 성공했으므로 walkId를 남겨 부분 저장 상태를 안내한다.
+    console.error(`Failed to save GPS points for walk ${walkId}:`, error);
+    return { walkId, pointsSaved: false };
+  }
 }
 
 export function WalkScreen() {
@@ -111,6 +101,7 @@ export function WalkScreen() {
 
   const [isCheckingLocation, setIsCheckingLocation] = useState(false);
   const [isSavingWalk, setIsSavingWalk] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [initialGpsPosition, setInitialGpsPosition] = useState<GeolocationPosition>();
 
@@ -276,70 +267,75 @@ export function WalkScreen() {
 
     startRequestInFlightRef.current = false;
 
-    const start = startTime || new Date(Date.now() - duration * 1000).toISOString();
 
-    const end = new Date().toISOString();
+
+    const start = startTime || format(new Date(Date.now() - duration * 1000), "yyyy-MM-dd'T'HH:mm:ss.SSS");
+
+    const end = format(new Date(), "yyyy-MM-dd'T'HH:mm:ss.SSS");
 
     const distanceMeters = Math.max(0, Math.round(distance * 1000));
 
-    const averageSpeed = Math.max(0, Math.round(calcAverageSpeedKmh(distance, duration)));
-
-    let saved = false;
-
-    let walkId: number | undefined;
+    // 저장 시간은 시작·종료 시각 차이이므로 저장 속도도 같은 시간을 기준으로 계산한다.
+    const elapsedSeconds = (new Date(end).getTime() - new Date(start).getTime()) / 1000;
+    const averageSpeed = Math.max(0, Math.round(calcAverageSpeedKmh(distance, elapsedSeconds)));
 
     const savePayload = { distanceMeters, averageSpeed, start, end, path };
+    const savedWalks: { id: number; pet: PetDTO }[] = [];
+    const failures: string[] = [];
+    setSaveError(null);
 
     try {
-
       if (selectedPets.length === 0) {
-
-        Alert.alert("저장 실패", "선택된 반려견이 없습니다. 펫을 선택해 주세요.");
-
-      } else {
-
-        const savedWalks = await Promise.all(
-
-          selectedPets.map((entry) => saveWalkForPet(entry.pet, savePayload))
-
-        );
-
-        walkId = savedWalks[0]?.id;
-
-        saved = true;
-
+        setSaveError("선택된 반려견이 없어 저장하지 못했습니다.");
+        return;
       }
 
-    } catch (err) {
+      for (const { pet } of selectedPets) {
+        try {
+          const result = await saveWalkForPet(pet, savePayload);
+          if (!result.pointsSaved) {
+            failures.push(`${pet.petName}: 기록 #${result.walkId}은 생성됐지만 GPS 저장 완료를 확인하지 못했습니다.`);
+            continue;
+          }
+          savedWalks.push({ id: result.walkId, pet });
+        } catch (error) {
+          console.error(`Failed to create walk for pet ${pet.id}:`, error);
+          failures.push(`${pet.petName}: 산책 기록 생성을 확인하지 못했습니다. 산책 기록에서 확인해 주세요.`);
+        }
+      }
 
-      console.error("Failed to save walk on stop:", err);
+      if (savedWalks.length === 0) {
+        setSaveError(`저장을 완료한 반려동물이 없습니다. ${failures.join(" ")}`);
+        return;
+      }
 
-      Alert.alert("저장 실패", "산책 기록 저장 중 오류가 발생했습니다. 백엔드 서버를 확인해 주세요.");
+      // GPS 저장까지 완료된 산책만 분석한다. 대표 산책은 결과 화면에서 처리한다.
+      const [primaryWalk, ...otherWalks] = savedWalks;
+      for (const walk of otherWalks) {
+        try {
+          await createWalkReport(walk.id);
+        } catch (error) {
+          // AI 실패가 이미 저장된 산책의 성공 상태를 바꾸지 않는다.
+          console.error(`Failed to create walk report for walk ${walk.id}:`, error);
+        }
+      }
 
+      navigate(`/walk-result/${primaryWalk.id}`, {
+        state: {
+          duration,
+          distance: distance.toFixed(2),
+          path,
+          startTime,
+          pets: savedWalks.map((walk) => walk.pet),
+          saved: true,
+          walkId: primaryWalk.id,
+          saveWarning: failures.length > 0 ? failures.join(" ") : undefined,
+        },
+      });
+    } finally {
+      stopRequestInFlightRef.current = false;
+      setIsSavingWalk(false);
     }
-
-    navigate(walkId ? `/walk-result/${walkId}` : "/walk-result", {
-
-      state: {
-
-        duration,
-
-        distance: distance.toFixed(2),
-
-        path,
-
-        startTime,
-
-        pets: selectedPets.map((entry) => entry.pet),
-
-        saved,
-
-        walkId,
-
-      },
-
-    });
-
   };
 
   const handleTogglePause = () => {
@@ -393,11 +389,13 @@ export function WalkScreen() {
 
     }
 
+    setSaveError(null);
     setInitialGpsPosition(firstPosition);
 
     setIsWalking(true);
 
-    setStartTime(new Date().toISOString());
+    // 백엔드 LocalDateTime에는 시간대가 없으므로 기기의 로컬 시각을 전달한다.
+    setStartTime(format(new Date(), "yyyy-MM-dd'T'HH:mm:ss.SSS"));
 
     setDuration(0);
 
@@ -559,6 +557,11 @@ export function WalkScreen() {
       </View>
 
       <View style={classStyle("walk-screen__controls-container")}>
+        {saveError ? (
+          <Text accessibilityRole="alert" style={classStyle("walk-screen__selected-pet-text")}>
+            {saveError}
+          </Text>
+        ) : null}
 
         {!isWalking ? (
 
@@ -625,7 +628,7 @@ export function WalkScreen() {
 
         )}
 
-        {!isWalking && duration === 0 && (
+        {!isWalking && (duration === 0 || saveError) && (
 
           <TouchableOpacity
 

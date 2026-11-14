@@ -1,0 +1,25 @@
+@use "./variables" as *;
+
+// 기존 강도/경로 색상을 유지하며 모든 UI 선언을 SCSS에서 관리한다.
+$walk-level-colors: (
+  VERY_LOW: $color-info,
+  LOW: $color-text-secondary,
+  GOOD: $color-success,
+  HIGH: $color-warning,
+  VERY_HIGH: $color-error,
+);
+$walk-route-colors: (#1E88E5, #43A047, #E67E22, #8E44AD, #C0392B, #00897B);
+
+@mixin level-colors($property) {
+  @each $level, $color in $walk-level-colors {
+    &--#{$level} { #{$property}: $color; }
+  }
+}
+
+@mixin route-colors {
+  $index: 0;
+  @each $color in $walk-route-colors {
+    &--color-#{$index} { background-color: $color; }
+    $index: $index + 1;
+  }
+}

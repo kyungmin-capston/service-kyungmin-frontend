@@ -1,4 +1,5 @@
 @use "../abstracts" as *;
+@use "../abstracts/walk-presentation" as walk;
 
 .map-view {
   &__error-container {
@@ -82,4 +83,17 @@
     font-weight: $font-weight-semibold;
     color: $color-white;
   }
+}
+
+// CustomOverlay에는 클래스만 전달한다. 좌표/선 색상 등 SDK 옵션은 지도 코드에서 처리.
+.map-view__route-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  text-align: center;
+  line-height: 24px;
+  font-weight: $font-weight-bold;
+  color: $color-white;
+  border: 2px solid $color-white;
+  @include walk.route-colors;
 }

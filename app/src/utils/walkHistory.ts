@@ -1,12 +1,11 @@
 import type { DailyWalkSummary, PetWalkDailySummaryDTO, UserPetWalkDTO } from "@/types/walk";
-import { colors } from "@/styles";
 
 const WALK_LEVELS = {
-  VERY_LOW: { label: "매우 가벼움", color: colors.info },
-  LOW: { label: "가벼움", color: colors.textSecondary },
-  GOOD: { label: "보통", color: colors.success },
-  HIGH: { label: "높음", color: colors.warning },
-  VERY_HIGH: { label: "매우 높음", color: colors.error },
+  VERY_LOW: { label: "매우 가벼움" },
+  LOW: { label: "가벼움" },
+  GOOD: { label: "보통" },
+  HIGH: { label: "높음" },
+  VERY_HIGH: { label: "매우 높음" },
 } as const;
 
 /** 백엔드 평가값만 표시하며 누락되거나 알 수 없는 값은 평가하지 않는다. */
