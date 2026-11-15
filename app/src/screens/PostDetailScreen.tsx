@@ -13,6 +13,7 @@ import {
   getPost,
   getComments,
   createComment,
+  deleteComment,
   upsertPostReaction,
   deletePostReaction,
   deletePost,
@@ -26,6 +27,16 @@ import { nestComments, type CommentThread } from "@/utils/comments";
 import { getPostImageUrls } from "@/utils/imageUrl";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export function PostDetailScreen() {
   const { id } = useParams();
@@ -41,6 +52,9 @@ export function PostDetailScreen() {
   const [deleting, setDeleting] = useState(false);
   const [reactionSaving, setReactionSaving] = useState(false);
   const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
+  const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
+  const [commentDeleting, setCommentDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
   let cancelled = false; 
@@ -71,7 +85,7 @@ export function PostDetailScreen() {
       const communityRes = await getCommunity(communityId, {
         userId: getCurrentUserId(),
       });
-      
+
       const data = communityRes.data as any;
       const rank = data?.myRank ?? null;
       const joined = data?.joined === true;
@@ -187,6 +201,31 @@ export function PostDetailScreen() {
       alert("반응 취소에 실패했습니다.");
       return false;
     }
+  };
+
+  const isMyComment = (c: any) => 
+    String(c.userId ?? c.author?.id) === String(currentUserId);
+  
+  const closeDeleteModal = () => {
+    if (commentDeleting) return;
+    setDeleteTargetId(null);
+    setDeleteError("");
+  };
+
+  const handleConfirmDeleteComment = async () => {
+    if (deleteTargetId === null) return;
+    try {
+      setCommentDeleting(true);
+      setDeleteError("");
+      await deleteComment(Number(id), deleteTargetId);
+      setDeleteTargetId(null);
+      await loadComments();
+    } catch (error) {
+      console.error("Failed to delete comment:", error);
+      setDeleteError("댓글 삭제에 실패했습니다.");
+    } finally {
+      setCommentDeleting(false);
+    } 
   };
 
   const handleAddComment = async () => {
@@ -449,6 +488,17 @@ export function PostDetailScreen() {
                       {comment.author.name}
                     </Text>
                     <Text style={classStyle("post-detail-screen__comment-time")}>{comment.time}</Text>
+
+                    {isMyComment(comment) && (
+                      <TouchableOpacity
+                        onPress={(e) => {
+                          e.stopPropagation();
+                          setDeleteTargetId(comment.id);
+                        }}
+                      >
+                        <Text style={classStyle("post-detail-screen__comment-delete")}>삭제</Text>
+                      </TouchableOpacity>
+                    )}
                   </View>
                   <Text style={classStyle("post-detail-screen__comment-text")}>{comment.content}</Text>
                   <TouchableOpacity onPress={() => setReplyTo(comment.id)}>
@@ -469,6 +519,12 @@ export function PostDetailScreen() {
                         {reply.author.name}
                       </Text>
                       <Text style={classStyle("post-detail-screen__comment-time")}>{reply.time}</Text>
+
+                      {isMyComment(reply) && (
+                        <TouchableOpacity onPress={() => setDeleteTargetId(reply.id)}>
+                          <Text style={classStyle("post-detail-screen__comment-delete")}>삭제</Text>
+                        </TouchableOpacity>
+                      )}
                     </View>
                     <Text style={classStyle("post-detail-screen__comment-text")}>{reply.content}</Text>
                   </View>
@@ -512,6 +568,36 @@ export function PostDetailScreen() {
           </TouchableOpacity>
         </View>
       </View>
+      <AlertDialog 
+        open={deleteTargetId !== null} 
+        onOpenChange={(open) => {
+          if (!open) closeDeleteModal();
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>댓글 삭제</AlertDialogTitle>
+            <AlertDialogDescription>
+              이 댓글을 삭제하시겠습니까?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {deleteError ? (
+            <p style={{ color: "red", marginTop: 14 }}>{deleteError}</p>
+          ) : null}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={commentDeleting}>취소</AlertDialogCancel>
+            <AlertDialogAction 
+              disabled={commentDeleting}
+              onClick={(e) => {
+                e.preventDefault();
+                void handleConfirmDeleteComment();
+              }}
+            >
+              {commentDeleting ? "삭제 중..." : "삭제"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </View>
   );
 }
