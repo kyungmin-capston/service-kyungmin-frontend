@@ -32,7 +32,7 @@ const toDemoPet = (p: PetDTO): DemoPet => ({
   name: p.petName,
   emoji: "🐶",
   imageUrl: toImageDisplayUrl(p.petImage),
-  detail: p.petWeight != null ? `${p.petWeight}Kg` : "",
+  detail: p.petBreed || "",
 });
 
 const createMessage = (petId: number, role: ChatMessage["role"], content: string): ChatMessage => ({

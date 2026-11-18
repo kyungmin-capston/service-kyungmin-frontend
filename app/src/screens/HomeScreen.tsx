@@ -404,8 +404,8 @@ const breedOptions = ["선택 안 함", ...breedNames, "믹스견", OTHER_BREED_
                   {currentPet.petBirth && (
                     <Text style={classStyle("home-screen__dog-details")}>{formatPetBirthDisplay(currentPet.petBirth)}</Text>
                   )}
-                  {currentPet.petWeight && (
-                    <Text style={classStyle("home-screen__dog-details")}>{`${currentPet.petWeight}kg`}</Text>
+                  {currentPet.petBreed && (
+                    <Text style={classStyle("home-screen__dog-details")}>{currentPet.petBreed}</Text>
                   )}
                 </View>
               </TouchableOpacity>
