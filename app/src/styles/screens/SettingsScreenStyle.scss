@@ -19,6 +19,13 @@
     width: 60px;
     height: 60px;
     background-color: $color-primary-light;
+    overflow: hidden;
+  }
+
+  &__profile-avatar-image {
+    width: 60px;
+    height: 60px;
+    border-radius: 30px;
   }
 
   &__profile-info {

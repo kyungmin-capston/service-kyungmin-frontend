@@ -6,6 +6,7 @@ import {
   Switch,
   Modal,
   Pressable,
+  Image,
 } from "react-native";
 import { useNavigate } from "react-router";
 import axios from "axios";
@@ -26,6 +27,7 @@ import {
   clearStoredUser,
 } from "@/utils/authStorage";
 import { deleteUser } from "@/services/userServices";
+import { toImageDisplayUrl } from "@/utils/imageUrl";
 
 function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
@@ -50,6 +52,7 @@ export function SettingsScreen() {
   const [withdrawing, setWithdrawing] = useState(false);
   const [showWithdrawConfirm, setShowWithdrawConfirm] = useState(false);
   const stored = getStoredUser();
+  const profileImageUrl = toImageDisplayUrl(stored?.profileImage);
 
   const openWithdrawConfirm = () => {
     setWithdrawError(null);
@@ -120,7 +123,15 @@ export function SettingsScreen() {
 
       <View style={classStyle("settings-screen__profile-section")}>
         <View style={classStyle("settings-screen__profile-avatar")}>
-          <User size={32} color={colors.primary} />
+          {profileImageUrl ? (
+            <Image
+              source={{ uri: profileImageUrl }}
+              style={classStyle("settings-screen__profile-avatar-image")}
+              accessibilityLabel="프로필 사진"
+            />
+          ) : (
+            <User size={32} color={colors.primary} />
+          )}
         </View>
         <View style={classStyle("settings-screen__profile-info")}>
           <Text style={classStyle("settings-screen__profile-name")}>
