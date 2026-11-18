@@ -1,9 +1,9 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { Fragment, useEffect, useState, useCallback, useRef } from "react";
 import { View, Text } from "react-native";
 import { GoogleMap, useJsApiLoader, Polyline, Marker } from "@react-google-maps/api";
 import { colors } from "@/styles";
 import { classStyle } from "@/styles/classNames";
-import type { WalkPathPoint } from "@/types/walk";
+import type { WalkMapPath, WalkPathPoint } from "@/types/walk";
 import {
   haversineKm,
   isGpsAccuracyAcceptable,
@@ -23,6 +23,7 @@ interface MapViewProps {
   isWalkActive?: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
   initialPath?: WalkPathPoint[];
+  walkPaths?: WalkMapPath[];
   initialPosition?: GeolocationPosition;
 }
 
@@ -45,6 +46,7 @@ export function MapView({
   isWalkActive = false,
   onDistanceUpdate,
   initialPath,
+  walkPaths,
   initialPosition,
 }: MapViewProps) {
   const [currentLocation, setCurrentLocation] = useState<MapCoord>(defaultCenter);
@@ -165,6 +167,24 @@ export function MapView({
   }, [initialPath, isTracking, map]);
 
   useEffect(() => {
+    if (!map || walkPaths === undefined) return;
+    const points = walkPaths.flatMap((walk) => walk.points);
+    if (points.length === 0) return;
+    const first = points[0];
+    const hasDistinctLocation = points.some((point) =>
+      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, point.lat, point.lng))
+    );
+    if (hasDistinctLocation) {
+      const bounds = new google.maps.LatLngBounds();
+      points.forEach((point) => bounds.extend(point));
+      map.fitBounds(bounds, 40);
+    } else {
+      map.setZoom(16);
+      map.panTo(first);
+    }
+  }, [map, walkPaths]);
+
+  useEffect(() => {
     onDistanceUpdate?.(totalDistance, pathPoints);
   }, [totalDistance, pathPoints, onDistanceUpdate]);
 
@@ -203,7 +223,7 @@ export function MapView({
       )}
     <GoogleMap
       mapContainerClassName="map-view__google-map"
-      center={initialPath && initialPath.length > 0 ? undefined : currentLocation}
+      center={(initialPath && initialPath.length > 0) || walkPaths?.some((walk) => walk.points.length > 0) ? undefined : currentLocation}
       zoom={16}
       onLoad={onLoad}
       onUnmount={onUnmount}
@@ -214,7 +234,7 @@ export function MapView({
         fullscreenControl: false,
       }}
     >
-      {initialPath === undefined && <Marker position={currentLocation} />}
+      {initialPath === undefined && walkPaths === undefined && <Marker position={currentLocation} />}
 
       {initialPath && initialPath.length > 0 && (
         <>
@@ -235,7 +255,23 @@ export function MapView({
         </>
       )}
 
-      {path.length > 1 && (
+      {walkPaths?.map((walk) => (
+        <Fragment key={walk.walkId}>
+          {walk.points.length > 0 ? (
+            <Marker
+              position={walk.points[0]}
+              title={`${walk.order}번째 산책 출발`}
+              label={{ text: String(walk.order), color: colors.white }}
+              icon={{ path: google.maps.SymbolPath.CIRCLE, fillColor: walk.color, fillOpacity: 1, strokeColor: colors.white, strokeWeight: 2, scale: 14 }}
+            />
+          ) : null}
+          {walk.points.length > 1 ? (
+            <Polyline path={walk.points} options={{ strokeColor: walk.color, strokeOpacity: 0.9, strokeWeight: 4 }} />
+          ) : null}
+        </Fragment>
+      ))}
+
+      {walkPaths === undefined && path.length > 1 && (
         <Polyline
           path={path}
           options={{

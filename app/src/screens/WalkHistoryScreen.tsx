@@ -2,11 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle, PawPrint } from "lucide-react";
+<<<<<<< HEAD
 import { CroppedImage } from "@/components/common/CroppedImage";
 import type { PetWalkDailySummaryDTO, UserPetWalkDTO } from "@/types/walk";
+=======
+import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
+import type { PetWalkDailySummaryDTO, UserPetWalkDTO, WalkMapPath } from "@/types/walk";
+>>>>>>> dev
 import type { PetDTO } from "@/services/petServices";
-import { getUserPetWalksByPetId, getUserPetWalkSummary } from "@/services/walkServices";
+import { getUserPetWalk, getUserPetWalksByPetId, getUserPetWalkSummary } from "@/services/walkServices";
 import { getUserPets } from "@/services/petServices";
+import { KakaoMapView } from "@/components/common/KakaoMapView";
+import { MapView } from "@/components/common/MapView";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { toImageDisplayUrl } from "@/utils/imageUrl";
 import {
@@ -23,6 +30,8 @@ import {
 } from "@/utils/walkHistory";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
+
+const WALK_ROUTE_COLORS = ["#1E88E5", "#43A047", "#E67E22", "#8E44AD", "#C0392B", "#00897B"];
 
 export function WalkHistoryScreen() {
   const navigate = useNavigate();
@@ -58,6 +67,16 @@ export function WalkHistoryScreen() {
   const [walksLoading, setWalksLoading] = useState(true);
   const [walksError, setWalksError] = useState(false);
   const [walksReloadToken, setWalksReloadToken] = useState(0);
+  const routeCacheRef = useRef(new Map<number, Promise<WalkMapPath["points"]>>());
+  const [routeData, setRouteData] = useState<{
+    petId: number;
+    date: string;
+    walkIds: string;
+    paths: WalkMapPath[];
+    failed: boolean;
+  } | null>(null);
+  const [routesLoading, setRoutesLoading] = useState(false);
+  const [routesRetryToken, setRoutesRetryToken] = useState(0);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
@@ -209,6 +228,9 @@ export function WalkHistoryScreen() {
     ? walks.filter((walk) => Number(walk.petId) === selectedPetId && getWalkDateKey(walk) === selectedDateKey)
         .sort((a, b) => (a.startAt ?? "").localeCompare(b.startAt ?? "") || a.id - b.id)
     : [];
+  const selectedWalkIds = selectedWalks.map((walk) => walk.id).join(",");
+  const visibleRouteData = routeData?.petId === selectedPetId &&
+    routeData.date === selectedDateKey && routeData.walkIds === selectedWalkIds ? routeData : null;
   const petImageUrl = toImageDisplayUrl(selectedPet?.petImage);
 
   // 날짜를 선택할 때마다 다시 요청하지 않고 반려동물별 목록을 화면에서 거른다.
@@ -236,6 +258,50 @@ export function WalkHistoryScreen() {
 
     return () => { active = false; };
   }, [selectedPetId, walksReloadToken]);
+
+  useEffect(() => {
+    if (!selectedPetId || walksPetId !== selectedPetId || walksLoading || walksError) {
+      setRouteData(null);
+      return;
+    }
+    let active = true;
+    const petId = selectedPetId;
+    const date = selectedDateKey;
+    setRoutesLoading(true);
+    setRouteData(null);
+
+    // 목록에는 GPS 포인트가 없으므로 선택한 날짜의 상세만 조회하고 재선택 시 재사용한다.
+    const getCachedPath = (walkId: number) => {
+      const cached = routeCacheRef.current.get(walkId);
+      if (cached) return cached;
+      const request = getUserPetWalk(walkId).then(({ data }) => {
+        if (data.walkId !== walkId || Number(data.petId) !== petId ||
+            (data.walkDate ?? data.startAt?.slice(0, 10)) !== date) {
+          throw new Error("Unexpected walk detail response");
+        }
+        return (data.points ?? [])
+          .filter((point) => Number.isFinite(point.latitude) && Number.isFinite(point.longitude) &&
+            Math.abs(point.latitude) <= 90 && Math.abs(point.longitude) <= 180)
+          .sort((a, b) => a.id - b.id)
+          .map((point) => ({ lat: point.latitude, lng: point.longitude }));
+      }).catch((error) => {
+        routeCacheRef.current.delete(walkId);
+        throw error;
+      });
+      routeCacheRef.current.set(walkId, request);
+      return request;
+    };
+
+    void Promise.allSettled(selectedWalks.map((walk) => getCachedPath(walk.id))).then((results) => {
+      if (!active) return;
+      const paths = results.flatMap((result, index) => result.status === "fulfilled"
+        ? [{ walkId: selectedWalks[index].id, order: index + 1, color: WALK_ROUTE_COLORS[index % WALK_ROUTE_COLORS.length], points: result.value }]
+        : []);
+      setRouteData({ petId, date, walkIds: selectedWalkIds, paths, failed: results.some((result) => result.status === "rejected") });
+      setRoutesLoading(false);
+    });
+    return () => { active = false; };
+  }, [selectedPetId, selectedDateKey, selectedWalkIds, walksPetId, walksLoading, walksError, routesRetryToken]);
 
   const getWalkFeedback = () => {
     if ((selectedDayData?.walkCount ?? 0) === 0) {
@@ -387,11 +453,11 @@ export function WalkHistoryScreen() {
                     <View style={classStyle("walk-history-screen__bar-container")}>
                       {item.walkDistance > 0 ? (
                         <View
-                          style={[
-                            classStyle("walk-history-screen__walk-bar"),
-                            { height: getWalkDistanceBarHeight(item.walkDistance, maxDistance) },
-                            { backgroundColor: getWalkLevelDisplay(item.walkData?.intensityLevel)?.color ?? colors.backgroundBeige },
-                          ]}
+                          style={classStyle(
+                            "walk-history-screen__walk-bar",
+                            `walk-history-screen__walk-bar--height-${Math.round(getWalkDistanceBarHeight(item.walkDistance, maxDistance))}`,
+                            getWalkLevelDisplay(item.walkData?.intensityLevel) && `walk-history-screen__walk-bar--${item.walkData?.intensityLevel}`,
+                          )}
                         />
                       ) : null}
                     </View>
@@ -400,10 +466,10 @@ export function WalkHistoryScreen() {
                       selectedDate === item.date && "walk-history-screen__date-badge-active",
                     )}>
                       <Text
-                        style={[
-                          classStyle("walk-history-screen__date-text"),
-                          selectedDate === item.date ? classStyle("walk-history-screen__date-text-active") : null,
-                        ]}
+                        style={classStyle(
+                          "walk-history-screen__date-text",
+                          selectedDate === item.date && "walk-history-screen__date-text-active",
+                        )}
                       >
                         {item.date}
                       </Text>
@@ -453,6 +519,52 @@ export function WalkHistoryScreen() {
                 </Text>
               ) : null}
             </View>
+
+            {selectedWalks.length > 0 && !walksLoading && !walksError ? (
+              <View style={classStyle("walk-history-screen__route-section")}>
+                <Text style={classStyle("walk-history-screen__section-title")}>선택한 날짜의 산책 경로</Text>
+                {routesLoading || !visibleRouteData ? (
+                  <Text style={classStyle("walk-history-screen__list-status-text")}>산책 경로를 불러오는 중...</Text>
+                ) : (
+                  <>
+                    {visibleRouteData.failed ? (
+                      <View style={classStyle("walk-history-screen__status-card")}>
+                        <Text style={classStyle("walk-history-screen__error-text")}>{visibleRouteData.paths.length > 0 ? "일부 산책 경로를 불러오지 못했습니다." : "산책 경로를 불러오지 못했습니다."}</Text>
+                        <TouchableOpacity style={classStyle("walk-history-screen__retry-button")} onPress={() => setRoutesRetryToken((value) => value + 1)}>
+                          <Text style={classStyle("walk-history-screen__retry-button-text")}>다시 시도</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ) : null}
+                    {visibleRouteData.paths.some((walk) => walk.points.length > 0) ? (
+                      <View style={classStyle("walk-history-screen__route-map")}>
+                        {import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
+                          <KakaoMapView isTracking={false} walkPaths={visibleRouteData.paths} />
+                        ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+                          <MapView isTracking={false} walkPaths={visibleRouteData.paths} />
+                        ) : (
+                          <Text style={classStyle("walk-history-screen__list-status-text")}>지도 API 키가 설정되지 않았습니다.</Text>
+                        )}
+                      </View>
+                    ) : !visibleRouteData.failed ? (
+                      <Text style={classStyle("walk-history-screen__list-status-text")}>저장된 GPS 경로가 없어요.</Text>
+                    ) : null}
+                    <View style={classStyle("walk-history-screen__route-legend")}>
+                      {selectedWalks.map((walk, index) => {
+                        const route = visibleRouteData.paths.find((path) => path.walkId === walk.id);
+                        return (
+                          <View key={walk.id} style={classStyle("walk-history-screen__route-legend-item")}>
+                            <View style={classStyle("walk-history-screen__route-swatch", `walk-history-screen__route-swatch--color-${index % WALK_ROUTE_COLORS.length}`)} />
+                            <Text style={classStyle("walk-history-screen__route-legend-text")}>
+                              {`${index + 1}번째 산책 · ${formatWalkStartTime(walk.startAt)}${!route ? " · 불러오기 실패" : route.points.length === 0 ? " · GPS 경로 없음" : ""}`}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  </>
+                )}
+              </View>
+            ) : null}
 
             <View style={classStyle("walk-history-screen__walk-list-section")}>
               <Text style={classStyle("walk-history-screen__section-title")}>상세 산책 기록</Text>
@@ -505,10 +617,10 @@ export function WalkHistoryScreen() {
                           </View>
                           {walkLevel ? (
                             <Text
-                              style={[
-                                classStyle("walk-history-screen__walk-level-badge"),
-                                { color: walkLevel.color, borderColor: walkLevel.color },
-                              ]}
+                              style={classStyle(
+                                "walk-history-screen__walk-level-badge",
+                                `walk-history-screen__walk-level-badge--${walk.level}`,
+                              )}
                               accessibilityLabel={`산책 강도 ${walkLevel.label}`}
                             >
                               {walkLevel.label}

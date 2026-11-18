@@ -322,6 +322,13 @@
     font-weight: $font-weight-medium;
   }
 
+  &__comment-delete {
+    margin-left: auto;
+    font-size: $font-size-sm;
+    color: $color-primary;
+    font-weight: $font-weight-medium;
+  }
+
   &__input-container {
     margin-bottom: $spacing-lg;
   }

@@ -10,7 +10,6 @@ import {
 } from "react-native";
 import {
   ChevronDown,
-  CircleHelp,
   MessageCircle,
   PawPrint,
   Plus,
@@ -19,10 +18,19 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { DEMO_PETS, getMockAiReply, SUGGESTED_QUESTIONS } from "@/services/aiMockService";
+import { SUGGESTED_QUESTIONS } from "@/services/aiMockService";
+import { createAiSession, sendAiMessage, getUserPets, type PetDTO } from "@/services";
+import { getCurrentUserId }  from "@/utils/authStorage";
 import type { ChatMessage, DemoPet } from "@/types/ai";
 import { chatPalette } from "@/styles";
 import { classStyle } from "@/styles/classNames";
+
+const toDemoPet = (p: PetDTO): DemoPet => ({
+  id: p.id,
+  name: p.petName,
+  emoji: "🐶",
+  detail: p.petWeight != null ? `${p.petWeight}Kg` : "등록된 반려동물",
+});
 
 const createMessage = (petId: number, role: ChatMessage["role"], content: string): ChatMessage => ({
   id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
@@ -34,7 +42,9 @@ const createMessage = (petId: number, role: ChatMessage["role"], content: string
 
 /** Front-end-only chatbot prototype. Does not require Docker, PostgreSQL or an API key. */
 export function AIScreen() {
-  const [selectedPetId, setSelectedPetId] = useState(DEMO_PETS[0].id);
+  const [pets, setPets] = useState<DemoPet[]>([]);
+  const [petsLoading, setPetsLoading] = useState(true);
+  const [selectedPetId, setSelectedPetId] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -43,8 +53,9 @@ export function AIScreen() {
   const busyRef = useRef(false);
   const generationRef = useRef(0);
   const mountedRef = useRef(true);
+  const sessionRef = useRef<number | null>(null);
 
-  const pet = DEMO_PETS.find((item) => item.id === selectedPetId) ?? DEMO_PETS[0];
+  const pet = pets.find((item) => item.id === selectedPetId) ?? null;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -54,8 +65,32 @@ export function AIScreen() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    const loadPets = async () => {
+      try {
+        const userId = getCurrentUserId();
+        if (!userId) return;
+        const res = await getUserPets(userId);
+        if (cancelled) return;
+        const list = res.data.map(toDemoPet);
+        setPets(list);
+        setSelectedPetId((current) => current ?? list[0]?.id ?? null);
+      } catch (error) {
+        console.error("Failed to load pets:", error);
+      } finally {
+        if (!cancelled) setPetsLoading(false);
+      }      
+    };
+    void loadPets();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const resetConversation = useCallback((petId: number) => {
     generationRef.current += 1; // Ignore a pending reply from the previous conversation.
+    sessionRef.current = null;
     busyRef.current = false;
     setSelectedPetId(petId);
     setMessages([]);
@@ -66,7 +101,7 @@ export function AIScreen() {
 
   const sendMessage = useCallback(async (rawText: string) => {
     const text = rawText.trim();
-    if (!text || busyRef.current) return;
+    if (!text || busyRef.current || !pet) return;
 
     busyRef.current = true;
     const thisGeneration = ++generationRef.current;
@@ -77,14 +112,20 @@ export function AIScreen() {
     Keyboard.dismiss();
 
     try {
-      const reply = await getMockAiReply(thisPet, text);
+      let sessionId = sessionRef.current;
+      if (sessionId === null) {
+        sessionId = await createAiSession(thisPet.id);
+        if (!mountedRef.current || generationRef.current !== thisGeneration) return;
+        sessionRef.current = sessionId;
+      }
+      const reply = await sendAiMessage(sessionId, text);
       if (!mountedRef.current || generationRef.current !== thisGeneration) return;
       setMessages((current) => [...current, createMessage(thisPet.id, "assistant", reply)]);
     } catch {
       if (!mountedRef.current || generationRef.current !== thisGeneration) return;
       setMessages((current) => [
         ...current,
-        createMessage(thisPet.id, "assistant", "데모 답변을 표시하지 못했어요. 다시 시도해 주세요."),
+        createMessage(thisPet.id, "assistant", "답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요."),
       ]);
     } finally {
       if (mountedRef.current && generationRef.current === thisGeneration) {
@@ -93,6 +134,25 @@ export function AIScreen() {
       }
     }
   }, [pet]);
+
+  if (petsLoading) {
+    return (
+      <View style={classStyle("ai-screen__container")}>
+        <Text style={classStyle("ai-screen__welcome-description")}>반려동물 정보를 불러오는 중...</Text>
+      </View>
+    );
+  }
+
+  if (!pet) {
+    return (
+      <View style={classStyle("ai-screen__container")}>
+        <Text style={classStyle("ai-screen__welcome-title")}>등록된 반려동물이 없어요. 먼저 반려동물을 등록해 주세요.</Text>
+        <Text style={classStyle("ai-screen__welcome-description")}>
+          반려동물을 등록한 후 AI 건강 도우미를 이용할 수 있어요.
+        </Text>
+      </View>
+    );
+  }
 
   const hasMessages = messages.length > 0;
 
@@ -106,7 +166,6 @@ export function AIScreen() {
           <Text style={classStyle("ai-screen-header-title")}>AI 건강 도우미</Text>
           <Text style={classStyle("ai-screen-header-subtitle")}>반려동물과 함께하는 건강한 일상</Text>
         </View>
-        <View style={classStyle("ai-screen-demo-badge")}><Text style={classStyle("ai-screen-demo-badge-text")}>DEMO</Text></View>
       </View>
 
       <View style={classStyle("ai-screen__pet-area")}>
@@ -126,7 +185,7 @@ export function AIScreen() {
         </TouchableOpacity>
         {pickerOpen && (
           <View style={classStyle("ai-screen__picker")}>
-            {DEMO_PETS.map((candidate) => (
+            {pets.map((candidate) => (
               <TouchableOpacity
                 key={candidate.id}
                 onPress={() => resetConversation(candidate.id)}
@@ -146,11 +205,6 @@ export function AIScreen() {
             ))}
           </View>
         )}
-      </View>
-
-      <View style={classStyle("ai-screen__demo-notice")}>
-        <CircleHelp size={14} color={chatPalette.noticeText} />
-        <Text style={classStyle("ai-screen__demo-notice-text")}>현재 시연용 화면입니다. 실제 DB 및 AI와 연결되지 않았습니다.</Text>
       </View>
 
       <ScrollView
@@ -218,7 +272,7 @@ export function AIScreen() {
             <View style={classStyle("ai-screen__bot-avatar-small")}><Sparkles size={14} color={chatPalette.green} /></View>
             <View style={classStyle("ai-screen__loading-bubble")}>
               <ActivityIndicator size="small" color={chatPalette.green} />
-              <Text style={classStyle("ai-screen__loading-text")}>데모 답변을 준비하고 있어요...</Text>
+              <Text style={classStyle("ai-screen__loading-text")}>답변을 준비하고 있어요...</Text>
             </View>
           </View>
         )}
