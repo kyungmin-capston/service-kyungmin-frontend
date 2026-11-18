@@ -3,6 +3,7 @@ export interface UserDTO {
   id: number;
   userName: string;
   userNickname: string;
+  profileImage?: string | null;
   userEmail: string | null;
   userPermission: string;
   region: string | null;

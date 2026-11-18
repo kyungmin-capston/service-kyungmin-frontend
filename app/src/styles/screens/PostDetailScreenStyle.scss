@@ -2,7 +2,7 @@
 
 .post-detail-screen {
   &__container {
-    @include screen-container($color-background);
+    @include screen-container($color-background-cream);
   }
 
   &__edit-button {
@@ -27,31 +27,48 @@
 
   &__content {
     flex: 1;
+    padding-top: $spacing-md;
   }
 
   &__post-card {
     padding: $spacing-lg;
+    margin-inline: $spacing-lg;
+    margin-bottom: $spacing-md;
+    border-radius: $border-radius-xl;
+    border-width: 1px;
+    border-color: $color-gray-200;
     background-color: $color-white;
-    border-bottom-width: 1px;
-    border-bottom-color: $color-gray-200;
+    box-shadow: $shadow-card;
   }
 
   &__post-header {
-    flex-direction: row;
-    align-items: flex-start;
-    margin-bottom: $spacing-sm;
+    @include flex-row-center($spacing-md);
+    margin-bottom: $spacing-lg;
   }
 
-  &__avatar {
-    border-radius: $border-radius-xxl;
+  &__author-avatar {
+    flex-shrink: 0;
+    border-radius: $border-radius-full;
     width: 40px;
     height: 40px;
-    background-color: $color-gray-200;
+    overflow: hidden;
+    background-color: $color-accent-yellow-light;
+  }
+
+  &__author-avatar-fallback {
+    @include flex-center;
+  }
+
+  &__author-avatar-text {
+    font-size: $font-size-base;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
   }
 
   &__post-header-text {
     flex: 1;
-    gap: 2px;
+    gap: $spacing-xs;
+    min-width: 0;
   }
 
   &__author-name {
@@ -81,16 +98,54 @@
   }
 
   &__post-views {
+    @include flex-row-center($spacing-xs);
+    flex-shrink: 0;
+    border-radius: $border-radius-full;
+    padding-inline: $spacing-sm;
+    padding-block: $spacing-xs;
+    background-color: $color-gray-50;
+  }
+
+  &__post-views-text {
     font-size: $font-size-sm;
     color: $color-text-tertiary;
     line-height: 16px;
   }
 
+  &__post-title {
+    flex: 1;
+    min-width: 0;
+    font-size: $font-size-2xl;
+    font-weight: $font-weight-bold;
+    line-height: 26px;
+    color: $color-text-primary;
+  }
+
+  &__title-row {
+    @include flex-row-center($spacing-sm);
+    margin-bottom: $spacing-md;
+  }
+
+  &__category-badge {
+    flex-shrink: 0;
+    max-width: 92px;
+    border-radius: $border-radius-full;
+    padding-inline: $spacing-sm;
+    padding-block: 3px;
+    background-color: $color-primary-light;
+  }
+
+  &__category-badge-text {
+    font-size: $font-size-xs;
+    font-weight: $font-weight-medium;
+    color: $color-primary;
+  }
+
   &__post-content {
     font-size: $font-size-lg;
-    line-height: 22px;
+    line-height: 24px;
     color: $color-text-primary;
-    margin-bottom: $spacing-md;
+    margin-bottom: $spacing-lg;
   }
 
   &__post-images {
@@ -106,15 +161,18 @@
   }
 
   &__vote-container {
-    @include flex-row($spacing-lg);
-    @include flex-center;
-    margin-top: $spacing-sm;
+    @include flex-row-center($spacing-md);
+    justify-content: center;
+    border-top-width: 1px;
+    border-top-color: $color-gray-100;
+    padding-top: $spacing-lg;
+    margin-top: $spacing-md;
   }
 
   &__vote-button {
-    @include flex-row-center($border-radius-sm);
-    border-radius: $border-radius-xxl;
-    padding-inline: $spacing-lg;
+    @include flex-row-center($spacing-xs);
+    border-radius: $border-radius-full;
+    padding-inline: $spacing-md;
     padding-block: $spacing-sm;
   }
 
@@ -144,10 +202,49 @@
     color: $color-text-primary;
   }
 
+  &__vote-label {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text-secondary;
+  }
+
   &__comments-section {
-    padding: $spacing-lg;
+    padding-inline: $spacing-lg;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__related-section {
+    margin-inline: 0;
+    margin-bottom: $spacing-lg;
+  }
+
+  &__related-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
+    margin-bottom: $spacing-sm;
+    margin-inline: $spacing-lg;
+  }
+
+  &__related-row-current {
+    background-color: $color-accent-yellow-light;
+  }
+
+  &__current-post-label {
+    flex-shrink: 0;
+    border-radius: $border-radius-full;
+    padding-inline: $spacing-xs;
+    padding-block: 2px;
+    font-size: $font-size-2xs;
+    font-weight: $font-weight-semibold;
+    color: $color-primary;
     background-color: $color-white;
-    margin-top: $spacing-sm;
+  }
+
+  &__related-empty {
+    padding-block: $spacing-md;
+    font-size: $font-size-sm;
+    color: $color-text-tertiary;
   }
 
   &__comments-title {
@@ -159,13 +256,17 @@
 
   &__comment-card {
     flex-direction: row;
-    margin-bottom: $spacing-lg;
+    padding-bottom: $spacing-md;
+    margin-bottom: $spacing-md;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-100;
   }
 
   &__reply-card {
     flex-direction: row;
-    margin-bottom: $spacing-lg;
-    margin-left: 40px;
+    padding-bottom: $spacing-md;
+    margin-bottom: $spacing-md;
+    margin-left: $spacing-xxl;
   }
 
   &__comment-avatar {
@@ -173,6 +274,18 @@
     width: 32px;
     height: 32px;
     background-color: $color-gray-200;
+  }
+
+  &__comment-avatar-fallback {
+    @include flex-center;
+    border-radius: $border-radius-full;
+    background-color: $color-accent-yellow-light;
+  }
+
+  &__comment-avatar-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-primary;
   }
 
   &__comment-content {
@@ -210,10 +323,7 @@
   }
 
   &__input-container {
-    padding: $spacing-md;
-    background-color: $color-white;
-    border-top-width: 1px;
-    border-top-color: $color-gray-200;
+    margin-bottom: $spacing-lg;
   }
 
   &__reply-indicator {
@@ -242,18 +352,17 @@
   &__input {
     border-radius: $border-radius-xxl;
     padding-inline: $spacing-lg;
-    padding-block: 10px;
+    padding-top: 16px;
     flex: 1;
     background-color: $color-background;
-    font-size: $font-size-base;
-    max-height: 100px;
+    font-size: $font-size-md;
+    line-height: 15px;
+    min-height: 30px;
+    max-height: 80px;
   }
 
   &__send-button {
-    padding: $spacing-sm;
+    padding: $spacing-xs;
   }
 
-  &__post-title-text {
-    font-weight: $font-weight-semibold;
-  }
 }

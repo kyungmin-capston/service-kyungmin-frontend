@@ -198,7 +198,7 @@ export function BoardScreen() {
 
   const handleOpenPost = (postId: number) => {
     if (blockDetailIfNotMember()) return;
-    navigate(`/post/${postId}`);
+    navigate(`/post/${postId}`, { state: { postListSource: "community" } });
   };
 
   const refreshMembership = async (cid: number) => {

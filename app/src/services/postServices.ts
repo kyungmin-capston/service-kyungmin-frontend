@@ -13,6 +13,46 @@ import type {
 export const getPosts = (params?: PostSearchParams) =>
   client.get<PostSearchResultDTO>("/api/posts", { params });
 
+/** 인기글 점수(좋아요 × 10 + 조회수)가 100 이상인 글을 점수순으로 반환한다. */
+export const getPopularPosts = async (communityId?: number): Promise<PostDTO[]> => {
+  const pageSize = 100;
+  const firstPage = await getPosts({
+    ...(communityId != null ? { communityId } : {}),
+    sortType: "MOST_LIKED",
+    limit: pageSize,
+    offset: 0,
+  });
+  const pageCount = Math.ceil(firstPage.data.totalCount / pageSize);
+  const pages = [firstPage.data.items ?? []];
+
+  for (let pageStart = 1; pageStart < pageCount; pageStart += 5) {
+    const batch = await Promise.all(
+      Array.from(
+        { length: Math.min(5, pageCount - pageStart) },
+        (_, index) =>
+          getPosts({
+            ...(communityId != null ? { communityId } : {}),
+            sortType: "MOST_LIKED",
+            limit: pageSize,
+            offset: (pageStart + index) * pageSize,
+          }).then((response) => response.data.items ?? []),
+      ),
+    );
+    pages.push(...batch);
+  }
+
+  return pages
+    .flat()
+    .filter((post) => Number(post.likeCount ?? 0) * 10 + post.viewCount >= 100)
+    .sort((a, b) => {
+      const scoreDifference =
+        (Number(b.likeCount ?? 0) * 10 + b.viewCount) -
+        (Number(a.likeCount ?? 0) * 10 + a.viewCount);
+      if (scoreDifference !== 0) return scoreDifference;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+};
+
 /** 게시글 단건 (GET /api/posts/:id) */
 export const getPost = (id: number, userId?: number) =>
   client.get<PostDTO>(`/api/posts/${id}`, {

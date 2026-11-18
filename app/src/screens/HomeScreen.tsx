@@ -11,7 +11,7 @@ import { useNavigate } from "react-router";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import {
-  searchCommunities, toggleCommunityLike, getPosts, getRegions, getRegionDetails,
+  searchCommunities, toggleCommunityLike, getPopularPosts, getRegions, getRegionDetails,
   createPet, updatePet, deletePet, getUserPets
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
@@ -153,9 +153,9 @@ export function HomeScreen() {
 
   const loadPopularPosts = async () => {
     try {
-      const res = await getPosts({ limit: 4, offset: 0, sortType: "MOST_LIKED" });
+      const posts = await getPopularPosts();
       setPopularPosts(
-        (res.data.items ?? []).map((p) => ({
+        posts.slice(0, 10).map((p) => ({
           id: p.id,
           title: p.title ?? p.content ?? "",
           author: p.authorNickname?.trim() || `사용자 ${p.userId}`,
@@ -166,7 +166,9 @@ export function HomeScreen() {
           createdAt: formatPostDate(p.createdAt),
         }))
       );
-    } catch {}
+    } catch (error) {
+      console.error("Failed to load popular posts:", error);
+    }
   };
 
   const handleLike = async (communityId: number) => {
@@ -462,7 +464,7 @@ export function HomeScreen() {
               <TouchableOpacity
                 key={post.id}
                 style={classStyle("home-screen__post-row", "home-screen__post-card")}
-                onPress={() => navigate(`/post/${post.id}`)}
+                onPress={() => navigate(`/post/${post.id}?source=popular`, { state: { postListSource: "popular" } })}
               >
                 <View style={classStyle("home-screen__post-column", "home-screen__post-title-column", "home-screen__post-title-cell")}>
                   {post.image ? <ImageIcon size={13} color={colors.textTertiary} /> : null}

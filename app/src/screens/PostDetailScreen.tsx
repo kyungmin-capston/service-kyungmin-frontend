@@ -7,8 +7,8 @@ import {
   Image,
   TextInput,
 } from "react-native";
-import { useParams, useNavigate } from "react-router";
-import { ArrowLeft, Pencil, Send, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
+import { useParams, useNavigate, useLocation } from "react-router";
+import { ArrowLeft, Eye, Pencil, Send, ThumbsDown, ThumbsUp, Trash2 } from "lucide-react";
 import {
   getPost,
   getComments,
@@ -17,20 +17,33 @@ import {
   deletePostReaction,
   deletePost,
   getCommunity,
+  getCategory,
+  getPosts,
+  getPopularPosts,
+  getUser,
 } from "@/services";
 import type { PostDTO } from "@/types/post";
 import type { MemberRank } from "@/types/community";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { canDeletePost } from "@/utils/community";
-import { nestComments, type CommentThread } from "@/utils/comments";
-import { getPostImageUrls } from "@/utils/imageUrl";
+import { nestComments, type CommentAuthorProfile, type CommentThread } from "@/utils/comments";
+import { getPostImageUrls, toImageDisplayUrl } from "@/utils/imageUrl";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
+import { Pagination } from "@/components/common";
 
 export function PostDetailScreen() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [post, setPost] = useState<PostDTO | null>(null);
+  const [authorProfileImage, setAuthorProfileImage] = useState<string | null>(null);
+  const [relatedPosts, setRelatedPosts] = useState<PostDTO[]>([]);
+  const [allPopularPosts, setAllPopularPosts] = useState<PostDTO[]>([]);
+  const [relatedPostsPage, setRelatedPostsPage] = useState(1);
+  const [relatedPostsTotalPages, setRelatedPostsTotalPages] = useState(1);
+  const [relatedPostsLoading, setRelatedPostsLoading] = useState(false);
+  const [categoryName, setCategoryName] = useState("");
   const [comments, setComments] = useState<CommentThread[]>([]);
   const [newComment, setNewComment] = useState("");
   const [replyTo, setReplyTo] = useState<number | null>(null);
@@ -41,14 +54,93 @@ export function PostDetailScreen() {
   const [deleting, setDeleting] = useState(false);
   const [reactionSaving, setReactionSaving] = useState(false);
   const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
+  const statePostListSource =
+    (location.state as { postListSource?: "popular" | "community" } | null)?.postListSource;
+  const postListSource =
+    new URLSearchParams(location.search).get("source") === "popular"
+      ? "popular"
+      : statePostListSource ?? "community";
 
   useEffect(() => {
+    setCategoryName("");
     setLikes(0);
     setDislikes(0);
     setUserVote(null);
     loadPost();
     loadComments();
   }, [id]);
+
+  useEffect(() => {
+    let active = true;
+    const loadPopularPosts = async () => {
+      if (postListSource !== "popular") {
+        setAllPopularPosts([]);
+        return;
+      }
+      try {
+        setRelatedPostsLoading(true);
+        const posts = await getPopularPosts();
+        if (active) setAllPopularPosts(posts);
+      } catch (error) {
+        console.error("Failed to load popular posts:", error);
+        if (active) {
+          setAllPopularPosts([]);
+        }
+      } finally {
+        if (active) setRelatedPostsLoading(false);
+      }
+    };
+    void loadPopularPosts();
+    return () => {
+      active = false;
+    };
+  }, [postListSource]);
+
+  useEffect(() => {
+    if (postListSource !== "popular") return;
+    const pageSize = 10;
+    setRelatedPostsTotalPages(Math.max(1, Math.ceil(allPopularPosts.length / pageSize)));
+    setRelatedPosts(
+      allPopularPosts.slice((relatedPostsPage - 1) * pageSize, relatedPostsPage * pageSize),
+    );
+  }, [allPopularPosts, postListSource, relatedPostsPage]);
+
+  useEffect(() => {
+    if (!post || postListSource !== "community") return;
+    let active = true;
+    const loadCommunityPosts = async () => {
+      try {
+        setRelatedPostsLoading(true);
+        const pageSize = 10;
+        const res = await getPosts({
+          communityId: post.communityId,
+          sortType: "LATEST",
+          limit: pageSize,
+          offset: (relatedPostsPage - 1) * pageSize,
+        });
+        if (active) {
+          setRelatedPosts(res.data.items ?? []);
+          setRelatedPostsTotalPages(Math.max(1, Math.ceil(res.data.totalCount / pageSize)));
+        }
+      } catch (error) {
+        console.error("Failed to load community posts:", error);
+        if (active) {
+          setRelatedPosts([]);
+          setRelatedPostsTotalPages(1);
+        }
+      } finally {
+        if (active) setRelatedPostsLoading(false);
+      }
+    };
+    void loadCommunityPosts();
+    return () => {
+      active = false;
+    };
+  }, [post?.communityId, postListSource, relatedPostsPage]);
+
+  useEffect(() => {
+    setRelatedPostsPage(1);
+  }, [id, postListSource]);
 
   const applyReactionState = (data: PostDTO) => {
     setLikes(data.likeCount ?? 0);
@@ -69,6 +161,19 @@ export function PostDetailScreen() {
       setPost(res.data);
       applyReactionState(res.data);
       try {
+        const userRes = await getUser(res.data.userId);
+        setAuthorProfileImage(toImageDisplayUrl(userRes.data.profileImage));
+      } catch (error) {
+        console.error("Failed to load post author profile:", error);
+        setAuthorProfileImage(null);
+      }
+      try {
+        const categoryRes = await getCategory(res.data.categoryId, res.data.communityId);
+        setCategoryName(categoryRes.data.name);
+      } catch (error) {
+        console.error("Failed to load post category:", error);
+      }
+      try {
         const communityRes = await getCommunity(res.data.communityId, {
           userId: getCurrentUserId(),
         });
@@ -86,7 +191,20 @@ export function PostDetailScreen() {
   const loadComments = async () => {
     try {
       const res = await getComments(Number(id));
-      setComments(nestComments(res.data));
+      const userIds = [...new Set(res.data.map((comment) => comment.userId))];
+      const authorProfiles = new Map<number, CommentAuthorProfile>();
+      await Promise.all(userIds.map(async (userId) => {
+        try {
+          const userRes = await getUser(userId);
+          authorProfiles.set(userId, {
+            name: userRes.data.userNickname?.trim() || `사용자 ${userId}`,
+            avatar: toImageDisplayUrl(userRes.data.profileImage) ?? "",
+          });
+        } catch (error) {
+          console.error(`Failed to load comment author ${userId}:`, error);
+        }
+      }));
+      setComments(nestComments(res.data, authorProfiles));
     } catch (error) {
       console.error("Failed to load comments:", error);
     }
@@ -110,6 +228,7 @@ export function PostDetailScreen() {
 
   const postImageUrls = getPostImageUrls(post);
   const currentUserId = getCurrentUserId();
+  const authorName = post.authorNickname?.trim() || `사용자 ${post.userId}`;
   const isAuthor = post.userId === currentUserId;
   const canDelete = canDeletePost(post.userId, currentUserId, myCommunityRank);
 
@@ -285,7 +404,7 @@ export function PostDetailScreen() {
             {isAuthor ? (
               <TouchableOpacity
                 style={classStyle("post-detail-header-action-button-edit")}
-                onPress={() => navigate(`/post/${post.id}/edit`)}
+                onPress={() => navigate(`/post/${post.id}/edit`, { state: location.state })}
                 disabled={deleting}
               >
                 <Pencil size={22} color={colors.textPrimary} />
@@ -309,19 +428,43 @@ export function PostDetailScreen() {
       <ScrollView style={classStyle("post-detail-screen__content")}>
         <View style={classStyle("post-detail-screen__post-card")}>
           <View style={classStyle("post-detail-screen__post-header")}>
+            {authorProfileImage ? (
+              <Image
+                source={{ uri: authorProfileImage }}
+                style={classStyle("post-detail-screen__author-avatar")}
+              />
+            ) : (
+              <View style={classStyle("post-detail-screen__author-avatar", "post-detail-screen__author-avatar-fallback")}>
+                <Text style={classStyle("post-detail-screen__author-avatar-text")}>
+                  {authorName.slice(0, 1)}
+                </Text>
+              </View>
+            )}
             <View style={classStyle("post-detail-screen__post-header-text")}>
-              <Text style={classStyle("post-detail-screen__author-name")}>사용자 {post.userId}</Text>
+              <Text style={classStyle("post-detail-screen__author-name")}>{authorName}</Text>
               <Text style={classStyle("post-detail-screen__post-time")}>
                 {new Date(post.createdAt).toLocaleString("ko-KR")}
               </Text>
-              <Text style={classStyle("post-detail-screen__post-views")}>{`조회수 ${post.viewCount}`}</Text>
+            </View>
+            <View style={classStyle("post-detail-screen__post-views")}>
+              <Eye size={14} color={colors.textTertiary} />
+              <Text style={classStyle("post-detail-screen__post-views-text")}>{post.viewCount}</Text>
             </View>
           </View>
 
           {post.title ? (
-            <Text style={classStyle("post-detail-screen__post-content", "post-detail-screen__post-title-text")}>
-              {post.title}
-            </Text>
+            <View style={classStyle("post-detail-screen__title-row")}>
+              <Text style={classStyle("post-detail-screen__post-title")}>
+                {post.title}
+              </Text>
+              {categoryName ? (
+                <View style={classStyle("post-detail-screen__category-badge")}>
+                  <Text style={classStyle("post-detail-screen__category-badge-text")} numberOfLines={1}>
+                    {categoryName}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
           ) : null}
           <Text style={classStyle("post-detail-screen__post-content")}>{post.content}</Text>
 
@@ -362,6 +505,7 @@ export function PostDetailScreen() {
               >
                 {likes}
               </Text>
+              <Text style={classStyle("post-detail-screen__vote-label")}></Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={classStyle(
@@ -391,14 +535,51 @@ export function PostDetailScreen() {
               >
                 {dislikes}
               </Text>
+              <Text style={classStyle("post-detail-screen__vote-label")}></Text>
             </TouchableOpacity>
           </View>
         </View>
 
         <View style={classStyle("post-detail-screen__comments-section")}>
           <Text style={classStyle("post-detail-screen__comments-title")}>
-            전체 댓글 ({comments.length})
+              댓글 ({comments.length})
           </Text>
+
+          <View style={classStyle("post-detail-screen__input-container")}>
+            {replyTo !== null && (
+              <View style={classStyle("post-detail-screen__reply-indicator")}>
+                <Text style={classStyle("post-detail-screen__reply-indicator-text")}>
+                  {findCommentAuthorName(replyTo)}님에게 답글 작성 중
+                </Text>
+                <TouchableOpacity onPress={() => setReplyTo(null)}>
+                  <Text style={classStyle("post-detail-screen__reply-cancel")}>취소</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+            <View style={classStyle("post-detail-screen__input-row")}>
+              <TextInput
+                style={classStyle("post-detail-screen__input")}
+                placeholder={
+                  replyTo !== null ? "답글을 입력하세요..." : "댓글을 입력하세요..."
+                }
+                value={newComment}
+                onChangeText={setNewComment}
+                multiline
+                textAlignVertical="center"
+              />
+              <TouchableOpacity
+                style={classStyle("post-detail-screen__send-button")}
+                onPress={handleAddComment}
+                accessibilityRole="button"
+                accessibilityLabel="댓글 작성"
+              >
+                <Send
+                  size={20}
+                  color={newComment.trim() ? colors.primary : colors.textTertiary}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
 
           {comments.map((comment) => (
             <View key={comment.id}>
@@ -406,10 +587,18 @@ export function PostDetailScreen() {
                 style={classStyle("post-detail-screen__comment-card")}
                 onPress={() => setReplyTo(comment.id)}
               >
-                <Image
-                  source={{ uri: comment.author.avatar }}
-                  style={classStyle("post-detail-screen__comment-avatar")}
-                />
+                {comment.author.avatar ? (
+                  <Image
+                    source={{ uri: comment.author.avatar }}
+                    style={classStyle("post-detail-screen__comment-avatar")}
+                  />
+                ) : (
+                  <View style={classStyle("post-detail-screen__comment-avatar", "post-detail-screen__comment-avatar-fallback")}>
+                    <Text style={classStyle("post-detail-screen__comment-avatar-text")}>
+                      {comment.author.name.slice(0, 1)}
+                    </Text>
+                  </View>
+                )}
                 <View style={classStyle("post-detail-screen__comment-content")}>
                   <View style={classStyle("post-detail-screen__comment-header")}>
                     <Text style={classStyle("post-detail-screen__comment-author")}>
@@ -426,10 +615,18 @@ export function PostDetailScreen() {
 
               {comment.replies.map((reply) => (
                 <View key={reply.id} style={classStyle("post-detail-screen__reply-card")}>
-                  <Image
-                    source={{ uri: reply.author.avatar }}
-                    style={classStyle("post-detail-screen__comment-avatar")}
-                  />
+                  {reply.author.avatar ? (
+                    <Image
+                      source={{ uri: reply.author.avatar }}
+                      style={classStyle("post-detail-screen__comment-avatar")}
+                    />
+                  ) : (
+                    <View style={classStyle("post-detail-screen__comment-avatar", "post-detail-screen__comment-avatar-fallback")}>
+                      <Text style={classStyle("post-detail-screen__comment-avatar-text")}>
+                        {reply.author.name.slice(0, 1)}
+                      </Text>
+                    </View>
+                  )}
                   <View style={classStyle("post-detail-screen__comment-content")}>
                     <View style={classStyle("post-detail-screen__comment-header")}>
                       <Text style={classStyle("post-detail-screen__comment-author")}>
@@ -444,41 +641,82 @@ export function PostDetailScreen() {
             </View>
           ))}
         </View>
-      </ScrollView>
 
-      <View style={classStyle("post-detail-screen__input-container")}>
-        {replyTo !== null && (
-          <View style={classStyle("post-detail-screen__reply-indicator")}>
-            <Text style={classStyle("post-detail-screen__reply-indicator-text")}>
-              {findCommentAuthorName(replyTo)}님에게 답글
-              작성 중
-            </Text>
-            <TouchableOpacity onPress={() => setReplyTo(null)}>
-              <Text style={classStyle("post-detail-screen__reply-cancel")}>취소</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-        <View style={classStyle("post-detail-screen__input-row")}>
-          <TextInput
-            style={classStyle("post-detail-screen__input")}
-            placeholder={
-              replyTo !== null ? "답글을 입력하세요..." : "댓글을 입력하세요..."
-            }
-            value={newComment}
-            onChangeText={setNewComment}
-            multiline
-          />
-          <TouchableOpacity
-            style={classStyle("post-detail-screen__send-button")}
-            onPress={handleAddComment}
-          >
-            <Send
-              size={20}
-              color={newComment.trim() ? colors.primary : colors.textTertiary}
+        <View style={classStyle("post-detail-screen__related-section")}>
+          <Text style={classStyle("post-detail-screen__related-title")}>
+            {postListSource === "popular" ? "인기글 목록" : `${post.communityName?.trim() || "모임"} 글 목록`}
+          </Text>
+          {relatedPostsLoading ? (
+            <Text style={classStyle("post-detail-screen__related-empty")}>글 목록을 불러오는 중...</Text>
+          ) : relatedPosts.length > 0 ? (
+            <View style={classStyle("board-screen__table-container")}>
+              <View style={classStyle("board-screen__table-header")}>
+                <Text style={classStyle("board-screen__table-header-text", "board-screen__post-title-column")}>제목</Text>
+                <Text style={classStyle("board-screen__table-header-text", "board-screen__author-column")}>작성자</Text>
+                <Text style={classStyle("board-screen__table-header-text", "board-screen__date-column")}>날짜</Text>
+                <Text style={classStyle("board-screen__table-header-text", "board-screen__count-column")}>좋아요</Text>
+                <Text style={classStyle("board-screen__table-header-text", "board-screen__count-column")}>조회</Text>
+              </View>
+              {relatedPosts.map((relatedPost) => (
+                <View
+                  key={relatedPost.id}
+                  style={classStyle(
+                    "board-screen__table-row",
+                    relatedPost.id === post.id && "post-detail-screen__related-row-current",
+                  )}
+                >
+                  <TouchableOpacity
+                    style={classStyle("board-screen__table-row-main")}
+                    onPress={() => navigate(
+                      `/post/${relatedPost.id}${postListSource === "popular" ? "?source=popular" : ""}`,
+                      { state: location.state },
+                    )}
+                    activeOpacity={0.7}
+                  >
+                    <View style={classStyle("board-screen__post-title-column", "board-screen__post-title-cell")}>
+                      <Text style={classStyle("board-screen__table-cell", "board-screen__post-title")} numberOfLines={1}>
+                        {relatedPost.title || relatedPost.content}
+                      </Text>
+                      {relatedPost.id === post.id ? (
+                        <Text style={classStyle("post-detail-screen__current-post-label")}>
+                          현재 글
+                        </Text>
+                      ) : null}
+                    </View>
+                    <Text style={classStyle("board-screen__table-cell", "board-screen__author-column")} numberOfLines={1}>
+                      {relatedPost.authorNickname?.trim() || `사용자 ${relatedPost.userId}`}
+                    </Text>
+                    <Text style={classStyle("board-screen__table-cell", "board-screen__date-column")}>
+                      {relatedPost.createdAt ? relatedPost.createdAt.slice(2, 10) : ""}
+                    </Text>
+                    <View style={classStyle("board-screen__count-column", "board-screen__post-count-cell")}>
+                      <ThumbsUp size={11} color={colors.primary} />
+                      <Text style={classStyle("board-screen__table-cell", "board-screen__post-count")}>
+                        {relatedPost.likeCount ?? 0}
+                      </Text>
+                    </View>
+                    <View style={classStyle("board-screen__count-column", "board-screen__post-count-cell")}>
+                      <Eye size={11} color={colors.textTertiary} />
+                      <Text style={classStyle("board-screen__table-cell", "board-screen__post-count")}>
+                        {relatedPost.viewCount}
+                      </Text>
+                    </View>
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          ) : (
+            <Text style={classStyle("post-detail-screen__related-empty")}>표시할 글이 없습니다.</Text>
+          )}
+          {relatedPostsTotalPages > 1 ? (
+            <Pagination
+              currentPage={relatedPostsPage}
+              totalPages={relatedPostsTotalPages}
+              onPageChange={setRelatedPostsPage}
             />
-          </TouchableOpacity>
+          ) : null}
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
