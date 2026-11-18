@@ -6,15 +6,20 @@ export interface PetCreateDTO {
   petName: string;
   petBirth?: string | null;
   petWeight?: number | null;
+  petBreed?: string | null;
   petImage?: string | null;
   petImageCrop?: ImageCrop | null;
   petAllergy?: string | null;
 }
 
+export const getDogBreeds = () =>
+  client.get<string[]>("/api/dog-breeds");
+
 export interface PetUpdateDTO {
   petName: string;
   petBirth?: string | null;
   petWeight?: number | null;
+  petBreed?: string | null;
   petImage?: string | null;
   petImageCrop?: ImageCrop | null;
   petAllergy?: string | null;
@@ -26,6 +31,7 @@ export interface PetDTO {
   petName: string;
   petBirth?: string | null;
   petWeight?: number | null;
+  petBreed?: string | null;
   petImage?: string | null;
   petImageCrop?: ImageCrop | null;
   petAllergy?: string | null;

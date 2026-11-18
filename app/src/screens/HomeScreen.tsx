@@ -5,26 +5,32 @@ import {
 } from "react-native";
 import {
   MapPin, Heart, Image as ImageIcon, Eye, ChevronLeft,
-  ChevronRight, Users, Plus, X,
+  ChevronRight, ChevronDown, Users, Plus, X,
 } from "lucide-react";
 import { useNavigate } from "react-router";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import {
   searchCommunities, toggleCommunityLike, getPopularPosts, getRegions, getRegionDetails,
-  createPet, updatePet, deletePet, getUserPets
+  createPet, updatePet, deletePet, getUserPets, getDogBreeds
 } from "@/services";
 import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
 import { getCommunityImageUrl, getPostImageUrls, toImageDisplayUrl } from "@/utils/imageUrl";
 import type { Community, PopularPost } from "@/types/home";
 import type { UploadedImage } from "@/types/storage";
-import { ImageUploader, BirthDateCalendar, CroppedImage, formatPetBirthDate } from "@/components/common";
+import {
+  ImageUploader,
+  BirthDateCalendar,
+  CroppedImage,
+  formatPetBirthDate,
+} from "@/components/common";
 
 const PET_FIELDS = [
   { label: "이름 *", key: "petName", placeholder: "예) 멍멍이" },
   { label: "몸무게 (kg)", key: "petWeight", placeholder: "예) 5" },
 ] as const;
+const OTHER_BREED_OPTION = "기타 (직접 입력)";
 
 function formatProfileLocation(region?: string | null, regionDetail?: string | null): string {
   const parts = [regionDetail, region].filter((v): v is string => Boolean(v?.trim()));
@@ -65,7 +71,15 @@ export function HomeScreen() {
   const [currentPetIndex, setCurrentPetIndex] = useState(0);
   const [showPetModal, setShowPetModal] = useState(false);
   const [editingPetId, setEditingPetId] = useState<number | null>(null);
-  const [petForm, setPetForm] = useState({ petName: "", petWeight: "" });
+  const [petForm, setPetForm] = useState({
+    petName: "",
+    petWeight: "",
+    petBreed: "",
+    customBreed: "",
+  });
+  const [dogBreeds, setDogBreeds] = useState<string[]>([]);
+  const [dogBreedsLoadError, setDogBreedsLoadError] = useState(false);
+  const [breedDropdownOpen, setBreedDropdownOpen] = useState(false);
   const [allergies, setAllergies] = useState<string[]>([]);
   const [allergyInput, setAllergyInput] = useState("");
   const [petSubmitting, setPetSubmitting] = useState(false);
@@ -79,8 +93,19 @@ export function HomeScreen() {
   const [popularPosts, setPopularPosts] = useState<PopularPost[]>([]);
 
   useEffect(() => { loadPets(); }, []);
+  useEffect(() => { loadDogBreeds(); }, []);
   useEffect(() => { loadCommunities(); }, []);
   useEffect(() => { loadPopularPosts(); }, []);
+  const loadDogBreeds = async () => {
+    try {
+      const res = await getDogBreeds();
+      setDogBreeds(res.data);
+      setDogBreedsLoadError(false);
+    } catch (error) {
+      console.error("Failed to load dog breeds:", error);
+      setDogBreedsLoadError(true);
+    }
+  };
   const loadPets = async () => {
   try {
     const res = await getUserPets(userId);
@@ -196,7 +221,8 @@ export function HomeScreen() {
   };
   const resetPetForm = () => {
     setEditingPetId(null);
-    setPetForm({ petName: "", petWeight: "" });
+    setPetForm({ petName: "", petWeight: "", petBreed: "", customBreed: "" });
+    setBreedDropdownOpen(false);
     setAllergies([]);
     setAllergyInput("");
     setPetImage([]);
@@ -205,14 +231,22 @@ export function HomeScreen() {
 
   const openCreatePetModal = () => {
     resetPetForm();
+    setBreedDropdownOpen(false);
     setShowPetModal(true);
   };
 
   const openEditPetModal = (pet: PetDTO) => {
+    setBreedDropdownOpen(false);
     setEditingPetId(pet.id);
+    const savedBreed = pet.petBreed ?? "";
+    const isKnownBreed = dogBreeds.includes(savedBreed) || savedBreed === "믹스견";
     setPetForm({
       petName: pet.petName,
       petWeight: pet.petWeight != null ? String(pet.petWeight) : "",
+      petBreed: savedBreed
+        ? isKnownBreed ? savedBreed : OTHER_BREED_OPTION
+        : "",
+      customBreed: savedBreed && !isKnownBreed ? savedBreed : "",
     });
     setPetBirthDate(parsePetBirth(pet.petBirth));
     setAllergies(pet.petAllergy ? pet.petAllergy.split("|").filter(Boolean) : []);
@@ -240,10 +274,21 @@ export function HomeScreen() {
     setPetSubmitting(true);
 
     const petBirth = petBirthDate ? formatPetBirthDate(petBirthDate) : null;
+    if (
+      petForm.petBreed === OTHER_BREED_OPTION &&
+      !petForm.customBreed.trim()
+    ) {
+      alert("견종을 입력해 주세요.");
+      return;
+    }
     const payload = {
       petName: petForm.petName.trim(),
       petBirth,
       petWeight: petForm.petWeight ? Number(petForm.petWeight) : null,
+      petBreed:
+        petForm.petBreed === OTHER_BREED_OPTION
+          ? petForm.customBreed.trim()
+          : petForm.petBreed || null,
       petImage: petImage[0]?.objectKey ?? null,
       petImageCrop: petImage[0]?.cropRect ?? null,
       petAllergy: allergies.length > 0 ? allergies.join("|") : null,
@@ -264,6 +309,16 @@ export function HomeScreen() {
     setPetSubmitting(false);
   }
 };
+
+const breedNames =
+  petForm.petBreed &&
+  petForm.petBreed !== OTHER_BREED_OPTION &&
+  !dogBreeds.includes(petForm.petBreed)
+    ? [petForm.petBreed, ...dogBreeds]
+    : dogBreeds;
+const breedOptions = ["선택 안 함", ...breedNames, "믹스견", OTHER_BREED_OPTION].filter(
+  (breed, index, breeds) => breeds.indexOf(breed) === index,
+);
 
   const handleDeletePet = async () => {
     if (editingPetId == null) return;
@@ -503,7 +558,7 @@ export function HomeScreen() {
         onRequestClose={closePetModal}
       >
         <View style={classStyle("home-screen__pet-modal-overlay")}>
-          <ScrollView>
+          <ScrollView style={classStyle("home-screen__pet-modal-scroll")}>
             <View style={classStyle("home-screen__pet-modal-content")}>
               <Text style={classStyle("home-screen__pet-modal-title")}>
                 {editingPetId != null ? "🐾 펫 수정" : "🐾 펫 등록"}
@@ -524,6 +579,72 @@ export function HomeScreen() {
     />
   </View>
 ))}
+
+<View>
+  <Text style={classStyle("home-screen__pet-modal-label")}>견종</Text>
+  <TouchableOpacity
+    style={classStyle("home-screen__breed-select-trigger")}
+    onPress={() => setBreedDropdownOpen((open) => !open)}
+    disabled={petSubmitting}
+    accessibilityRole="button"
+    accessibilityLabel="견종 선택"
+  >
+    <Text style={classStyle("home-screen__breed-select-value")}>
+      {petForm.petBreed || "선택 안 함"}
+    </Text>
+    <ChevronDown size={18} color={colors.textTertiary} />
+  </TouchableOpacity>
+  {breedDropdownOpen && (
+    <View style={classStyle("home-screen__breed-dropdown")}>
+      <ScrollView
+        style={classStyle("home-screen__breed-dropdown-list")}
+        nestedScrollEnabled
+        keyboardShouldPersistTaps="handled"
+      >
+        {breedOptions.map((breed) => (
+          <TouchableOpacity
+            key={breed}
+            style={classStyle(
+              "home-screen__breed-option",
+              (petForm.petBreed || "선택 안 함") === breed &&
+                "home-screen__breed-option-selected",
+            )}
+            onPress={() => {
+              setPetForm((prev) => ({
+                ...prev,
+                petBreed: breed === "선택 안 함" ? "" : breed,
+                customBreed:
+                  breed === OTHER_BREED_OPTION ? prev.customBreed : "",
+              }));
+              setBreedDropdownOpen(false);
+            }}
+            disabled={petSubmitting}
+          >
+            <Text style={classStyle("home-screen__breed-option-text")}>{breed}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+    </View>
+  )}
+  {petForm.petBreed === OTHER_BREED_OPTION && (
+    <TextInput
+      style={classStyle("home-screen__pet-modal-input")}
+      placeholder="견종을 직접 입력해 주세요"
+      placeholderTextColor={colors.placeholder}
+      value={petForm.customBreed}
+      onChangeText={(customBreed) =>
+        setPetForm((prev) => ({ ...prev, customBreed }))
+      }
+      editable={!petSubmitting}
+      maxLength={80}
+    />
+  )}
+  {dogBreedsLoadError && (
+    <Text style={classStyle("home-screen__allergy-hint")}>
+      견종 목록을 불러오지 못했습니다. 기존 견종은 유지됩니다.
+    </Text>
+  )}
+</View>
 
 {/* 생년월일 */}
 <View>

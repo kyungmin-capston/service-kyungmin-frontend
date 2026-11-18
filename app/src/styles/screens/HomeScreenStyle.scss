@@ -345,8 +345,15 @@
   &__pet-modal-overlay {
     flex: 1;
     background-color: $color-overlay;
-    justify-content: center;
-    align-items: stretch;
+    @include flex-center;
+    padding: $spacing-lg;
+  }
+
+  &__pet-modal-scroll {
+    flex-grow: 0;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90%;
   }
 
   &__pet-modal-content {
@@ -356,7 +363,6 @@
     background-color: $color-white;
     gap: $spacing-md;
     width: 100%;
-    align-self: stretch;
   }
 
   &__pet-modal-title {
@@ -374,6 +380,50 @@
 
   &__pet-modal-input {
     @include modal-input;
+  }
+
+  &__breed-select-trigger {
+    @include flex-row-between;
+    min-height: 44px;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    border-radius: $border-radius-md;
+    padding-inline: $spacing-md;
+    background-color: $color-white;
+  }
+
+  &__breed-select-value {
+    color: $color-text-primary;
+    font-size: $font-size-base;
+  }
+
+  &__breed-dropdown {
+    border-width: 1px;
+    border-color: $color-gray-200;
+    border-radius: $border-radius-md;
+    overflow: hidden;
+    background-color: $color-white;
+  }
+
+  &__breed-dropdown-list {
+    max-height: 320px;
+  }
+
+  &__breed-option {
+    justify-content: center;
+    min-height: 40px;
+    padding-inline: $spacing-md;
+    border-bottom-width: 1px;
+    border-bottom-color: $color-gray-100;
+  }
+
+  &__breed-option-selected {
+    background-color: $color-primary-light;
+  }
+
+  &__breed-option-text {
+    color: $color-text-primary;
+    font-size: $font-size-base;
   }
 
   &__pet-modal-submit {
