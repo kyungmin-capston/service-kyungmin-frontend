@@ -2,13 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle, PawPrint } from "lucide-react";
-<<<<<<< HEAD
 import { CroppedImage } from "@/components/common/CroppedImage";
-import type { PetWalkDailySummaryDTO, UserPetWalkDTO } from "@/types/walk";
-=======
-import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import type { PetWalkDailySummaryDTO, UserPetWalkDTO, WalkMapPath } from "@/types/walk";
->>>>>>> dev
 import type { PetDTO } from "@/services/petServices";
 import { getUserPetWalk, getUserPetWalksByPetId, getUserPetWalkSummary } from "@/services/walkServices";
 import { getUserPets } from "@/services/petServices";

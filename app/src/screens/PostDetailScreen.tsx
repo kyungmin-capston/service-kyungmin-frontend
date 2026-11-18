@@ -31,9 +31,7 @@ import { nestComments, type CommentAuthorProfile, type CommentThread } from "@/u
 import { getPostImageUrls, toImageDisplayUrl } from "@/utils/imageUrl";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
-<<<<<<< HEAD
 import { Pagination } from "@/components/common";
-=======
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,7 +42,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
->>>>>>> dev
 
 export function PostDetailScreen() {
   const { id } = useParams();
@@ -68,7 +65,6 @@ export function PostDetailScreen() {
   const [deleting, setDeleting] = useState(false);
   const [reactionSaving, setReactionSaving] = useState(false);
   const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
-<<<<<<< HEAD
   const statePostListSource =
     (location.state as { postListSource?: "popular" | "community" } | null)?.postListSource;
   const postListSource =
@@ -84,7 +80,6 @@ export function PostDetailScreen() {
     loadPost();
     loadComments();
   }, [id]);
-=======
   const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
   const [commentDeleting, setCommentDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -150,7 +145,6 @@ export function PostDetailScreen() {
     cancelled = true;
   };
 }, [id]);
->>>>>>> dev
 
   useEffect(() => {
     let active = true;
@@ -236,7 +230,6 @@ export function PostDetailScreen() {
     }
   };
 
-<<<<<<< HEAD
   const loadPost = async () => {
     try {
       setLoading(true);
@@ -271,8 +264,6 @@ export function PostDetailScreen() {
     }
   };
 
-=======
->>>>>>> dev
   const loadComments = async () => {
     try {
       const res = await getComments(Number(id));
@@ -843,10 +834,7 @@ export function PostDetailScreen() {
             />
           ) : null}
         </View>
-<<<<<<< HEAD
       </ScrollView>
-=======
-      </View>
       <AlertDialog 
         open={deleteTargetId !== null} 
         onOpenChange={(open) => {
@@ -861,7 +849,7 @@ export function PostDetailScreen() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deleteError ? (
-            <p style={{ color: "red", marginTop: 14 }}>{deleteError}</p>
+            <Text style={{ color: "red", marginTop: 14 }}>{deleteError}</Text>
           ) : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={commentDeleting}>취소</AlertDialogCancel>
@@ -877,7 +865,6 @@ export function PostDetailScreen() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
->>>>>>> dev
     </View>
   );
 }
