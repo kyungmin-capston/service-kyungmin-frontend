@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Keyboard,
   ScrollView,
   Text,
@@ -24,12 +25,14 @@ import { getCurrentUserId }  from "@/utils/authStorage";
 import type { ChatMessage, DemoPet } from "@/types/ai";
 import { chatPalette } from "@/styles";
 import { classStyle } from "@/styles/classNames";
+import { toImageDisplayUrl } from "@/utils/imageUrl";
 
 const toDemoPet = (p: PetDTO): DemoPet => ({
   id: p.id,
   name: p.petName,
   emoji: "🐶",
-  detail: p.petWeight != null ? `${p.petWeight}Kg` : "등록된 반려동물",
+  imageUrl: toImageDisplayUrl(p.petImage),
+  detail: p.petWeight != null ? `${p.petWeight}Kg` : "",
 });
 
 const createMessage = (petId: number, role: ChatMessage["role"], content: string): ChatMessage => ({
@@ -56,6 +59,27 @@ export function AIScreen() {
   const sessionRef = useRef<number | null>(null);
 
   const pet = pets.find((item) => item.id === selectedPetId) ?? null;
+
+  const renderPetAvatar = (item: DemoPet, picker = false) => (
+    <View
+      style={classStyle(
+        picker ? "ai-screen__picker-avatar" : "ai-screen__pet-avatar",
+      )}
+    >
+      {item.imageUrl ? (
+        <Image
+          source={{ uri: item.imageUrl }}
+          style={classStyle("ai-screen__pet-avatar-image")}
+          resizeMode="cover"
+          accessibilityLabel={`${item.name} 프로필 사진`}
+        />
+      ) : (
+        <Text style={classStyle(picker ? "ai-screen__picker-emoji" : "ai-screen__pet-avatar-text")}>
+          {item.emoji}
+        </Text>
+      )}
+    </View>
+  );
 
   useEffect(() => {
     mountedRef.current = true;
@@ -176,7 +200,7 @@ export function AIScreen() {
           accessibilityRole="button"
           accessibilityLabel="대화할 반려동물 선택"
         >
-          <View style={classStyle("ai-screen__pet-avatar")}><Text style={classStyle("ai-screen__pet-avatar-text")}>{pet.emoji}</Text></View>
+          {renderPetAvatar(pet)}
           <View style={classStyle("ai-screen__pet-description")}>
             <Text style={classStyle("ai-screen__pet-name")}>{pet.name}</Text>
             <Text style={classStyle("ai-screen__pet-subtext")}>{pet.name}의 건강 이야기를 나눠보세요</Text>
@@ -195,7 +219,7 @@ export function AIScreen() {
                 )}
                 accessibilityRole="button"
               >
-                <Text style={classStyle("ai-screen__picker-emoji")}>{candidate.emoji}</Text>
+                {renderPetAvatar(candidate, true)}
                 <View style={classStyle("ai-screen__picker-text-wrap")}>
                   <Text style={classStyle("ai-screen__picker-name")}>{candidate.name}</Text>
                   <Text style={classStyle("ai-screen__picker-detail")}>{candidate.detail}</Text>

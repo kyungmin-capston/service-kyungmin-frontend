@@ -37,6 +37,12 @@
     width: 44px;
     height: 44px;
     background-color: #FFF0DF;
+    overflow: hidden;
+  }
+
+  &__pet-avatar-image {
+    width: 100%;
+    height: 100%;
   }
 
   &__pet-avatar-text {
@@ -76,6 +82,15 @@
 
   &__picker-item-active {
     background-color: $chat-green-light;
+  }
+
+  &__picker-avatar {
+    @include flex-center;
+    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+    background-color: #FFF0DF;
+    overflow: hidden;
   }
 
   &__picker-emoji {

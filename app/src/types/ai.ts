@@ -3,6 +3,7 @@ export interface DemoPet {
   id: number;
   name: string;
   emoji: string;
+  imageUrl?: string | null;
   detail: string;
 }
 
