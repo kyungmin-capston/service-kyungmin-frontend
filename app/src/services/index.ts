@@ -8,3 +8,4 @@ export * from "./communityServices";
 export * from "./communityMemberServices";
 export * from "./imageServices";
 export * from "./petServices";
+export * from "./aiServices";
