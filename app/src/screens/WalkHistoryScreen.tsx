@@ -24,6 +24,7 @@ import {
   toLocalDateKey,
 } from "@/utils/walkHistory";
 import { classStyle } from "@/styles/classNames";
+import { toStoredWalkPath } from "@/utils/walkTracking";
 import { colors } from "@/styles";
 
 const WALK_ROUTE_COLORS = ["#1E88E5", "#43A047", "#E67E22", "#8E44AD", "#C0392B", "#00897B"];
@@ -274,11 +275,7 @@ export function WalkHistoryScreen() {
             (data.walkDate ?? data.startAt?.slice(0, 10)) !== date) {
           throw new Error("Unexpected walk detail response");
         }
-        return (data.points ?? [])
-          .filter((point) => Number.isFinite(point.latitude) && Number.isFinite(point.longitude) &&
-            Math.abs(point.latitude) <= 90 && Math.abs(point.longitude) <= 180)
-          .sort((a, b) => a.id - b.id)
-          .map((point) => ({ lat: point.latitude, lng: point.longitude }));
+        return toStoredWalkPath(data.points ?? [], data.startAt);
       }).catch((error) => {
         routeCacheRef.current.delete(walkId);
         throw error;

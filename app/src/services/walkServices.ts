@@ -17,11 +17,15 @@ export const savePetWalkPoint = (walkId: number, body: PetWalkSavePointRequest) 
   client.post<PetWalkPointDTO>(`/api/pet-walks/${walkId}/points`, body);
 
 export const savePetWalkPoints = async (walkId: number, points: WalkPathPoint[]) => {
-  for (const point of points) {
+  let segmentIndex = 0;
+  for (const [index, point] of points.entries()) {
+    if (point.segmentIndex != null) segmentIndex = point.segmentIndex;
+    else if (index > 0 && point.startsNewSegment) segmentIndex++;
     await savePetWalkPoint(walkId, {
       latitude: point.lat,
       longitude: point.lng,
       accuracy: point.accuracy,
+      segmentIndex,
     });
   }
 };

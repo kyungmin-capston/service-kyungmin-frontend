@@ -9,6 +9,7 @@ import type { PetWalkResponseDTO, WalkPathPoint, WalkReportResponseDTO } from "@
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { KakaoMapView, MapView } from "@/components/common";
+import { toStoredWalkPath } from "@/utils/walkTracking";
 import { calcAverageSpeedKmh } from "@/utils/geo";
 import {
   formatEstimatedCalories,
@@ -29,6 +30,7 @@ interface WalkResultLocationState {
   historyDate?: string;
   startTime?: string;
   saved?: boolean;
+  averageSpeed?: number;
   saveWarning?: string;
 }
 
@@ -39,18 +41,6 @@ type WalkReportState =
   | { status: "error"; message: string }
   | { status: "ready"; report: WalkReportResponseDTO };
 
-function toWalkPath(walk: PetWalkResponseDTO): WalkPathPoint[] {
-  const startedAt = new Date(walk.startAt).getTime();
-
-  return [...(walk.points ?? [])]
-    .sort((a, b) => a.id - b.id)
-    .map((point, index) => ({
-      lat: point.latitude,
-      lng: point.longitude,
-      timestamp: startedAt + index,
-      accuracy: point.accuracy,
-    }));
-}
 
 export function WalkResultScreen() {
   const location = useLocation();
@@ -195,11 +185,11 @@ export function WalkResultScreen() {
         (new Date(walkDetail.endAt).getTime() - new Date(walkDetail.startAt).getTime()) / 1000
       )
     : locationState.duration ?? 0;
-  const detailPath = walkDetail ? toWalkPath(walkDetail) : [];
+  const detailPath = walkDetail ? toStoredWalkPath(walkDetail.points ?? [], walkDetail.startAt) : [];
   const path = detailPath.length > 0 ? detailPath : locationState.path ?? [];
   const avgSpeed = walkDetail
     ? walkDetail.averageSpeed.toFixed(1)
-    : calcAverageSpeedKmh(distanceKm, duration).toFixed(1);
+    : (locationState.averageSpeed ?? calcAverageSpeedKmh(distanceKm, duration)).toFixed(1);
   const estimatedCalories = formatEstimatedCalories(walkDetail?.estimatedCaloriesKcal);
   const dateValue = walkDetail?.walkDate ?? walkDetail?.startAt ?? locationState.startTime;
   const walkDate = dateValue

@@ -94,6 +94,7 @@ export function WalkScreen() {
   const [duration, setDuration] = useState(0);
 
   const [distance, setDistance] = useState(0);
+  const [currentSpeed, setCurrentSpeed] = useState<number | null>(null);
 
   const [startTime, setStartTime] = useState<string>("");
 
@@ -262,6 +263,7 @@ export function WalkScreen() {
     setIsWalking(false);
 
     setIsPaused(false);
+    setCurrentSpeed(null);
 
     setInitialGpsPosition(undefined);
 
@@ -277,7 +279,7 @@ export function WalkScreen() {
 
     // 저장 시간은 시작·종료 시각 차이이므로 저장 속도도 같은 시간을 기준으로 계산한다.
     const elapsedSeconds = (new Date(end).getTime() - new Date(start).getTime()) / 1000;
-    const averageSpeed = Math.max(0, Math.round(calcAverageSpeedKmh(distance, elapsedSeconds)));
+    const averageSpeed = Math.max(0, Math.round(calcAverageSpeedKmh(distanceMeters / 1000, elapsedSeconds)));
 
     const savePayload = { distanceMeters, averageSpeed, start, end, path };
     const savedWalks: { id: number; pet: PetDTO }[] = [];
@@ -329,6 +331,7 @@ export function WalkScreen() {
           pets: savedWalks.map((walk) => walk.pet),
           saved: true,
           walkId: primaryWalk.id,
+          averageSpeed,
           saveWarning: failures.length > 0 ? failures.join(" ") : undefined,
         },
       });
@@ -340,6 +343,7 @@ export function WalkScreen() {
 
   const handleTogglePause = () => {
 
+    setCurrentSpeed(null);
     setIsPaused((prev) => !prev);
 
   };
@@ -400,6 +404,7 @@ export function WalkScreen() {
     setDuration(0);
 
     setDistance(0);
+    setCurrentSpeed(null);
 
     setPath([]);
 
@@ -411,7 +416,8 @@ export function WalkScreen() {
 
   };
 
-  const avgSpeedDisplay = calcAverageSpeedKmh(distance, duration).toFixed(1);
+  const currentSpeedDisplay = isWalking && !isPaused && currentSpeed !== null
+    ? `${currentSpeed.toFixed(1)} km/h` : "—";
 
   const selectedPetLabel = selectedPets.map((entry) => entry.pet.petName).join(", ");
 
@@ -502,9 +508,9 @@ export function WalkScreen() {
 
         <StatCard
 
-          label="속도"
+          label="현재 속도"
 
-          value={duration > 0 ? `${avgSpeedDisplay} km/h` : "0.0 km/h"}
+          value={currentSpeedDisplay}
 
         />
 
@@ -520,6 +526,7 @@ export function WalkScreen() {
             isWalkActive={isWalking}
 
             onDistanceUpdate={handleDistanceUpdate}
+            onCurrentSpeedUpdate={setCurrentSpeed}
 
             initialPosition={initialGpsPosition}
 
@@ -533,6 +540,7 @@ export function WalkScreen() {
             isWalkActive={isWalking}
 
             onDistanceUpdate={handleDistanceUpdate}
+            onCurrentSpeedUpdate={setCurrentSpeed}
 
             initialPosition={initialGpsPosition}
 

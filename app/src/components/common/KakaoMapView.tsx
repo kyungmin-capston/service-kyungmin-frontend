@@ -1,27 +1,19 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { View, Text } from "react-native";
 import { colors } from "@/styles";
 import { classStyle, classNames } from "@/styles/classNames";
 import { useKakaoMaps } from "@/hooks/useKakaoMaps";
 import type { WalkMapPath, WalkPathPoint } from "@/types/walk";
-import {
-  haversineKm,
-  isGpsAccuracyAcceptable,
-  isSegmentDistanceAcceptable,
-  shouldAccumulateDistance,
-} from "@/utils/geo";
-import { useWalkGpsTracking } from "@/hooks/useWalkGpsTracking";
+import { haversineKm, isSegmentDistanceAcceptable } from "@/utils/geo";
+import { splitWalkPath } from "@/utils/walkTracking";
+import { useWalkMapTracking } from "@/hooks/useWalkMapTracking";
 import { isWalkMockEnabled } from "@/utils/mockWalk";
-
-interface MapCoord {
-  lat: number;
-  lng: number;
-}
 
 interface KakaoMapViewProps {
   isTracking: boolean;
   isWalkActive?: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
+  onCurrentSpeedUpdate?: (speed: number | null) => void;
   initialPath?: WalkPathPoint[];
   walkPaths?: WalkMapPath[];
   initialPosition?: GeolocationPosition;
@@ -32,19 +24,11 @@ const defaultCenter = {
   lng: 126.978,
 };
 
-function toWalkPathPoint(position: GeolocationPosition): WalkPathPoint {
-  return {
-    lat: position.coords.latitude,
-    lng: position.coords.longitude,
-    timestamp: position.timestamp || Date.now(),
-    accuracy: position.coords.accuracy ?? undefined,
-  };
-}
-
 export function KakaoMapView({
   isTracking,
   isWalkActive = false,
   onDistanceUpdate,
+  onCurrentSpeedUpdate,
   initialPath,
   walkPaths,
   initialPosition,
@@ -57,73 +41,15 @@ export function KakaoMapView({
   const markerRef = useRef<kakao.maps.Marker | null>(null);
   const startMarkerRef = useRef<kakao.maps.Marker | null>(null);
   const endMarkerRef = useRef<kakao.maps.Marker | null>(null);
-  const polylineRef = useRef<kakao.maps.Polyline | null>(null);
+  const polylinesRef = useRef<kakao.maps.Polyline[]>([]);
+  const endpointLabelsRef = useRef<kakao.maps.CustomOverlay[]>([]);
   const multiPolylinesRef = useRef<kakao.maps.Polyline[]>([]);
   const multiLabelsRef = useRef<kakao.maps.CustomOverlay[]>([]);
-  const wasWalkingRef = useRef(false);
-  const resumePendingRef = useRef(false);
-
-  const [currentLocation, setCurrentLocation] = useState<MapCoord>(defaultCenter);
-  const [path, setPath] = useState<MapCoord[]>([]);
-  const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
-  const [totalDistance, setTotalDistance] = useState(0);
+  const tracking = useWalkMapTracking(isTracking, isWalkActive, initialPosition, onDistanceUpdate, onCurrentSpeedUpdate);
+  const currentLocation = tracking.position;
+  const segments = useMemo(() => splitWalkPath(initialPath ?? tracking.points), [initialPath, tracking.points]);
+  const points = useMemo(() => segments.flat(), [segments]);
   const [mapReady, setMapReady] = useState(false);
-
-  const resetTrackingState = () => {
-    setTotalDistance(0);
-    setPath([]);
-    setPathPoints([]);
-    if (polylineRef.current) {
-      polylineRef.current.setMap(null);
-      polylineRef.current = null;
-    }
-  };
-
-  const handleGpsPosition = (position: GeolocationPosition) => {
-    const newPoint = toWalkPathPoint(position);
-    const isResuming = resumePendingRef.current;
-    if (isResuming && !isGpsAccuracyAcceptable(newPoint.accuracy)) return;
-    resumePendingRef.current = false;
-    setCurrentLocation({ lat: newPoint.lat, lng: newPoint.lng });
-
-    setPathPoints((prev) => {
-      if (prev.length === 0) {
-        setPath([{ lat: newPoint.lat, lng: newPoint.lng }]);
-        return [newPoint];
-      }
-
-      if (isResuming) {
-        // 재개 첫 좌표는 새 기준점으로 저장하되, 일시정지 중 이동 거리는 더하지 않는다.
-        const updated = [...prev, newPoint];
-        setPath(updated.map((p) => ({ lat: p.lat, lng: p.lng })));
-        return updated;
-      }
-
-      const last = prev[prev.length - 1];
-      const segmentKm = haversineKm(last.lat, last.lng, newPoint.lat, newPoint.lng);
-      const elapsedMs = Math.max(newPoint.timestamp - last.timestamp, 1);
-
-      if (!shouldAccumulateDistance(segmentKm, elapsedMs, newPoint.accuracy)) {
-        return prev;
-      }
-
-      setTotalDistance((d) => d + segmentKm);
-      const updated = [...prev, newPoint];
-      setPath(updated.map((p) => ({ lat: p.lat, lng: p.lng })));
-      return updated;
-    });
-  };
-
-  // 일시정지는 산책을 끝내지 않으므로 새 산책을 시작할 때만 경로를 초기화한다.
-  useEffect(() => {
-    if (isWalkActive && !wasWalkingRef.current) {
-      resetTrackingState();
-      resumePendingRef.current = false;
-    } else if (isWalkActive && !isTracking) {
-      resumePendingRef.current = true;
-    }
-    wasWalkingRef.current = isWalkActive;
-  }, [isWalkActive, isTracking]);
 
   // 지도 초기화
   useEffect(() => {
@@ -139,13 +65,7 @@ export function KakaoMapView({
         level: 3,
       });
 
-      const marker =
-        initialPath === undefined && walkPaths === undefined
-          ? new window.kakao.maps.Marker({ position: center }) : null;
-      marker?.setMap(map);
-
       mapRef.current = map;
-      markerRef.current = marker;
       map.relayout();
       setMapReady(true);
     };
@@ -167,7 +87,8 @@ export function KakaoMapView({
       markerRef.current?.setMap(null);
       startMarkerRef.current?.setMap(null);
       endMarkerRef.current?.setMap(null);
-      polylineRef.current?.setMap(null);
+      polylinesRef.current.forEach(line => line.setMap(null));
+      endpointLabelsRef.current.forEach(label => label.setMap(null));
       multiPolylinesRef.current.forEach((line) => line.setMap(null));
       multiLabelsRef.current.forEach((label) => label.setMap(null));
       multiPolylinesRef.current = [];
@@ -175,124 +96,75 @@ export function KakaoMapView({
       markerRef.current = null;
       startMarkerRef.current = null;
       endMarkerRef.current = null;
-      polylineRef.current = null;
+      polylinesRef.current = [];
+      endpointLabelsRef.current = [];
       mapRef.current = null;
       setMapReady(false);
     };
   }, [isLoaded]);
 
-  // 마커·지도 중심·경로 갱신
+  // 같은 구간 목록을 Google/Kakao가 사용한다. 재개 경계를 가로지르는 선은 만들지 않는다.
   useEffect(() => {
-    if (walkPaths !== undefined) return;
-    if (!mapRef.current || typeof window.kakao?.maps?.LatLng !== "function") return;
-
-    const latLng = new window.kakao.maps.LatLng(currentLocation.lat, currentLocation.lng);
-    markerRef.current?.setPosition(latLng);
-    mapRef.current.panTo(latLng);
-
-    if (path.length > 1) {
-      const linePath = path.map((p) => new window.kakao.maps.LatLng(p.lat, p.lng));
-      if (polylineRef.current) {
-        polylineRef.current.setPath(linePath);
-      } else {
-        const polyline = new window.kakao.maps.Polyline({
-          path: linePath,
-          strokeWeight: 4,
-          strokeColor: colors.primary,
-          strokeOpacity: 0.8,
-          strokeStyle: "solid",
-        });
-        polyline.setMap(mapRef.current);
-        polylineRef.current = polyline;
-      }
+    const map = mapRef.current;
+    if (!map || walkPaths !== undefined) return;
+    polylinesRef.current.forEach(line => line.setMap(null));
+    endpointLabelsRef.current.forEach(label => label.setMap(null));
+    startMarkerRef.current?.setMap(null);
+    endMarkerRef.current?.setMap(null);
+    startMarkerRef.current = null;
+    endMarkerRef.current = null;
+    polylinesRef.current = [];
+    endpointLabelsRef.current = [];
+    for (const segment of segments) {
+      if (segment.length < 2) continue;
+      const line = new window.kakao.maps.Polyline({
+        path: segment.map(point => new window.kakao.maps.LatLng(point.lat, point.lng)),
+        strokeWeight: 4, strokeColor: colors.primary, strokeOpacity: 0.8, strokeStyle: "solid",
+      });
+      line.setMap(map);
+      polylinesRef.current.push(line);
     }
-  }, [currentLocation, path, walkPaths]);
+    const first = points[0];
+    const last = points[points.length - 1];
+    const completed = initialPath !== undefined;
+    const separateEnd = Boolean(first && last && points.length > 1 &&
+      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, last.lat, last.lng)));
+    const addEndpoint = (point: WalkPathPoint, text: string, kind: string) => {
+      const position = new window.kakao.maps.LatLng(point.lat, point.lng);
+      const marker = new window.kakao.maps.Marker({ position, title: text });
+      marker.setMap(map);
+      const content = document.createElement("div");
+      content.className = classNames("map-view__endpoint-label", `map-view__endpoint-label--${kind}`);
+      content.textContent = text;
+      const label = new window.kakao.maps.CustomOverlay({ position, content, yAnchor: 2 });
+      label.setMap(map);
+      endpointLabelsRef.current.push(label);
+      return marker;
+    };
+    if (first) startMarkerRef.current = addEndpoint(first, completed && !separateEnd ? "출발·도착" : "출발", "start");
+    if (completed && separateEnd && last) endMarkerRef.current = addEndpoint(last, "도착", "end");
+    if (completed && points.length) {
+      const start = points[0];
+      if (points.some(point => isSegmentDistanceAcceptable(haversineKm(start.lat, start.lng, point.lat, point.lng)))) {
+        const bounds = new window.kakao.maps.LatLngBounds();
+        points.forEach(point => bounds.extend(new window.kakao.maps.LatLng(point.lat, point.lng)));
+        map.setBounds(bounds);
+      } else map.panTo(new window.kakao.maps.LatLng(start.lat, start.lng));
+    }
+  }, [segments, points, initialPath, walkPaths, mapReady]);
 
-  // initialPath로 저장된 경로 표시
   useEffect(() => {
-    if (walkPaths !== undefined) return;
-    if (!mapRef.current || initialPath === undefined) return;
-
-    if (markerRef.current) {
-      markerRef.current.setMap(null);
-      markerRef.current = null;
-    }
-
-    if (initialPath.length === 0) {
-      startMarkerRef.current?.setMap(null);
-      startMarkerRef.current = null;
-      endMarkerRef.current?.setMap(null);
-      endMarkerRef.current = null;
-      polylineRef.current?.setMap(null);
-      polylineRef.current = null;
-      return;
-    }
-
-    const linePath = initialPath.map((p) => new window.kakao.maps.LatLng(p.lat, p.lng));
-
-    if (linePath.length > 1) {
-      if (polylineRef.current) {
-        polylineRef.current.setPath(linePath);
-      } else {
-        const polyline = new window.kakao.maps.Polyline({
-          path: linePath,
-          strokeWeight: 4,
-          strokeColor: colors.primary,
-          strokeOpacity: 0.8,
-          strokeStyle: "solid",
-        });
-        polyline.setMap(mapRef.current);
-        polylineRef.current = polyline;
-      }
-    } else if (polylineRef.current) {
-      polylineRef.current.setMap(null);
-      polylineRef.current = null;
-    }
-
-    const first = initialPath[0];
-    const last = initialPath[initialPath.length - 1];
-
-    const firstLatLng = new window.kakao.maps.LatLng(first.lat, first.lng);
-    const lastLatLng = new window.kakao.maps.LatLng(last.lat, last.lng);
-
-    if (startMarkerRef.current) {
-      startMarkerRef.current.setPosition(firstLatLng);
-    } else {
-      startMarkerRef.current = new window.kakao.maps.Marker({ position: firstLatLng, title: "출발" });
-      startMarkerRef.current.setMap(mapRef.current);
-    }
-
-    const hasDistinctEndPoint =
-      initialPath.length > 1 &&
-      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, last.lat, last.lng));
-
-    if (hasDistinctEndPoint) {
-      if (endMarkerRef.current) {
-        endMarkerRef.current.setPosition(lastLatLng);
-      } else {
-        endMarkerRef.current = new window.kakao.maps.Marker({
-          position: lastLatLng,
-          title: "도착",
-        });
-        endMarkerRef.current.setMap(mapRef.current);
-      }
-    } else if (endMarkerRef.current) {
-      endMarkerRef.current.setMap(null);
-      endMarkerRef.current = null;
-    }
-
-    const hasDistinctPathLocation = initialPath.some((point) =>
-      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, point.lat, point.lng))
-    );
-
-    if (!hasDistinctPathLocation) {
-      mapRef.current.panTo(lastLatLng);
-    } else {
-      const bounds = new window.kakao.maps.LatLngBounds();
-      linePath.forEach((point) => bounds.extend(point));
-      mapRef.current.setBounds(bounds);
-    }
-  }, [initialPath, mapReady, walkPaths]);
+    const map = mapRef.current;
+    if (!map || initialPath !== undefined || walkPaths !== undefined || !currentLocation) return;
+    const position = new window.kakao.maps.LatLng(currentLocation.lat, currentLocation.lng);
+    const first = points[0];
+    if (!first || isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, currentLocation.lat, currentLocation.lng))) {
+      if (!markerRef.current) markerRef.current = new window.kakao.maps.Marker({ position });
+      markerRef.current.setPosition(position);
+      markerRef.current.setMap(map);
+    } else markerRef.current?.setMap(null);
+    if (isTracking) map.panTo(position);
+  }, [currentLocation, points, mapReady, initialPath, walkPaths, isTracking]);
 
   useEffect(() => {
     const clearWalkPaths = () => {
@@ -306,11 +178,14 @@ export function KakaoMapView({
     const allPoints: kakao.maps.LatLng[] = [];
     walkPaths.forEach((walk) => {
       if (walk.points.length === 0) return;
-      const points = walk.points.map((point) => new window.kakao.maps.LatLng(point.lat, point.lng));
+      const walkSegments = splitWalkPath(walk.points);
+      const points = walkSegments.flat().map(point => new window.kakao.maps.LatLng(point.lat, point.lng));
+      if (!points.length) return;
       allPoints.push(...points);
-      if (points.length > 1) {
+      for (const segment of walkSegments) {
+        if (segment.length < 2) continue;
         const line = new window.kakao.maps.Polyline({
-          path: points,
+          path: segment.map(point => new window.kakao.maps.LatLng(point.lat, point.lng)),
           strokeWeight: 4,
           strokeColor: walk.color,
           strokeOpacity: 0.9,
@@ -343,12 +218,6 @@ export function KakaoMapView({
     }
     return clearWalkPaths;
   }, [walkPaths, mapReady]);
-
-  useEffect(() => {
-    onDistanceUpdate?.(totalDistance, pathPoints);
-  }, [totalDistance, pathPoints, onDistanceUpdate]);
-
-  useWalkGpsTracking(isTracking, handleGpsPosition, initialPosition, isWalkActive);
 
   if (loadError) {
     return (
