@@ -200,7 +200,9 @@ export function GroupsScreen() {
           style={classStyle("groups-screen__search-input")}
           value={keyword}
           onChangeText={setKeyword}
-          onSubmitEditing={handleSearch}
+          onSubmitEditing={() => {
+            void handleSearch(keyword);
+          }}
           placeholder="모임 검색"
           placeholderTextColor={colors.textTertiary}
           returnKeyType="search"
@@ -212,7 +214,12 @@ export function GroupsScreen() {
             <X size={16} color={colors.textTertiary} />
           </TouchableOpacity>
         )}
-        <TouchableOpacity style={classStyle("groups-screen__search-icon-button")} onPress={handleSearch}>
+        <TouchableOpacity
+          style={classStyle("groups-screen__search-icon-button")}
+          onPress={() => {
+            void handleSearch(keyword);
+          }}
+        >
           <Search size={17} color={colors.textPrimary} />
         </TouchableOpacity>
       </View>

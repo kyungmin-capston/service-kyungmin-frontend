@@ -3,6 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useLocation, useNavigate } from "react-router";
 import { ArrowLeft, ChevronLeft, ChevronRight, MessageCircle, PawPrint } from "lucide-react";
 import { CroppedImage } from "@/components/common/CroppedImage";
+import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import type { PetWalkDailySummaryDTO, UserPetWalkDTO, WalkMapPath } from "@/types/walk";
 import type { PetDTO } from "@/services/petServices";
 import { getUserPetWalk, getUserPetWalksByPetId, getUserPetWalkSummary } from "@/services/walkServices";
