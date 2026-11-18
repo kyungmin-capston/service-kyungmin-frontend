@@ -7,6 +7,7 @@ export interface CommentThread {
   author: { name: string; avatar: string };
   content: string;
   time: string;
+  deletedAt: string | null;
   replies: CommentThread[];
 }
 
@@ -42,6 +43,7 @@ function dtoToThreadNode(
     },
     content: c.comment,
     time: formatCommentTime(c.createdAt),
+    deletedAt: c.deletedAt,
     replies: [],
   };
 }
@@ -72,4 +74,22 @@ export function nestComments(
     }
   }
   return roots;
+}
+
+export function markCommentDeleted(
+  threads: CommentThread[],
+  commentId: number,
+  deletedAt: string,
+): CommentThread[] {
+  return threads.map((thread) => {
+    if (thread.id === commentId) {
+      return { ...thread, deletedAt };
+    }
+
+    const replies = markCommentDeleted(thread.replies, commentId, deletedAt);
+    const repliesChanged = replies.some(
+      (reply, index) => reply !== thread.replies[index],
+    );
+    return repliesChanged ? { ...thread, replies } : thread;
+  });
 }

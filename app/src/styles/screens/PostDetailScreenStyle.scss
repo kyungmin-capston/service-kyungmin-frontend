@@ -266,7 +266,15 @@
     flex-direction: row;
     padding-bottom: $spacing-md;
     margin-bottom: $spacing-md;
+  }
+
+  &__reply-thread {
     margin-left: $spacing-xxl;
+  }
+
+  &__reply-input-container {
+    margin-left: 48px;
+    margin-bottom: $spacing-md;
   }
 
   &__comment-avatar {

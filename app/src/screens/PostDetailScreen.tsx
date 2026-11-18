@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type ReactNode } from "react";
 import {
   View,
   Text,
@@ -23,11 +23,16 @@ import {
   getPopularPosts,
   getUser,
 } from "@/services";
-import type { PostDTO } from "@/types/post";
+import type { CommentDTO, PostDTO } from "@/types/post";
 import type { MemberRank } from "@/types/community";
 import { getCurrentUserId } from "@/utils/authStorage";
 import { canDeletePost } from "@/utils/community";
-import { nestComments, type CommentAuthorProfile, type CommentThread } from "@/utils/comments";
+import {
+  markCommentDeleted,
+  nestComments,
+  type CommentAuthorProfile,
+  type CommentThread,
+} from "@/utils/comments";
 import { getPostImageUrls, toImageDisplayUrl } from "@/utils/imageUrl";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
@@ -56,6 +61,8 @@ export function PostDetailScreen() {
   const [relatedPostsLoading, setRelatedPostsLoading] = useState(false);
   const [categoryName, setCategoryName] = useState("");
   const [comments, setComments] = useState<CommentThread[]>([]);
+  const knownCommentsRef = useRef(new Map<number, CommentDTO>());
+  const deletedCommentsRef = useRef(new Map<number, CommentDTO>());
   const [newComment, setNewComment] = useState("");
   const [replyTo, setReplyTo] = useState<number | null>(null);
   const [likes, setLikes] = useState(0);
@@ -89,6 +96,8 @@ export function PostDetailScreen() {
 
   setPost(null);
   setComments([]);
+  knownCommentsRef.current.clear();
+  deletedCommentsRef.current.clear();
   setMyCommunityRank(null);
   setLikes(0);
   setDislikes(0);
@@ -267,7 +276,28 @@ export function PostDetailScreen() {
   const loadComments = async () => {
     try {
       const res = await getComments(Number(id));
-      const userIds = [...new Set(res.data.map((comment) => comment.userId))];
+      const commentsById = new Map<number, CommentDTO>();
+      for (const comment of res.data) {
+        commentsById.set(comment.id, comment);
+        if (comment.deletedAt) {
+          deletedCommentsRef.current.set(comment.id, comment);
+        }
+      }
+      for (const [commentId, deletedComment] of deletedCommentsRef.current) {
+        const currentComment = commentsById.get(commentId);
+        commentsById.set(
+          commentId,
+          currentComment
+            ? { ...currentComment, deletedAt: deletedComment.deletedAt }
+            : deletedComment,
+        );
+      }
+      const allComments = [...commentsById.values()];
+      knownCommentsRef.current = new Map<number, CommentDTO>();
+      for (const comment of allComments) {
+        knownCommentsRef.current.set(comment.id, comment);
+      }
+      const userIds = [...new Set(allComments.map((comment) => comment.userId))];
       const authorProfiles = new Map<number, CommentAuthorProfile>();
       await Promise.all(userIds.map(async (userId) => {
         try {
@@ -280,7 +310,7 @@ export function PostDetailScreen() {
           console.error(`Failed to load comment author ${userId}:`, error);
         }
       }));
-      setComments(nestComments(res.data, authorProfiles));
+      setComments(nestComments(allComments, authorProfiles));
     } catch (error) {
       console.error("Failed to load comments:", error);
     }
@@ -366,8 +396,17 @@ export function PostDetailScreen() {
       setCommentDeleting(true);
       setDeleteError("");
       await deleteComment(Number(id), deleteTargetId);
+      const deletedAt = new Date().toISOString();
+      const knownComment = knownCommentsRef.current.get(deleteTargetId);
+      if (knownComment) {
+        const deletedComment = { ...knownComment, deletedAt };
+        knownCommentsRef.current.set(deleteTargetId, deletedComment);
+        deletedCommentsRef.current.set(deleteTargetId, deletedComment);
+      }
+      setComments((current) =>
+        markCommentDeleted(current, deleteTargetId, deletedAt),
+      );
       setDeleteTargetId(null);
-      await loadComments();
     } catch (error) {
       console.error("Failed to delete comment:", error);
       setDeleteError("댓글 삭제에 실패했습니다.");
@@ -447,6 +486,112 @@ export function PostDetailScreen() {
     };
     return walk(comments);
   };
+
+  const renderCommentInput = (isReply: boolean): ReactNode => (
+    <View
+      style={classStyle(
+        "post-detail-screen__input-container",
+        isReply && "post-detail-screen__reply-input-container",
+      )}
+    >
+      {isReply && replyTo !== null && (
+        <View style={classStyle("post-detail-screen__reply-indicator")}>
+          <Text style={classStyle("post-detail-screen__reply-indicator-text")}>
+            {findCommentAuthorName(replyTo)}님에게 답글 작성 중
+          </Text>
+          <TouchableOpacity onPress={() => setReplyTo(null)}>
+            <Text style={classStyle("post-detail-screen__reply-cancel")}>취소</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+      <View style={classStyle("post-detail-screen__input-row")}>
+        <TextInput
+          style={classStyle("post-detail-screen__input")}
+          placeholder={isReply ? "답글을 입력하세요..." : "댓글을 입력하세요..."}
+          value={newComment}
+          onChangeText={setNewComment}
+          multiline
+          textAlignVertical="center"
+        />
+        <TouchableOpacity
+          style={classStyle("post-detail-screen__send-button")}
+          onPress={handleAddComment}
+          accessibilityRole="button"
+          accessibilityLabel={isReply ? "답글 작성" : "댓글 작성"}
+        >
+          <Send
+            size={20}
+            color={newComment.trim() ? colors.primary : colors.textTertiary}
+          />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
+  const renderComment = (comment: CommentThread, depth: number): ReactNode => (
+    <View
+      key={comment.id}
+      style={depth > 0 ? classStyle("post-detail-screen__reply-thread") : undefined}
+    >
+      <TouchableOpacity
+        style={classStyle(
+          depth === 0
+            ? "post-detail-screen__comment-card"
+            : "post-detail-screen__reply-card",
+        )}
+        disabled={Boolean(comment.deletedAt)}
+        onPress={() => setReplyTo(comment.id)}
+      >
+        {comment.author.avatar ? (
+          <Image
+            source={{ uri: comment.author.avatar }}
+            style={classStyle("post-detail-screen__comment-avatar")}
+          />
+        ) : (
+          <View style={classStyle("post-detail-screen__comment-avatar", "post-detail-screen__comment-avatar-fallback")}>
+            <Text style={classStyle("post-detail-screen__comment-avatar-text")}>
+              {comment.author.name.slice(0, 1)}
+            </Text>
+          </View>
+        )}
+        <View style={classStyle("post-detail-screen__comment-content")}>
+          <View style={classStyle("post-detail-screen__comment-header")}>
+            <Text style={classStyle("post-detail-screen__comment-author")}>
+              {comment.author.name}
+            </Text>
+            <Text style={classStyle("post-detail-screen__comment-time")}>{comment.time}</Text>
+
+            {!comment.deletedAt && isMyComment(comment) && (
+              <TouchableOpacity
+                onPress={(event) => {
+                  event.stopPropagation();
+                  setDeleteTargetId(comment.id);
+                }}
+              >
+                <Text style={classStyle("post-detail-screen__comment-delete")}>삭제</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          <Text style={classStyle("post-detail-screen__comment-text")}>
+            {comment.deletedAt ? "삭제된 댓글입니다." : comment.content}
+          </Text>
+          {!comment.deletedAt && (
+            <TouchableOpacity
+              onPress={(event) => {
+                event.stopPropagation();
+                setReplyTo(comment.id);
+              }}
+            >
+              <Text style={classStyle("post-detail-screen__reply-button")}>답글 달기</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      </TouchableOpacity>
+
+      {replyTo === comment.id && renderCommentInput(true)}
+      {comment.replies.map((reply) => renderComment(reply, depth + 1))}
+    </View>
+  );
 
   const handleDislike = async () => {
     if (reactionSaving) return;
@@ -646,118 +791,9 @@ export function PostDetailScreen() {
               댓글 ({comments.length})
           </Text>
 
-          <View style={classStyle("post-detail-screen__input-container")}>
-            {replyTo !== null && (
-              <View style={classStyle("post-detail-screen__reply-indicator")}>
-                <Text style={classStyle("post-detail-screen__reply-indicator-text")}>
-                  {findCommentAuthorName(replyTo)}님에게 답글 작성 중
-                </Text>
-                <TouchableOpacity onPress={() => setReplyTo(null)}>
-                  <Text style={classStyle("post-detail-screen__reply-cancel")}>취소</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-            <View style={classStyle("post-detail-screen__input-row")}>
-              <TextInput
-                style={classStyle("post-detail-screen__input")}
-                placeholder={
-                  replyTo !== null ? "답글을 입력하세요..." : "댓글을 입력하세요..."
-                }
-                value={newComment}
-                onChangeText={setNewComment}
-                multiline
-                textAlignVertical="center"
-              />
-              <TouchableOpacity
-                style={classStyle("post-detail-screen__send-button")}
-                onPress={handleAddComment}
-                accessibilityRole="button"
-                accessibilityLabel="댓글 작성"
-              >
-                <Send
-                  size={20}
-                  color={newComment.trim() ? colors.primary : colors.textTertiary}
-                />
-              </TouchableOpacity>
-            </View>
-          </View>
+          {replyTo === null && renderCommentInput(false)}
 
-          {comments.map((comment) => (
-            <View key={comment.id}>
-              <TouchableOpacity
-                style={classStyle("post-detail-screen__comment-card")}
-                onPress={() => setReplyTo(comment.id)}
-              >
-                {comment.author.avatar ? (
-                  <Image
-                    source={{ uri: comment.author.avatar }}
-                    style={classStyle("post-detail-screen__comment-avatar")}
-                  />
-                ) : (
-                  <View style={classStyle("post-detail-screen__comment-avatar", "post-detail-screen__comment-avatar-fallback")}>
-                    <Text style={classStyle("post-detail-screen__comment-avatar-text")}>
-                      {comment.author.name.slice(0, 1)}
-                    </Text>
-                  </View>
-                )}
-                <View style={classStyle("post-detail-screen__comment-content")}>
-                  <View style={classStyle("post-detail-screen__comment-header")}>
-                    <Text style={classStyle("post-detail-screen__comment-author")}>
-                      {comment.author.name}
-                    </Text>
-                    <Text style={classStyle("post-detail-screen__comment-time")}>{comment.time}</Text>
-
-                    {isMyComment(comment) && (
-                      <TouchableOpacity
-                        onPress={(e) => {
-                          e.stopPropagation();
-                          setDeleteTargetId(comment.id);
-                        }}
-                      >
-                        <Text style={classStyle("post-detail-screen__comment-delete")}>삭제</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                  <Text style={classStyle("post-detail-screen__comment-text")}>{comment.content}</Text>
-                  <TouchableOpacity onPress={() => setReplyTo(comment.id)}>
-                    <Text style={classStyle("post-detail-screen__reply-button")}>답글 달기</Text>
-                  </TouchableOpacity>
-                </View>
-              </TouchableOpacity>
-
-              {comment.replies.map((reply) => (
-                <View key={reply.id} style={classStyle("post-detail-screen__reply-card")}>
-                  {reply.author.avatar ? (
-                    <Image
-                      source={{ uri: reply.author.avatar }}
-                      style={classStyle("post-detail-screen__comment-avatar")}
-                    />
-                  ) : (
-                    <View style={classStyle("post-detail-screen__comment-avatar", "post-detail-screen__comment-avatar-fallback")}>
-                      <Text style={classStyle("post-detail-screen__comment-avatar-text")}>
-                        {reply.author.name.slice(0, 1)}
-                      </Text>
-                    </View>
-                  )}
-                  <View style={classStyle("post-detail-screen__comment-content")}>
-                    <View style={classStyle("post-detail-screen__comment-header")}>
-                      <Text style={classStyle("post-detail-screen__comment-author")}>
-                        {reply.author.name}
-                      </Text>
-                      <Text style={classStyle("post-detail-screen__comment-time")}>{reply.time}</Text>
-
-                      {isMyComment(reply) && (
-                        <TouchableOpacity onPress={() => setDeleteTargetId(reply.id)}>
-                          <Text style={classStyle("post-detail-screen__comment-delete")}>삭제</Text>
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                    <Text style={classStyle("post-detail-screen__comment-text")}>{reply.content}</Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          ))}
+          {comments.map((comment) => renderComment(comment, 0))}
         </View>
 
         <View style={classStyle("post-detail-screen__related-section")}>
