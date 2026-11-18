@@ -133,6 +133,7 @@ export function HomeScreen() {
       const sortedCommunities = communityRows.map((c) => ({
           id: c.id,
           title: c.communityName ?? "모임",
+          simpleIntroduce: c.simpleIntroduce?.trim() ?? "",
           location: [
             regionNames.get(c.regionId),
             c.regionDetailId == null ? undefined : regionDetailNames.get(c.regionDetailId),
@@ -435,6 +436,11 @@ export function HomeScreen() {
                       </Text>
                     ) : null}
                   </View>
+                  {community.simpleIntroduce ? (
+                    <Text style={classStyle("home-screen__board-description")} numberOfLines={2}>
+                      {community.simpleIntroduce}
+                    </Text>
+                  ) : null}
                 </TouchableOpacity>
               ))}
             </View>

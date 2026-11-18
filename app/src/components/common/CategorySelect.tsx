@@ -25,6 +25,7 @@ interface CategorySelectProps {
   includeAll?: boolean;
   allLabel?: string;
   variant?: "default" | "inline";
+  showLabel?: boolean;
 }
 
 export function CategorySelect({
@@ -36,6 +37,7 @@ export function CategorySelect({
   includeAll = false,
   allLabel = "전체",
   variant = "default",
+  showLabel = true,
 }: CategorySelectProps) {
   const [open, setOpen] = useState(false);
 
@@ -61,8 +63,11 @@ export function CategorySelect({
         disabled={disabled || (!includeAll && categories.length === 0)}
         activeOpacity={0.7}
       >
-        <Text style={classStyle("category-select__label")}>{label}</Text>
-        <View style={classStyle("category-select__value")}>
+        {showLabel ? <Text style={classStyle("category-select__label")}>{label}</Text> : null}
+        <View style={classStyle(
+          "category-select__value",
+          !showLabel && "category-select__value-no-label",
+        )}>
           <Text
             style={classStyle(selected || (includeAll && value == null) ? "category-select__value-text" : "category-select__placeholder-text")}
             numberOfLines={1}

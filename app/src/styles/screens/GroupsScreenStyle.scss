@@ -372,6 +372,13 @@
     @include board-card-location;
   }
 
+  &__group-description {
+    margin-top: $spacing-xs;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    line-height: 18px;
+  }
+
   &__join-button {
     border-radius: $border-radius-xxl;
     padding: $border-radius-sm;

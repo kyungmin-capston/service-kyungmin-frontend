@@ -3,7 +3,7 @@ import { View, Text, ScrollView, TouchableOpacity, TextInput, ActivityIndicator,
 import type { Insets } from "react-native";
 import { toast } from "sonner";
 import { useNavigate, useParams, useNavigationType } from "react-router";
-import { ArrowLeft, Plus, Filter, Search, Settings2, Image as ImageIcon, Heart, Eye } from "lucide-react";
+import { ArrowLeft, Plus, Clock, Flame, Search, Settings2, Image as ImageIcon, Heart, Eye } from "lucide-react";
 import { CroppedImage } from "@/components/common/CroppedImage";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
@@ -15,6 +15,7 @@ import {
   isKickedFromCommunity,
   joinCommunity,
   leaveCommunity,
+  toggleCommunityLike,
 } from "@/services";
 import type { PostDTO } from "@/types/post";
 import type { CategoryDTO } from "@/types/category";
@@ -37,6 +38,10 @@ export function BoardScreen() {
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [communityName, setCommunityName] = useState<string>("");
+  const [communitySimpleIntroduce, setCommunitySimpleIntroduce] = useState<string>("");
+  const [communityIntroduce, setCommunityIntroduce] = useState<string>("");
+  const [communityLikeCount, setCommunityLikeCount] = useState<number>(0);
+  const [communityLiked, setCommunityLiked] = useState<boolean>(false);
   const [communityImageUrl, setCommunityImageUrl] = useState<string | null>(null);
   const [communityImageCrop, setCommunityImageCrop] = useState<ImageCrop | null>(null);
   /** 서버 기준 승인된 모임원 여부 */
@@ -80,6 +85,10 @@ export function BoardScreen() {
     getCommunity(cid, { userId: getCurrentUserId() })
       .then((res) => {
         setCommunityName(res.data.communityName);
+        setCommunitySimpleIntroduce(res.data.simpleIntroduce?.trim() ?? "");
+        setCommunityIntroduce(res.data.introduce?.trim() ?? "");
+        setCommunityLikeCount(Number(res.data.likeCount ?? 0));
+        setCommunityLiked(res.data.liked === true);
         setCommunityImageUrl(getCommunityImageUrl(res.data));
         setCommunityImageCrop(res.data.imageCrop ?? null);
         setMyRank(res.data.myRank ?? null);
@@ -147,6 +156,21 @@ export function BoardScreen() {
     navigate(`/board/${boardId}/manage`);
   };
 
+  const handleToggleCommunityLike = async () => {
+    if (!boardId) return;
+    const cid = Number(boardId);
+    const nextLiked = !communityLiked;
+    setCommunityLiked(nextLiked);
+    setCommunityLikeCount((count) => Math.max(0, count + (nextLiked ? 1 : -1)));
+    try {
+      await toggleCommunityLike(cid, getCurrentUserId());
+    } catch {
+      setCommunityLiked(!nextLiked);
+      setCommunityLikeCount((count) => Math.max(0, count + (nextLiked ? -1 : 1)));
+      toast.error("관심 모임 설정에 실패했습니다.");
+    }
+  };
+
   const handleToggleSortBy = () => {
     setSortBy((prev) => (prev === "latest" ? "popular" : "latest"));
     setCurrentPage(1);
@@ -181,6 +205,10 @@ export function BoardScreen() {
     try {
       const res = await getCommunity(cid, { userId: getCurrentUserId() });
       setCommunityName(res.data.communityName);
+      setCommunitySimpleIntroduce(res.data.simpleIntroduce?.trim() ?? "");
+      setCommunityIntroduce(res.data.introduce?.trim() ?? "");
+      setCommunityLikeCount(Number(res.data.likeCount ?? 0));
+      setCommunityLiked(res.data.liked === true);
       setMyRank(res.data.myRank ?? null);
       setIsJoined(res.data.joined === true);
       if (res.data.joined === true) setJoinRequestPending(false);
@@ -297,26 +325,67 @@ export function BoardScreen() {
       >
         {/* Board Title Section */}
         <View style={classStyle("board-screen__title-section")}>
-          {communityImageUrl ? (
-            <CroppedImage
-              src={communityImageUrl}
-              alt={communityName}
-              className="board-screen__community-image"
-              crop={communityImageCrop}
-            />
-          ) : (
-            <View style={classStyle("board-screen__icon-container")}>
-              <Text style={classStyle("board-screen__icon-text")}>🐕</Text>
-            </View>
-          )}
-          <Text style={classStyle("board-screen__board-title")}>
-            {communityName}{" "}
-            <Text style={classStyle("board-screen__fire-emoji")}>🔥</Text>
-          </Text>
+          <View style={classStyle("board-screen__title-row")}>
+            {communityImageUrl ? (
+              <CroppedImage
+                src={communityImageUrl}
+                alt={communityName}
+                className="board-screen__community-image"
+                crop={communityImageCrop}
+              />
+            ) : (
+              <View style={classStyle("board-screen__icon-container")}>
+                <Text style={classStyle("board-screen__icon-text")}>🐕</Text>
+              </View>
+            )}
+            <Text style={classStyle("board-screen__board-title")}>
+              {communityName}{" "}
+              <Text style={classStyle("board-screen__fire-emoji")}></Text>
+            </Text>
+            <TouchableOpacity
+              style={classStyle(
+                "board-screen__like-button",
+                communityLiked && "board-screen__like-button-active",
+              )}
+              onPress={handleToggleCommunityLike}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={communityLiked ? "관심 모임 해제" : "관심 모임 등록"}
+            >
+              <Heart
+                size={16}
+                color={communityLiked ? colors.primary : colors.textSecondary}
+                fill={communityLiked ? colors.primary : "none"}
+              />
+              <Text style={classStyle("board-screen__like-button-text")}>
+                모임 관심 {communityLikeCount}
+              </Text>
+            </TouchableOpacity>
+            {canManageCommunity ? (
+              <TouchableOpacity
+                style={classStyle("board-screen__manage-button")}
+                onPress={handleNavigateToManage}
+                activeOpacity={0.8}
+              >
+                <Settings2 size={16} color={colors.textPrimary} />
+                <Text style={classStyle("board-screen__manage-button-text")}>모임 관리</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
+          {communitySimpleIntroduce ? (
+            <Text style={classStyle("board-screen__simple-description")}>
+              {communitySimpleIntroduce}
+            </Text>
+          ) : null}
+          {communityIntroduce ? (
+            <Text style={classStyle("board-screen__detail-description")}>
+              {communityIntroduce}
+            </Text>
+          ) : null}
         </View>
 
         {membershipResolved && !isApprovedMember ? (
-          <View style={classStyle("board-screen__members-only-banner")}>
+          <View style={classStyle("board-screen__members-only-notice")}>
             <Text style={classStyle("board-screen__members-only-banner-text")}>
               {isKicked
                 ? "강제 탈퇴된 모임입니다. 다시 가입할 수 없습니다."
@@ -327,30 +396,6 @@ export function BoardScreen() {
           </View>
         ) : null}
 
-        {canManageCommunity ? (
-          <View style={classStyle("board-screen__manage-row")}>
-            <TouchableOpacity
-              style={classStyle("board-screen__manage-button")}
-              onPress={handleNavigateToManage}
-              activeOpacity={0.8}
-            >
-              <Settings2 size={18} color={colors.textPrimary} />
-              <Text style={classStyle("board-screen__manage-button-text")}>모임 관리</Text>
-            </TouchableOpacity>
-          </View>
-        ) : null}
-
-        <View style={classStyle("board-screen__actions-row")}>
-          <CategorySelect
-            variant="inline"
-            includeAll
-            categories={categories}
-            value={selectedCategoryId}
-            onChange={handleSelectCategory}
-            disabled={categories.length === 0}
-          />
-        </View>
-
         {/* Post Search */}
         <View style={classStyle("board-screen__search-row")}>
           <View style={classStyle("board-screen__search-input-wrap")}>
@@ -358,7 +403,7 @@ export function BoardScreen() {
               style={classStyle("board-screen__search-input")}
               value={searchValue}
               onChangeText={setSearchValue}
-              placeholder="제목 검색"
+              placeholder="제목·내용 검색"
               placeholderTextColor={colors.textTertiary}
               returnKeyType="search"
               onSubmitEditing={handleSubmitSearch}
@@ -387,9 +432,25 @@ export function BoardScreen() {
             style={classStyle("board-screen__filter-button")}
             onPress={handleToggleSortBy}
           >
-            <Filter size={16} color={colors.textSecondary} />
+            {sortBy === "latest" ? (
+              <Clock size={16} color={colors.textSecondary} />
+            ) : (
+              <Flame size={16} color={colors.textSecondary} />
+            )}
             <Text style={classStyle("board-screen__filter-text")}>{sortBy === "latest" ? "최신순" : "인기순"}</Text>
           </TouchableOpacity>
+        </View>
+
+        <View style={classStyle("board-screen__actions-row")}>
+          <CategorySelect
+            variant="inline"
+            includeAll
+            showLabel={false}
+            categories={categories}
+            value={selectedCategoryId}
+            onChange={handleSelectCategory}
+            disabled={categories.length === 0}
+          />
         </View>
 
         {/* Posts Table */}

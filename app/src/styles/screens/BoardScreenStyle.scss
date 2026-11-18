@@ -17,28 +17,41 @@
     padding-bottom: $spacing-xl;
   }
 
-  &__members-only-banner {
-    padding: $spacing-md;
-    border-radius: $border-radius-lg;
-    border-width: 1px;
-    border-color: $color-gray-200;
+  &__members-only-notice {
     margin-inline: $spacing-lg;
+    margin-top: $spacing-xs;
     margin-bottom: $spacing-md;
-    background-color: $color-gray-100;
   }
 
   &__members-only-banner-text {
-    font-size: $font-size-md;
+    font-size: $font-size-sm;
     color: $color-text-secondary;
-    line-height: 20px;
-    text-align: center;
+    line-height: 18px;
   }
 
   &__title-section {
-    @include flex-row-center($spacing-md);
     padding-inline: $spacing-lg;
-    padding-top: 20px;
-    padding-bottom: $spacing-md;
+    padding-top: $spacing-sm;
+    padding-bottom: $spacing-xs;
+  }
+
+  &__title-row {
+    @include flex-row-center($spacing-md);
+  }
+
+  &__simple-description {
+    margin-top: $spacing-sm;
+    font-size: $font-size-md;
+    font-weight: $font-weight-medium;
+    color: $color-text-primary;
+    line-height: 20px;
+  }
+
+  &__detail-description {
+    margin-top: 2px;
+    font-size: $font-size-md;
+    color: $color-text-secondary;
+    line-height: 20px;
   }
 
   &__icon-container {
@@ -66,6 +79,26 @@
     font-weight: $font-weight-semibold;
     color: $color-text-primary;
     line-height: 22px;
+  }
+
+  &__like-button {
+    @include flex-row-center($spacing-xs);
+    @include flex-center;
+    flex-shrink: 0;
+    height: 32px;
+    padding-inline: $spacing-md;
+    border-radius: $border-radius-lg;
+    background-color: $color-gray-100;
+  }
+
+  &__like-button-active {
+    background-color: $color-accent-yellow-light;
+  }
+
+  &__like-button-text {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-text-secondary;
   }
 
   &__fire-emoji {
@@ -154,19 +187,15 @@
     font-weight: $font-weight-semibold;
   }
 
-  &__manage-row {
-    padding-inline: $spacing-lg;
-    padding-top: $spacing-md;
-  }
-
   &__manage-button {
     @include flex-row($spacing-sm);
     @include flex-center;
-    border-radius: $border-radius-lg;
+    align-self: flex-start;
+    border-radius: $border-radius-md;
     border-width: 1px;
     border-color: $color-accent-yellow;
-    padding-block: $spacing-md;
-    padding-inline: $spacing-lg;
+    height: 30px;
+    padding-inline: $spacing-md;
     background-color: $color-accent-yellow-light;
   }
 
@@ -179,7 +208,8 @@
   &__actions-row {
     @include flex-row-between;
     padding-inline: $spacing-lg;
-    padding-block: $spacing-md;
+    padding-top: $spacing-xs;
+    padding-bottom: $spacing-md;
     background-color: $color-white;
   }
 
@@ -220,24 +250,24 @@
   &__search-row {
     @include flex-row-center($spacing-sm);
     padding-inline: $spacing-lg;
-    padding-block: $spacing-md;
+    padding-top: $spacing-xs;
+    padding-bottom: $spacing-sm;
   }
 
   &__search-input-wrap {
     @include flex-row-center($spacing-sm);
     border-radius: $border-radius-md;
     padding-inline: $spacing-md;
-    padding-block: 6px;
+    height: 36px;
     flex: 1;
     background-color: $color-gray-100;
   }
 
   &__search-input {
-    padding-block: 6px;
     flex: 1;
     font-size: $font-size-base;
     color: $color-text-primary;
-    min-height: 36px;
+    height: 34px;
   }
 
   &__search-submit {
@@ -255,7 +285,7 @@
   &__filter-button {
     @include flex-row-center($spacing-xs);
     border-radius: $border-radius-md;
-    padding-block: 10px;
+    height: 36px;
     padding-inline: $spacing-md;
     background-color: $color-gray-100;
   }

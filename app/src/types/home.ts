@@ -4,6 +4,7 @@ import type { ImageCrop } from "./storage";
 export interface Community {
   id: number;
   title: string;
+  simpleIntroduce?: string;
   location?: string;
   image: string;
   imageCrop?: ImageCrop;

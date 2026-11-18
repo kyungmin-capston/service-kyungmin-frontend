@@ -22,6 +22,7 @@ const PAGE_SIZE = 10;
 interface Group {
   id: number;
   title: string;
+  simpleIntroduce: string;
   image: string;
   imageCrop?: CommunityDTO["imageCrop"];
   regionId: number;
@@ -65,6 +66,7 @@ export function GroupsScreen() {
   const mapCommunitiesToGroups = useCallback((rows: CommunityDTO[]): Group[] => rows.map((c) => ({
     id: c.id,
     title: c.communityName ?? "모임",
+    simpleIntroduce: c.simpleIntroduce?.trim() ?? "",
     image: getCommunityImageUrl(c) ?? "",
     imageCrop: c.imageCrop ?? undefined,
     regionId: c.regionId,
@@ -375,6 +377,11 @@ export function GroupsScreen() {
                   ) : null;
                 })()}
               </View>
+              {group.simpleIntroduce ? (
+                <Text style={classStyle("groups-screen__group-description")} numberOfLines={2}>
+                  {group.simpleIntroduce}
+                </Text>
+              ) : null}
             </TouchableOpacity>
           ))}
           {!loading && groups.length === 0 && (

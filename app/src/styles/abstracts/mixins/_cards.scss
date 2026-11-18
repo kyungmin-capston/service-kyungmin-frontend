@@ -17,7 +17,8 @@
   border-color: $color-gray-200;
   margin-inline: $spacing-sm;
   width: 46%;
-  height: 140px;
+  min-height: 140px;
+  height: auto;
   margin-bottom: $spacing-md;
   background-color: $color-white;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);

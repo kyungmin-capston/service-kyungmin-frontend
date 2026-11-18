@@ -200,6 +200,13 @@
     @include board-card-location;
   }
 
+  &__board-description {
+    margin-top: $spacing-xs;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    line-height: 18px;
+  }
+
   &__posts-container {
     padding-inline: $spacing-lg;
     gap: 0;
