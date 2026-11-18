@@ -34,6 +34,7 @@ export interface UserCreateDTO {
 export interface UserUpdateDTO {
   userPassword?: string | null;
   userNickname?: string | null;
+  profileImage?: string | null;
   region?: string | null;
   regionDetail?: string | null;
 }

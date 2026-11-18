@@ -10,13 +10,15 @@ import {
 import { useNavigate } from "react-router";
 import axios from "axios";
 import { updateUser, getRegions, getRegionDetails } from "@/services";
+import { CategorySelect, ImageUploader } from "@/components/common";
 import { getStoredUser, setStoredUser } from "@/utils/authStorage";
 import type { UserUpdateDTO } from "@/types/user";
+import type { UploadedImage } from "@/types/storage";
 import type { RegionDetailDTO, RegionDTO } from "@/types/region";
-import { CategorySelect } from "@/components/common";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 import { PASSWORD_PLACEHOLDER, validatePassword } from "@/utils/passwordValidation";
+import { objectKeyFromImageValue, toImageDisplayUrl } from "@/utils/imageUrl";
 
 function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err)) {
@@ -38,8 +40,20 @@ export function ProfileSettingsScreen() {
   const navigate = useNavigate();
   const stored = getStoredUser();
   const pendingDetailNameRef = useRef(stored?.regionDetail ?? "");
+  const storedProfileImage = stored?.profileImage?.trim() ?? "";
+  const storedProfileImageKey = storedProfileImage
+    ? objectKeyFromImageValue(storedProfileImage) ?? storedProfileImage
+    : null;
 
   const [userNickname, setUserNickname] = useState(stored?.userNickname ?? "");
+  const [profileImages, setProfileImages] = useState<UploadedImage[]>(() =>
+    storedProfileImageKey
+      ? [{
+          objectKey: storedProfileImageKey,
+          previewUrl: toImageDisplayUrl(storedProfileImage) ?? storedProfileImage,
+        }]
+      : [],
+  );
   const [userPassword, setUserPassword] = useState("");
   const [userPasswordConfirm, setUserPasswordConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -146,6 +160,10 @@ export function ProfileSettingsScreen() {
       region: r ? r : null,
       regionDetail: rd ? rd : null,
     };
+    const profileImageKey = profileImages[0]?.objectKey ?? null;
+    if (profileImageKey !== storedProfileImageKey) {
+      body.profileImage = profileImageKey;
+    }
     if (userPassword) {
       body.userPassword = userPassword;
     }
@@ -153,7 +171,15 @@ export function ProfileSettingsScreen() {
     try {
       setSubmitting(true);
       const res = await updateUser(stored.id, body);
-      setStoredUser(res.data);
+      setStoredUser({
+        ...stored,
+        ...res.data,
+        profileImage:
+          res.data.profileImage ??
+          (profileImageKey !== storedProfileImageKey
+            ? profileImageKey
+            : stored.profileImage ?? null),
+      });
       navigate("/settings", { replace: true });
     } catch (e) {
       setError(getErrorMessage(e));
@@ -169,6 +195,20 @@ export function ProfileSettingsScreen() {
     >
       <Text style={classStyle("profile-settings-screen__title")}>프로필 설정</Text>
       <Text style={classStyle("profile-settings-screen__subtitle")}>닉네임/지역 정보를 수정할 수 있습니다.</Text>
+
+      <Text style={classStyle("profile-settings-screen__label")}>프로필 사진</Text>
+      <Text style={classStyle("profile-settings-screen__hint")}>
+        사진을 눌러 업로드하거나 변경하고, 원하는 영역으로 크롭할 수 있습니다.
+      </Text>
+      <ImageUploader
+        value={profileImages}
+        onChange={setProfileImages}
+        maxCount={1}
+        cropAspectRatio={1}
+        cropToFile
+        allowRemove={false}
+        disabled={submitting}
+      />
 
       <Text style={classStyle("profile-settings-screen__label")}>닉네임 *</Text>
       <TextInput

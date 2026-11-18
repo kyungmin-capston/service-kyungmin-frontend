@@ -27,6 +27,8 @@ interface ImageUploaderProps {
   disabled?: boolean;
   maxCount?: number;
   cropAspectRatio?: number;
+  cropToFile?: boolean;
+  allowRemove?: boolean;
 }
 
 type CropOffset = {
@@ -106,15 +108,18 @@ async function cropImage(
 
     ctx.drawImage(img, cropX, cropY, cropWidth, cropHeight, 0, 0, outputWidth, outputHeight);
 
+    const outputType = ["image/jpeg", "image/png", "image/webp"].includes(file.type)
+      ? file.type
+      : "image/png";
     const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, file.type || "image/jpeg", 0.92);
+      canvas.toBlob(resolve, outputType, 0.92);
     });
     if (!blob) throw new Error("Unable to encode cropped image");
 
+    const extension = blob.type === "image/jpeg" ? "jpg" : blob.type.split("/")[1] || "png";
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "image";
     return {
-      file: new File([blob], file.name || "image.jpg", {
-        type: file.type || "image/jpeg",
-      }),
+      file: new File([blob], `${baseName}.${extension}`, { type: blob.type }),
       cropRect: {
         x: cropX / img.width,
         y: cropY / img.height,
@@ -134,6 +139,8 @@ export function ImageUploader({
   disabled = false,
   maxCount = MAX_IMAGE_COUNT,
   cropAspectRatio,
+  cropToFile = false,
+  allowRemove = true,
 }: ImageUploaderProps) {
   const [uploading, setUploading] = useState(false);
   const [deletingKeys, setDeletingKeys] = useState<Set<string>>(new Set());
@@ -196,11 +203,12 @@ export function ImageUploader({
         cropFrameWidth,
         cropFrameHeight,
       );
-      const { data } = await uploadImage(pendingCrop.file, pendingCrop.file.name);
+      const uploadFile = cropToFile ? croppedFile : pendingCrop.file;
+      const { data } = await uploadImage(uploadFile, uploadFile.name);
       const uploaded: UploadedImage = {
         objectKey: data.objectKey,
         previewUrl: toImageDisplayUrl(data.objectKey) ?? data.presignedUrl,
-        cropRect,
+        cropRect: cropToFile ? undefined : cropRect,
       };
       const thumbnailUrl = URL.createObjectURL(croppedFile);
       localThumbnailUrls.current.add(thumbnailUrl);
@@ -226,6 +234,7 @@ export function ImageUploader({
     cropAspectRatio,
     cropFrameHeight,
     cropOffset,
+    cropToFile,
     cropZoom,
     onChange,
     pendingCrop,
@@ -434,7 +443,7 @@ export function ImageUploader({
           </View>
         )}
 
-        {value.length > 0 && !deletingKeys.has(value[0].objectKey) ? (
+        {allowRemove && value.length > 0 && !deletingKeys.has(value[0].objectKey) ? (
           <TouchableOpacity
             style={classStyle("image-uploader__remove-icon-button")}
             onPress={(event) => {

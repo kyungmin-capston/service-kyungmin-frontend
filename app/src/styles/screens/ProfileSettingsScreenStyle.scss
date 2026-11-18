@@ -17,6 +17,12 @@
     @include account-form-label;
   }
 
+  &__hint {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    margin-bottom: $spacing-sm;
+  }
+
   &__input {
     @include account-form-input;
   }
