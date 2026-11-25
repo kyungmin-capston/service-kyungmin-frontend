@@ -22,7 +22,7 @@ export interface AiSessionDTO {
     petId: number;
     title: string;
     createdAt: string;
-    updatedAt: string;
+    updatedAt: string | null;
 }
 
 export interface AiMessageDTO {
@@ -38,4 +38,9 @@ export const getAiSessions = (userId: number) =>
 export const getAiMessages = (sessionId: number) =>
     client.get<AiMessageDTO[]>(`/api/ai/chat/sessions/${sessionId}/messages`, { 
         params: { userId: getCurrentUserId() },
+    });
+
+export const deleteAiSession = (sessionId: number, userId: number) =>
+    client.delete<void>(`/api/ai/chat/sessions/${sessionId}`, {
+        params: { userId },
     });
