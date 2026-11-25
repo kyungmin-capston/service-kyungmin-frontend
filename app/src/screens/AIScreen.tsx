@@ -20,7 +20,14 @@ import {
 } from "lucide-react";
 
 import { SUGGESTED_QUESTIONS } from "@/services/aiMockService";
-import { createAiSession, sendAiMessage, getUserPets, type PetDTO } from "@/services";
+import { 
+  createAiSession, 
+  sendAiMessage, 
+  getAiSessions,
+  getAiMessages,
+  getUserPets, 
+  type PetDTO
+} from "@/services";
 import { getCurrentUserId }  from "@/utils/authStorage";
 import type { ChatMessage, DemoPet } from "@/types/ai";
 import { chatPalette } from "@/styles";
@@ -122,6 +129,38 @@ export function AIScreen() {
     setLoading(false);
     setPickerOpen(false);
   }, []);
+
+  const loadHistory = useCallback(async (petId: number) => {
+    const userId = getCurrentUserId();
+    if (!userId) return;
+    const generation = generationRef.current;
+    try {
+      const sessionsRes = await getAiSessions(userId);
+      const latest = sessionsRes.data.find((s) => s.petId === petId);
+      if (!latest) return;
+      const messagesRes = await getAiMessages(latest.id);
+      if (!mountedRef.current || generationRef.current !== generation) return;
+      sessionRef.current = latest.id;
+      setMessages(
+        messagesRes.data
+        .map((m) => ({
+          id: String(m.id),
+          petId,
+          role: m.role === "USER" ? ("user" as const) : ("assistant" as const),
+          content: m.content,
+          createdAt: new Date(m.createdAt).getTime(),
+        }))
+        .sort((a, b) => a.createdAt - b.createdAt),
+      );
+    } catch (error) {
+      console.error("Failed to load chat history:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedPetId === null) return;
+    void loadHistory(selectedPetId);
+  }, [selectedPetId, loadHistory]);
 
   const sendMessage = useCallback(async (rawText: string) => {
     const text = rawText.trim();
