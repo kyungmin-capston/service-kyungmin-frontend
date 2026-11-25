@@ -112,6 +112,7 @@ export function WalkScreen() {
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const [initialGpsPosition, setInitialGpsPosition] = useState<GeolocationPosition>();
+  const [mapGpsPosition, setMapGpsPosition] = useState<GeolocationPosition>();
 
   const startRequestInFlightRef = useRef(false);
   const stopRequestInFlightRef = useRef(false);
@@ -161,6 +162,25 @@ export function WalkScreen() {
     loadPets();
 
   }, [loadPets]);
+
+  useEffect(() => {
+    let active = true;
+
+    requestCurrentWalkPosition()
+      .then((position) => {
+        if (active) setMapGpsPosition(position);
+      })
+      .catch((error) => {
+        if (!active) return;
+        console.error("Failed to get initial walk location:", error);
+        const alert = getWalkGeolocationAlert(error);
+        Alert.alert(alert.title, alert.message);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
 
@@ -382,6 +402,7 @@ export function WalkScreen() {
 
     setSaveError(null);
     setInitialGpsPosition(firstPosition);
+    if (firstPosition) setMapGpsPosition(firstPosition);
 
     setIsWalking(true);
 
@@ -516,7 +537,7 @@ export function WalkScreen() {
             onDistanceUpdate={handleDistanceUpdate}
             onCurrentSpeedUpdate={setCurrentSpeed}
 
-            initialPosition={initialGpsPosition}
+            initialPosition={initialGpsPosition ?? mapGpsPosition}
 
           />
 
@@ -530,7 +551,7 @@ export function WalkScreen() {
             onDistanceUpdate={handleDistanceUpdate}
             onCurrentSpeedUpdate={setCurrentSpeed}
 
-            initialPosition={initialGpsPosition}
+            initialPosition={initialGpsPosition ?? mapGpsPosition}
 
           />
 

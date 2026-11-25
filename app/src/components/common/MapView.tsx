@@ -26,6 +26,12 @@ export function MapView({ isTracking, isWalkActive = false, onDistanceUpdate, on
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const segments = useMemo(() => splitWalkPath(initialPath ?? tracking.points), [initialPath, tracking.points]);
   const points = useMemo(() => segments.flat(), [segments]);
+  const currentPosition = useMemo(
+    () => tracking.position ?? (initialPosition
+      ? { lat: initialPosition.coords.latitude, lng: initialPosition.coords.longitude }
+      : null),
+    [tracking.position, initialPosition],
+  );
   const first = points[0];
   const last = points[points.length - 1];
   const completed = initialPath !== undefined;
@@ -62,13 +68,13 @@ export function MapView({ isTracking, isWalkActive = false, onDistanceUpdate, on
   return (
     <View style={classStyle("map-view__container")}>
       {isWalkMockEnabled() && isTracking ? <View style={classStyle("map-view__mock-badge")}><Text style={classStyle("map-view__mock-badge-text")}>시뮬레이션 GPS</Text></View> : null}
-      <GoogleMap mapContainerClassName="map-view__google-map" center={points.length || walkPaths?.some(walk => walk.points.length) ? undefined : tracking.position ?? defaultCenter}
+      <GoogleMap mapContainerClassName="map-view__google-map" center={points.length || walkPaths?.some(walk => walk.points.length) ? undefined : currentPosition ?? defaultCenter}
         zoom={16} onLoad={onLoad} onUnmount={onUnmount}
         options={{ zoomControl: true, streetViewControl: false, mapTypeControl: false, fullscreenControl: false }}>
         {walkPaths === undefined ? <>
           {first ? <Marker position={first} title={startLabel} label={{ text: startLabel, color: colors.white, fontSize: "12px" }} options={{ zIndex: 2 }} /> : null}
           {completed && separateEnd && last ? <Marker position={last} title="도착" label={{ text: "도착", color: colors.white, fontSize: "12px" }} options={{ zIndex: 2 }} /> : null}
-          {!completed && tracking.position && (!first || isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, tracking.position.lat, tracking.position.lng))) ? <Marker position={tracking.position} /> : null}
+          {!completed && currentPosition && (!first || isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, currentPosition.lat, currentPosition.lng))) ? <Marker position={currentPosition} /> : null}
           {segments.map((segment, index) => segment.length > 1 ? <Polyline key={index} path={segment} options={{ strokeColor: colors.primary, strokeOpacity: 0.8, strokeWeight: 4 }} /> : null)}
         </> : walkPaths.map(walk => {
           const walkSegments = splitWalkPath(walk.points);

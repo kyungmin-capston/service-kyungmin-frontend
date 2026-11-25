@@ -46,7 +46,12 @@ export function KakaoMapView({
   const multiPolylinesRef = useRef<kakao.maps.Polyline[]>([]);
   const multiLabelsRef = useRef<kakao.maps.CustomOverlay[]>([]);
   const tracking = useWalkMapTracking(isTracking, isWalkActive, initialPosition, onDistanceUpdate, onCurrentSpeedUpdate);
-  const currentLocation = tracking.position;
+  const currentLocation = useMemo(
+    () => tracking.position ?? (initialPosition
+      ? { lat: initialPosition.coords.latitude, lng: initialPosition.coords.longitude }
+      : null),
+    [tracking.position, initialPosition],
+  );
   const segments = useMemo(() => splitWalkPath(initialPath ?? tracking.points), [initialPath, tracking.points]);
   const points = useMemo(() => segments.flat(), [segments]);
   const [mapReady, setMapReady] = useState(false);
@@ -163,8 +168,8 @@ export function KakaoMapView({
       markerRef.current.setPosition(position);
       markerRef.current.setMap(map);
     } else markerRef.current?.setMap(null);
-    if (isTracking) map.panTo(position);
-  }, [currentLocation, points, mapReady, initialPath, walkPaths, isTracking]);
+    if (isTracking || initialPosition) map.panTo(position);
+  }, [currentLocation, points, mapReady, initialPath, walkPaths, isTracking, initialPosition]);
 
   useEffect(() => {
     const clearWalkPaths = () => {
