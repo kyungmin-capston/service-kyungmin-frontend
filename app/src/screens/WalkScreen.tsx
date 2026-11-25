@@ -5,7 +5,7 @@ import { View, Text, TouchableOpacity, Alert, ScrollView } from "react-native";
 
 import { useLocation, useNavigate } from "react-router";
 
-import { Check, Dog, Pause, Play, X } from "lucide-react";
+import { Dog, Pause, Play, X } from "lucide-react";
 
 import type { PetDTO } from "@/services/petServices";
 
@@ -27,6 +27,15 @@ import { calcAverageSpeedKmh } from "@/utils/geo";
 
 import { isWalkMockEnabled } from "@/utils/mockWalk";
 import { getWalkGeolocationAlert, requestCurrentWalkPosition } from "@/utils/geolocation";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 async function saveWalkForPet(
   pet: PetDTO,
@@ -83,6 +92,7 @@ export function WalkScreen() {
   const [petsError, setPetsError] = useState(false);
 
   const [selectedPets, setSelectedPets] = useState<SelectedWalkPet[]>([]);
+  const [showPetSelectionNotice, setShowPetSelectionNotice] = useState(false);
 
   const [isWalking, setIsWalking] = useState(false);
 
@@ -332,7 +342,7 @@ export function WalkScreen() {
 
     if (selectedPets.length === 0) {
 
-      Alert.alert("펫 선택", "산책할 반려견을 먼저 선택해 주세요.");
+      setShowPetSelectionNotice(true);
 
       return;
 
@@ -469,11 +479,6 @@ export function WalkScreen() {
                             <Text style={classStyle("walk-screen__pet-card-placeholder-text")}>🐾</Text>
                           </View>
                         )}
-                        {isSelected && (
-                          <View style={classStyle("walk-screen__pet-card-selected-indicator")}>
-                            <Check size={14} color={colors.white} />
-                          </View>
-                        )}
                       </View>
                       <Text style={classStyle("walk-screen__pet-card-name")} numberOfLines={1}>
                         {pet.petName}
@@ -484,6 +489,7 @@ export function WalkScreen() {
                         style={classStyle("walk-screen__pet-card-remove")}
                         onPress={() => handleRemoveSelected(selectedEntry.entryId)}
                         disabled={selectionDisabled}
+                        hitSlop={8}
                         accessibilityRole="button"
                         accessibilityLabel={`${pet.petName} 산책 선택 해제`}
                       >
@@ -636,6 +642,17 @@ export function WalkScreen() {
 
       </View>
 
+      <AlertDialog open={showPetSelectionNotice} onOpenChange={setShowPetSelectionNotice}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>펫 선택</AlertDialogTitle>
+            <AlertDialogDescription>산책할 반려동물을 선택해주세요.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>확인</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </View>
 
   );
