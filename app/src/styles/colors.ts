@@ -1,42 +1,42 @@
 export const colors = {
   // Primary
-  primary: "#FF6B6B",
-  primaryLight: "#FFF4F4",
+  primary: "#228B65",
+  primaryLight: "#E8F6EE",
 
   // Accent
-  accent: "#FF9500",
-  accentYellow: "#FFD700",
-  accentYellowLight: "#FFF9E6",
+  accent: "#228B65",
+  accentYellow: "#CCE8D8",
+  accentYellowLight: "#E8F6EE",
 
   // Background
-  background: "#F8F9FA",
-  backgroundCream: "#FFFEF0",
-  backgroundBeige: "#C9B8A0",
-  backgroundGreen: "#E8F5E9",
+  background: "#F7F9F7",
+  backgroundCream: "#F7F9F7",
+  backgroundBeige: "#CCE8D8",
+  backgroundGreen: "#E8F6EE",
 
   // Text
-  textPrimary: "#333",
-  textSecondary: "#666",
-  textTertiary: "#999",
-  placeholder: "#CCC",
+  textPrimary: "#24342B",
+  textSecondary: "#52645A",
+  textTertiary: "#7A8980",
+  placeholder: "#A3ADA6",
 
   // Grayscale
   white: "#ffffff",
-  gray50: "#F5F5F5",
-  gray100: "#F0F0F0",
-  gray200: "#E5E5E5",
+  gray50: "#F8FAF8",
+  gray100: "#F1F7F1",
+  gray200: "#E3E9E4",
 
   // Dark
-  dark: "#2B2B2B",
+  dark: "#24342B",
 
   // Semantic
-  success: "#4CAF50",
+  success: "#228B65",
   info: "#2196F3",
   error: "#F44336",
   warning: "#FF9800",
 } as const;
 
-/** AI 채팅 화면 전용 팔레트 (앱 전역 테마와 분리, _variables.scss 의 $chat-* 와 동일) */
+/** AI 채팅 화면 팔레트 (_variables.scss 의 $chat-* 와 동일) */
 export const chatPalette = {
   green: "#228B65",
   greenDark: "#176747",

@@ -2,38 +2,38 @@
 // colors.ts / spacing.ts 와 값이 같아야 한다 (TS 쪽은 아이콘 color 등 JS 에서 필요한 값에 사용)
 
 // Primary
-$color-primary: #ff6b6b;
-$color-primary-light: #fff4f4;
+$color-primary: #228b65;
+$color-primary-light: #e8f6ee;
 
 // Accent
-$color-accent: #ff9500;
-$color-accent-yellow: #ffd700;
-$color-accent-yellow-light: #fff9e6;
+$color-accent: #228b65;
+$color-accent-yellow: #cce8d8;
+$color-accent-yellow-light: #e8f6ee;
 
 // Background
-$color-background: #f8f9fa;
-$color-background-cream: #fffef0;
-$color-background-beige: #c9b8a0;
-$color-background-green: #e8f5e9;
+$color-background: #f7f9f7;
+$color-background-cream: #f7f9f7;
+$color-background-beige: #cce8d8;
+$color-background-green: #e8f6ee;
 
 // Text
-$color-text-primary: #333;
-$color-text-secondary: #666;
-$color-text-tertiary: #999;
-$color-placeholder: #ccc;
+$color-text-primary: #24342b;
+$color-text-secondary: #52645a;
+$color-text-tertiary: #7a8980;
+$color-placeholder: #a3ada6;
 
 // Grayscale
 $color-white: #ffffff;
 $color-black: #000000;
-$color-gray-50: #f5f5f5;
-$color-gray-100: #f0f0f0;
-$color-gray-200: #e5e5e5;
+$color-gray-50: #f8faf8;
+$color-gray-100: #f1f7f1;
+$color-gray-200: #e3e9e4;
 
 // Dark
-$color-dark: #2b2b2b;
+$color-dark: #24342b;
 
 // Semantic
-$color-success: #4caf50;
+$color-success: #228b65;
 $color-info: #2196f3;
 $color-error: #f44336;
 $color-warning: #ff9800;
@@ -90,7 +90,7 @@ $color-overlay: rgba(0, 0, 0, 0.5);
 // 헤더
 $header-safe-area-top: clamp(24px, 5vh, 44px);
 
-// AI 채팅 화면 전용 팔레트 (앱 전역 테마와 분리, colors.ts 의 chatPalette 와 동일)
+// AI 채팅 화면 팔레트 (colors.ts 의 chatPalette 와 동일)
 $chat-green: #228b65;
 $chat-green-dark: #176747;
 $chat-green-light: #e8f6ee;

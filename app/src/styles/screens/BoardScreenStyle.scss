@@ -59,7 +59,7 @@
     border-radius: $spacing-xl;
     width: 48px;
     height: 48px;
-    background-color: #FFE5B4;
+    background-color: $color-accent-yellow-light;
   }
 
   &__community-image {
@@ -210,7 +210,7 @@
     padding-inline: $spacing-lg;
     padding-top: $spacing-xs;
     padding-bottom: $spacing-md;
-    background-color: $color-white;
+    background-color: $color-background-cream;
   }
 
   &__category-container {

@@ -5,7 +5,7 @@ import { View, Text, TouchableOpacity, Alert } from "react-native";
 
 import { useLocation, useNavigate } from "react-router";
 
-import { Play, Pause } from "lucide-react";
+import { Dog, Play, Pause } from "lucide-react";
 
 import type { PetDTO } from "@/services/petServices";
 
@@ -586,7 +586,7 @@ export function WalkScreen() {
 
           >
 
-            <Play size={32} color={colors.white} fill={colors.white} />
+            <Dog size={32} color={colors.white} strokeWidth={2.25} />
 
             <Text style={classStyle("walk-screen__start-button-text")}>
 
@@ -646,7 +646,7 @@ export function WalkScreen() {
 
           >
 
-            <Text style={classStyle("walk-screen__history-button-text")}>산책 기록 보기</Text>
+            <Text style={classStyle("walk-screen__history-button-text")}>산책 기록</Text>
 
           </TouchableOpacity>
 

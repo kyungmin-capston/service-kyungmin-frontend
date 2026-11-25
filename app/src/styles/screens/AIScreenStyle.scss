@@ -25,7 +25,7 @@
   &__pet-card {
     @include flex-row-center(11px);
     border-width: 1px;
-    border-color: #E6EBE7;
+    border-color: $chat-green-border;
     border-radius: $border-radius-xl;
     padding: 11px;
     background-color: $color-white;
@@ -36,7 +36,7 @@
     border-radius: 15px;
     width: 44px;
     height: 44px;
-    background-color: #FFF0DF;
+    background-color: $chat-green-light;
     overflow: hidden;
   }
 
@@ -76,7 +76,7 @@
   &__picker-item {
     @include flex-row-center(10px);
     padding: $spacing-md;
-    border-bottom-color: #EFF3F0;
+    border-bottom-color: $color-gray-100;
     border-bottom-width: 1px;
   }
 
@@ -89,7 +89,7 @@
     border-radius: 12px;
     width: 40px;
     height: 40px;
-    background-color: #FFF0DF;
+    background-color: $chat-green-light;
     overflow: hidden;
   }
 
@@ -163,7 +163,7 @@
     padding: 15px;
     border-radius: 17px;
     border-width: 1px;
-    border-color: #EDF0ED;
+    border-color: $color-gray-200;
     flex: 1;
     gap: $spacing-sm;
     background-color: $color-white;
@@ -179,7 +179,7 @@
   &__welcome-description {
     font-size: $font-size-md;
     line-height: 21px;
-    color: #5D6C61;
+    color: $chat-notice-text;
   }
 
   &__suggestions-area {
@@ -242,7 +242,7 @@
 
   &__assistant-bubble {
     border-width: 1px;
-    border-color: #EDF0ED;
+    border-color: $color-gray-200;
     background-color: $color-white;
     border-top-left-radius: 5px;
     flex-shrink: 1;
@@ -267,7 +267,7 @@
   &__loading-bubble {
     @include flex-row-center($spacing-sm);
     border-width: 1px;
-    border-color: #EDF0ED;
+    border-color: $color-gray-200;
     padding: $spacing-md;
     border-radius: 14px;
     background-color: $color-white;
@@ -284,7 +284,7 @@
     padding-top: 11px;
     padding-bottom: $spacing-md;
     border-top-width: 1px;
-    border-top-color: #EDF0ED;
+    border-top-color: $color-gray-200;
     gap: 10px;
   }
 
@@ -310,13 +310,13 @@
     @include flex-row-center($spacing-sm);
     border-radius: 19px;
     border-width: 1px;
-    border-color: #E3E9E4;
+    border-color: $color-gray-200;
     padding-inline: 13px;
     padding-block: $spacing-sm;
     flex: 1;
     min-height: 48px;
     max-height: 124px;
-    background-color: #F8FAF8;
+    background-color: $chat-bg;
   }
 
   &__input {
@@ -337,7 +337,7 @@
   }
 
   &__send-button-disabled {
-    background-color: #B7C9BD;
+    background-color: $color-background-beige;
   }
 
   &__disclaimer-row {

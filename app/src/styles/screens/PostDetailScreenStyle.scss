@@ -185,11 +185,11 @@
   }
 
   &__dislike-button {
-    background-color: #FFE6F0;
+    background-color: $color-gray-100;
   }
 
   &__dislike-button-active {
-    background-color: #FFB3D9;
+    background-color: $color-background-beige;
   }
 
   &__vote-text {

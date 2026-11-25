@@ -73,7 +73,7 @@
     @include flex-row($spacing-md);
     @include flex-center;
     border-radius: $border-radius-xxxl;
-    padding-block: 20px;
+    padding-block: $spacing-md;
     background-color: $color-primary;
   }
 
@@ -125,7 +125,7 @@
   &__history-button {
     @include flex-center;
     border-radius: $border-radius-xxxl;
-    padding-block: $spacing-lg;
+    padding-block: $spacing-md;
     background-color: $color-primary;
     margin-top: $spacing-lg;
   }
