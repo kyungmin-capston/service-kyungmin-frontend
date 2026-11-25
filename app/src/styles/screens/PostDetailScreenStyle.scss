@@ -341,6 +341,11 @@
     margin-bottom: $spacing-lg;
   }
 
+  &__readonly-notice {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
   &__reply-indicator {
     @include flex-row-between;
     border-radius: $border-radius-md;

@@ -72,6 +72,8 @@ export function PostDetailScreen() {
   const [deleting, setDeleting] = useState(false);
   const [reactionSaving, setReactionSaving] = useState(false);
   const [myCommunityRank, setMyCommunityRank] = useState<MemberRank | null>(null);
+  const [isMember, setIsMember] = useState(false);
+  const [showMemberOnlyNotice, setShowMemberOnlyNotice] = useState(false);
   const statePostListSource =
     (location.state as { postListSource?: "popular" | "community" } | null)?.postListSource;
   const postListSource =
@@ -99,6 +101,7 @@ export function PostDetailScreen() {
   knownCommentsRef.current.clear();
   deletedCommentsRef.current.clear();
   setMyCommunityRank(null);
+  setIsMember(false);
   setLikes(0);
   setDislikes(0);
   setUserVote(null);
@@ -119,25 +122,22 @@ export function PostDetailScreen() {
         return;
       }
 
-      const communityRes = await getCommunity(communityId, {
-        userId: getCurrentUserId(),
-      });
-
-      const data = communityRes.data as any;
-      const rank = data?.myRank ?? null;
-      const joined = data?.joined === true;
-
-      if (!joined || !rank || rank === "NONE" || rank === "KICKED") {
-        if (!cancelled) {
-          navigate(`/board/${communityId}`, {
-            replace: true,
-            state: { toast: "모임에 가입한 회원만 게시글을 열어볼 수 있습니다." },
-          });
-        }
-        return;
+      let member = false;
+      let rank: MemberRank | null = null;
+      try {
+        const communityRes = await getCommunity(communityId, {
+          userId: getCurrentUserId(),
+        });
+        const data = communityRes.data as any;
+        const r =data?.myRank ?? null;
+        member = data?.joined === true && !!r && r !== "NONE"&& r !== "KICKED";
+        rank = member ? r : null;
+      } catch (error) {
+        console.error("Failed to load community info:", error);
       }
 
       if (cancelled) return;
+      setIsMember(member);
       setMyCommunityRank(rank);
       setPost(res.data);
       applyReactionState(res.data);
@@ -416,7 +416,7 @@ export function PostDetailScreen() {
   };
 
   const handleAddComment = async () => {
-    if (!newComment.trim()) return;
+    if (!newComment.trim() || !isMember) return;
 
     try {
       await createComment(Number(id), {
@@ -435,6 +435,10 @@ export function PostDetailScreen() {
 
   const handleLike = async () => {
     if (reactionSaving) return;
+    if (!isMember) {
+      setShowMemberOnlyNotice(true);
+      return;
+    }
 
     if (userVote === "like") {
       const prevLikes = likes;
@@ -487,46 +491,53 @@ export function PostDetailScreen() {
     return walk(comments);
   };
 
-  const renderCommentInput = (isReply: boolean): ReactNode => (
-    <View
-      style={classStyle(
-        "post-detail-screen__input-container",
-        isReply && "post-detail-screen__reply-input-container",
-      )}
-    >
-      {isReply && replyTo !== null && (
-        <View style={classStyle("post-detail-screen__reply-indicator")}>
-          <Text style={classStyle("post-detail-screen__reply-indicator-text")}>
-            {findCommentAuthorName(replyTo)}님에게 답글 작성 중
-          </Text>
-          <TouchableOpacity onPress={() => setReplyTo(null)}>
-            <Text style={classStyle("post-detail-screen__reply-cancel")}>취소</Text>
+  const renderCommentInput = (isReply: boolean): ReactNode =>
+    isMember ? (
+      <View
+        style={classStyle(
+          "post-detail-screen__input-container",
+          isReply && "post-detail-screen__reply-input-container",
+        )}
+      >
+        {isReply && replyTo !== null && (
+          <View style={classStyle("post-detail-screen__reply-indicator")}>
+            <Text style={classStyle("post-detail-screen__reply-indicator-text")}>
+              {findCommentAuthorName(replyTo)}님에게 답글 작성 중
+            </Text>
+            <TouchableOpacity onPress={() => setReplyTo(null)}>
+              <Text style={classStyle("post-detail-screen__reply-cancel")}>취소</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        <View style={classStyle("post-detail-screen__input-row")}>
+          <TextInput
+            style={classStyle("post-detail-screen__input")}
+            placeholder={isReply ? "답글을 입력하세요..." : "댓글을 입력하세요..."}
+            value={newComment}
+            onChangeText={setNewComment}
+            multiline
+            textAlignVertical="center"
+          />
+          <TouchableOpacity
+            style={classStyle("post-detail-screen__send-button")}
+            onPress={handleAddComment}
+            accessibilityRole="button"
+            accessibilityLabel={isReply ? "답글 작성" : "댓글 작성"}
+          >
+            <Send
+              size={20}
+              color={newComment.trim() ? colors.primary : colors.textTertiary}
+            />
           </TouchableOpacity>
         </View>
-      )}
-      <View style={classStyle("post-detail-screen__input-row")}>
-        <TextInput
-          style={classStyle("post-detail-screen__input")}
-          placeholder={isReply ? "답글을 입력하세요..." : "댓글을 입력하세요..."}
-          value={newComment}
-          onChangeText={setNewComment}
-          multiline
-          textAlignVertical="center"
-        />
-        <TouchableOpacity
-          style={classStyle("post-detail-screen__send-button")}
-          onPress={handleAddComment}
-          accessibilityRole="button"
-          accessibilityLabel={isReply ? "답글 작성" : "댓글 작성"}
-        >
-          <Send
-            size={20}
-            color={newComment.trim() ? colors.primary : colors.textTertiary}
-          />
-        </TouchableOpacity>
       </View>
-    </View>
-  );
+    ) : (
+      <View style={classStyle("post-detail-screen__input-container")}>
+        <Text style={classStyle("post-detail-screen__readonly-notice")}>
+          모임에 가입한 회원만 댓글을 작성할 수 있습니다.
+        </Text>
+      </View>
+    );
 
   const renderComment = (comment: CommentThread, depth: number): ReactNode => (
     <View
@@ -540,7 +551,7 @@ export function PostDetailScreen() {
             : "post-detail-screen__reply-card",
         )}
         disabled={Boolean(comment.deletedAt)}
-        onPress={() => setReplyTo(comment.id)}
+        onPress={() => { if (isMember) setReplyTo(comment.id); }}
       >
         {comment.author.avatar ? (
           <Image
@@ -575,7 +586,7 @@ export function PostDetailScreen() {
           <Text style={classStyle("post-detail-screen__comment-text")}>
             {comment.deletedAt ? "삭제된 댓글입니다." : comment.content}
           </Text>
-          {!comment.deletedAt && (
+          {isMember && !comment.deletedAt && (
             <TouchableOpacity
               onPress={(event) => {
                 event.stopPropagation();
@@ -595,6 +606,10 @@ export function PostDetailScreen() {
 
   const handleDislike = async () => {
     if (reactionSaving) return;
+    if (!isMember) {
+      setShowMemberOnlyNotice(true);
+      return;
+    }
 
     if (userVote === "dislike") {
       const prevDislikes = dislikes;
@@ -871,6 +886,22 @@ export function PostDetailScreen() {
           ) : null}
         </View>
       </ScrollView>
+      <AlertDialog
+        open={showMemberOnlyNotice}
+        onOpenChange={setShowMemberOnlyNotice}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>이용 안내</AlertDialogTitle>
+            <AlertDialogDescription className="text-red-600">
+              모임 회원만 추천/비추천 할 수 있습니다.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>확인</AlertDialogCancel>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog 
         open={deleteTargetId !== null} 
         onOpenChange={(open) => {

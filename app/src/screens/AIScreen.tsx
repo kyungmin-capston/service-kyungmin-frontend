@@ -11,16 +11,28 @@ import {
 } from "react-native";
 import {
   ChevronDown,
+  History,
   MessageCircle,
   PawPrint,
   Plus,
   Send,
   ShieldCheck,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 
 import { SUGGESTED_QUESTIONS } from "@/services/aiMockService";
-import { createAiSession, sendAiMessage, getUserPets, type PetDTO } from "@/services";
+import { 
+  createAiSession, 
+  sendAiMessage, 
+  getAiSessions,
+  getAiMessages,
+  deleteAiSession,
+  getUserPets, 
+  type PetDTO,
+  type AiSessionDTO,
+  type AiMessageDTO,
+} from "@/services";
 import { getCurrentUserId }  from "@/utils/authStorage";
 import type { ChatMessage, DemoPet } from "@/types/ai";
 import { chatPalette } from "@/styles";
@@ -43,12 +55,34 @@ const createMessage = (petId: number, role: ChatMessage["role"], content: string
   createdAt: Date.now(),
 });
 
+const toChatMessages = (list: AiMessageDTO[], petId: number): ChatMessage[] =>
+  list
+    .map((m) => ({
+      id: String(m.id),
+      petId,
+      role: m.role === "USER" ? ("user" as const) : ("assistant" as const),
+      content: m.content,
+      createdAt: new Date(m.createdAt).getTime(),
+    }))
+    .sort((a, b) => a.createdAt - b.createdAt);
+
+const formatSessionDate = (iso: string) =>
+  new Date(iso).toLocaleString("ko-KR", {
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 /** Front-end-only chatbot prototype. Does not require Docker, PostgreSQL or an API key. */
 export function AIScreen() {
   const [pets, setPets] = useState<DemoPet[]>([]);
   const [petsLoading, setPetsLoading] = useState(true);
   const [selectedPetId, setSelectedPetId] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [sessions, setSessions] = useState<AiSessionDTO[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [activeSessionId, setActiveSessionId] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [loading, setLoading] = useState(false);
@@ -115,6 +149,8 @@ export function AIScreen() {
   const resetConversation = useCallback((petId: number) => {
     generationRef.current += 1; // Ignore a pending reply from the previous conversation.
     sessionRef.current = null;
+    setActiveSessionId(null);
+    setHistoryOpen(false);
     busyRef.current = false;
     setSelectedPetId(petId);
     setMessages([]);
@@ -122,6 +158,79 @@ export function AIScreen() {
     setLoading(false);
     setPickerOpen(false);
   }, []);
+
+  const refreshSessions = useCallback(async (petId: number): Promise<AiSessionDTO[]> => {
+    const userId = getCurrentUserId();
+    if (!userId) return [];
+    try {
+      const res = await getAiSessions(userId);
+      const list = res.data
+        .filter((session) => session.petId === petId)
+        .sort(
+          (a, b) =>
+            new Date(b.updatedAt ?? b.createdAt).getTime() -
+            new Date(a.updatedAt ?? a.createdAt).getTime(),
+        );
+      if (mountedRef.current) setSessions(list);
+      return list;
+    } catch (error) {
+      console.error("Failed to load chat sessions:", error);
+      return [];
+    }
+  }, []);
+
+  const openSession = useCallback(async (session: AiSessionDTO) => {
+    const generation = ++generationRef.current;
+    busyRef.current = false;
+    setLoading(false);
+    setHistoryOpen(false);
+    try {
+      const res = await getAiMessages(session.id);
+      if (!mountedRef.current || generationRef.current !== generation) return;
+      sessionRef.current = session.id;
+      setActiveSessionId(session.id);
+      setMessages(toChatMessages(res.data, session.petId));
+    } catch (error) {
+      console.error("Failed to load chat messages:", error);
+    }
+  }, []);
+
+  const handleDeleteSession = useCallback(async (session: AiSessionDTO) => {
+    const userId = getCurrentUserId();
+    if (!userId) {
+      console.error("Cannot delete chat session without a user ID.");
+      return;
+    }
+
+    try {
+      await deleteAiSession(session.id, userId);
+      setSessions((current) => current.filter((item) => item.id !== session.id));
+      if (sessionRef.current === session.id) {
+        generationRef.current += 1;
+        sessionRef.current = null;
+        busyRef.current = false;
+        setActiveSessionId(null);
+        setMessages([]);
+        setDraft("");
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error("Failed to delete chat session:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedPetId === null) return;
+    let cancelled = false;
+    void (async () => {
+      const list = await refreshSessions(selectedPetId);
+      if (cancelled || list.length === 0) return;
+      await openSession(list[0]);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedPetId, refreshSessions, openSession]);
 
   const sendMessage = useCallback(async (rawText: string) => {
     const text = rawText.trim();
@@ -141,10 +250,12 @@ export function AIScreen() {
         sessionId = await createAiSession(thisPet.id);
         if (!mountedRef.current || generationRef.current !== thisGeneration) return;
         sessionRef.current = sessionId;
+        setActiveSessionId(sessionId);
       }
       const reply = await sendAiMessage(sessionId, text);
       if (!mountedRef.current || generationRef.current !== thisGeneration) return;
       setMessages((current) => [...current, createMessage(thisPet.id, "assistant", reply)]);
+      void refreshSessions(thisPet.id);
     } catch {
       if (!mountedRef.current || generationRef.current !== thisGeneration) return;
       setMessages((current) => [
@@ -157,7 +268,7 @@ export function AIScreen() {
         setLoading(false);
       }
     }
-  }, [pet]);
+  }, [pet, refreshSessions]);
 
   if (petsLoading) {
     return (
@@ -190,13 +301,22 @@ export function AIScreen() {
           <Text style={classStyle("ai-screen-header-title")}>AI 건강 도우미</Text>
           <Text style={classStyle("ai-screen-header-subtitle")}>반려동물과 함께하는 건강한 일상</Text>
         </View>
+        <TouchableOpacity
+          style={classStyle("ai-screen__new-chat-button")}
+          onPress={() => { setHistoryOpen((current) => !current); setPickerOpen(false); }}
+          accessibilityRole="button"
+          accessibilityLabel="대화 목록"
+        >
+          <History size={17} color={chatPalette.green} />
+          <Text style={classStyle("ai-screen__new-chat-button-text")}>대화 목록</Text>
+        </TouchableOpacity>
       </View>
 
       <View style={classStyle("ai-screen__pet-area")}>
         <Text style={classStyle("ai-screen__section-eyebrow")}>대화할 반려동물</Text>
         <TouchableOpacity
           style={classStyle("ai-screen__pet-card")}
-          onPress={() => setPickerOpen((current) => !current)}
+          onPress={() => { setPickerOpen((current) => !current); setHistoryOpen(false); }}
           accessibilityRole="button"
           accessibilityLabel="대화할 반려동물 선택"
         >
@@ -227,6 +347,45 @@ export function AIScreen() {
                 {candidate.id === pet.id && <Text style={classStyle("ai-screen__selected-indicator")}>선택됨</Text>}
               </TouchableOpacity>
             ))}
+          </View>
+        )}
+        {historyOpen && (
+          <View style={classStyle("ai-screen__picker")}>
+            {sessions.length === 0 ? (
+              <Text style={classStyle("ai-screen__picker-detail")}>저장된 대화가 없어요.</Text>
+            ) : (
+              sessions.map((session) => (
+                <View
+                  key={session.id}
+                  style={classStyle(
+                    "ai-screen__picker-item",
+                    session.id === activeSessionId && "ai-screen__picker-item-active",
+                  )}
+                >
+                  <TouchableOpacity
+                    style={classStyle("ai-screen__picker-text-wrap")}
+                    onPress={() => void openSession(session)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${session.title || "새 대화"} 대화 열기`}
+                  >
+                    <Text style={classStyle("ai-screen__picker-name")}>{session.title || "새 대화"}</Text>
+                    <Text style={classStyle("ai-screen__picker-detail")}>
+                      {formatSessionDate(session.updatedAt ?? session.createdAt)}
+                    </Text>
+                  </TouchableOpacity>
+                  {session.id === activeSessionId && (
+                    <Text style={classStyle("ai-screen__selected-indicator")}>보는 중</Text>
+                  )}
+                  <TouchableOpacity
+                    onPress={() => void handleDeleteSession(session)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${session.title || "새 대화"} 삭제`}
+                  >
+                    <Trash2 size={18} color={chatPalette.muted} />
+                  </TouchableOpacity>
+                </View>
+              ))
+            )}
           </View>
         )}
       </View>
@@ -325,6 +484,13 @@ export function AIScreen() {
               onChangeText={setDraft}
               editable={!loading}
               accessibilityLabel="챗봇 메시지 입력"
+              onKeyPress={(e) => {
+                const ne = e.nativeEvent as any;
+                if (ne.key === "Enter" && !ne.shiftKey && !ne.isComposing) {
+                  e.preventDefault();
+                  void sendMessage(draft);  
+                }
+              }}  
             />
           </View>
           <TouchableOpacity
