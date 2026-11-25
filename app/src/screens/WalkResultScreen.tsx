@@ -200,6 +200,20 @@ export function WalkResultScreen() {
     state: { pet: selectedPet, historyDate: locationState.historyDate },
   });
 
+  const mapElement = (
+    <View style={classStyle("walk-result-screen__map-container")}>
+      {path.length === 0 ? (
+        <Text style={classStyle("walk-result-screen__detail-status-text")}>저장된 GPS 경로가 없습니다.</Text>
+      ) : import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
+        <KakaoMapView isTracking={false} initialPath={path} />
+      ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+        <MapView isTracking={false} initialPath={path} />
+      ) : (
+        <Text style={classStyle("walk-result-screen__detail-status-text")}>지도 API 키가 설정되지 않았습니다.</Text>
+      )}
+    </View>
+  );
+
   return (
     <View style={classStyle("walk-result-screen__container")}>
       <View style={classStyle("walk-result-screen-header")}>
@@ -294,6 +308,8 @@ export function WalkResultScreen() {
           </View>
         </View>
 
+        {mapElement}
+
         <View style={classStyle("walk-result-screen__evaluation-card")}>
           <Text style={classStyle("walk-result-screen__evaluation-title")}>이번 산책의 상대 부담도</Text>
           {reportState.status === "loading" ? (
@@ -332,17 +348,6 @@ export function WalkResultScreen() {
           )}
         </View>
 
-        <View style={classStyle("walk-result-screen__map-container")}>
-          {path.length === 0 ? (
-            <Text style={classStyle("walk-result-screen__detail-status-text")}>저장된 GPS 경로가 없습니다.</Text>
-          ) : import.meta.env.VITE_KAKAO_MAP_API_KEY ? (
-            <KakaoMapView isTracking={false} initialPath={path} />
-          ) : import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
-            <MapView isTracking={false} initialPath={path} />
-          ) : (
-            <Text style={classStyle("walk-result-screen__detail-status-text")}>지도 API 키가 설정되지 않았습니다.</Text>
-          )}
-        </View>
         </>
         )}
       </ScrollView>

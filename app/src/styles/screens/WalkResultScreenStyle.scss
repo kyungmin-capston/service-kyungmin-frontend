@@ -184,9 +184,15 @@
   }
 
   &__map-container {
-    height: clamp(180px, 55vw, 260px);
-    width: 100%;
-    margin-top: $spacing-md;
+    height: clamp(150px, 42vw, 210px);
+    width: auto;
+    margin: $spacing-lg;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    border-radius: $border-radius-xl;
+    overflow: hidden;
+    background-color: $color-white;
+    box-shadow: $shadow-card;
   }
 }
 

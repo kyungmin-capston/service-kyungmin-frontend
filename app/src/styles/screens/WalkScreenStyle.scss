@@ -7,11 +7,14 @@
 
   &__map-container {
     margin: $spacing-lg;
+    height: clamp(150px, 42vw, 210px);
+    width: auto;
     border-radius: $border-radius-xl;
+    border-width: 1px;
+    border-color: $color-gray-200;
     overflow: hidden;
-    flex: 1;
-    min-height: clamp(180px, 30vh, 240px);
     background-color: $color-background-green;
+    box-shadow: $shadow-card;
   }
 
   &__map-text {
