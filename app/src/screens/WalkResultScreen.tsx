@@ -221,7 +221,7 @@ export function WalkResultScreen() {
           style={classStyle("walk-result-back-button")}
           onPress={() => isHistoricalResult ? returnToHistory() : navigate(-1)}
         >
-          <ArrowLeft size={24} color={colors.textPrimary} />
+          <ArrowLeft size={24} color={colors.white} />
         </TouchableOpacity>
         <Text style={classStyle("walk-result-header-title")}>{isHistoricalResult ? "산책 상세 기록" : "산책 결과"}</Text>
         <View style={classStyle("walk-result-header-spacer")} />

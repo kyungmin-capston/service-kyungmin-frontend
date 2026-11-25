@@ -1,11 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { format } from "date-fns";
 
-import { View, Text, TouchableOpacity, Alert } from "react-native";
+import { View, Text, TouchableOpacity, Alert, ScrollView } from "react-native";
 
 import { useLocation, useNavigate } from "react-router";
 
-import { Dog, Play, Pause } from "lucide-react";
+import { Check, Dog, Pause, Play, X } from "lucide-react";
 
 import type { PetDTO } from "@/services/petServices";
 
@@ -16,7 +16,7 @@ import { classStyle } from "@/styles/classNames";
 
 import { colors } from "@/styles";
 
-import { KakaoMapView, MapView, StatCard, WalkPetSelectModal } from "@/components/common";
+import { CroppedImage, KakaoMapView, MapView, StatCard } from "@/components/common";
 
 import { getCurrentUserId } from "@/utils/authStorage";
 
@@ -80,12 +80,9 @@ export function WalkScreen() {
   const [petImageUrls, setPetImageUrls] = useState<Record<number, string>>({});
 
   const [petsLoading, setPetsLoading] = useState(true);
+  const [petsError, setPetsError] = useState(false);
 
   const [selectedPets, setSelectedPets] = useState<SelectedWalkPet[]>([]);
-
-  const [showPetModal, setShowPetModal] = useState(true);
-
-  const [petsConfirmed, setPetsConfirmed] = useState(false);
 
   const [isWalking, setIsWalking] = useState(false);
 
@@ -112,6 +109,7 @@ export function WalkScreen() {
   const loadPets = useCallback(async () => {
 
     setPetsLoading(true);
+    setPetsError(false);
 
     try {
 
@@ -138,6 +136,7 @@ export function WalkScreen() {
     } catch (err) {
 
       console.error("Failed to load pets:", err);
+      setPetsError(true);
 
     } finally {
 
@@ -162,10 +161,6 @@ export function WalkScreen() {
     if (idx < 0) return;
 
     setSelectedPets([createSelectedWalkPet(idx, pets[idx])]);
-
-    setPetsConfirmed(true);
-
-    setShowPetModal(false);
 
   }, [routePet?.id, pets]);
 
@@ -216,6 +211,7 @@ export function WalkScreen() {
   };
 
   const handleTogglePet = (pet: PetDTO, petIndex: number) => {
+    if (isWalking || isCheckingLocation || isSavingWalk) return;
 
     setSelectedPets((prev) => {
 
@@ -232,26 +228,9 @@ export function WalkScreen() {
   };
 
   const handleRemoveSelected = (entryId: string) => {
+    if (isWalking || isCheckingLocation || isSavingWalk) return;
 
     setSelectedPets((prev) => prev.filter((entry) => entry.entryId !== entryId));
-
-  };
-
-  const handleConfirmPets = () => {
-
-    if (selectedPets.length === 0) return;
-
-    setPetsConfirmed(true);
-
-    setShowPetModal(false);
-
-  };
-
-  const handleOpenPetModal = () => {
-
-    if (isWalking) return;
-
-    setShowPetModal(true);
 
   };
 
@@ -351,9 +330,7 @@ export function WalkScreen() {
   const handleStartWalk = async () => {
     if (stopRequestInFlightRef.current) return;
 
-    if (!petsConfirmed || selectedPets.length === 0) {
-
-      setShowPetModal(true);
+    if (selectedPets.length === 0) {
 
       Alert.alert("펫 선택", "산책할 반려견을 먼저 선택해 주세요.");
 
@@ -419,102 +396,107 @@ export function WalkScreen() {
   const currentSpeedDisplay = isWalking && !isPaused && currentSpeed !== null
     ? `${currentSpeed.toFixed(1)} km/h` : "—";
 
-  const selectedPetLabel = selectedPets.map((entry) => entry.pet.petName).join(", ");
-
   return (
 
     <View style={classStyle("walk-screen__container")}>
-
-      <WalkPetSelectModal
-
-        visible={showPetModal && !isWalking}
-
-        pets={pets}
-
-        petImageUrls={petImageUrls}
-
-        selectedPets={selectedPets}
-
-        loading={petsLoading}
-
-        onTogglePet={handleTogglePet}
-
-        onRemoveSelected={handleRemoveSelected}
-
-        onConfirm={handleConfirmPets}
-
-        onClose={() => setShowPetModal(false)}
-
-      />
-
       <View style={classStyle("walk-screen-header")}>
         <Text style={classStyle("walk-screen-header-title")}>산책</Text>
-
         {isWalkMockEnabled() && (
-
           <Text style={classStyle("walk-screen-header-badge")}>시뮬레이션 모드 (VITE_WALK_MOCK)</Text>
-
         )}
-
-        {petsConfirmed && selectedPets.length > 0 && (
-
-          <>
-
-            <View style={classStyle("walk-screen__selected-pets-row")}>
-
-              {selectedPets.map((entry) => (
-
-                <View key={entry.entryId} style={classStyle("walk-screen__selected-pet-chip")}>
-
-                  <Text style={classStyle("walk-screen__selected-pet-chip-text")}>{entry.pet.petName}</Text>
-
-                </View>
-
-              ))}
-
-            </View>
-
-            {!isWalking && (
-
-              <TouchableOpacity style={classStyle("walk-screen__change-pet-button")} onPress={handleOpenPetModal}>
-
-                <Text style={classStyle("walk-screen__change-pet-button-text")}>펫 변경</Text>
-
+      </View>
+      {isWalking || isSavingWalk ? (
+        <View style={classStyle("walk-screen__stats-container")}>
+          <StatCard label="시간" value={formatTime(duration)} />
+          <StatCard label="거리" value={`${distance.toFixed(2)} km`} />
+          <StatCard label="현재 속도" value={currentSpeedDisplay} />
+        </View>
+      ) : (
+        <View style={classStyle("walk-screen__pet-picker")}>
+          <View style={classStyle("walk-screen__pet-picker-heading")}>
+            <Text style={classStyle("walk-screen__pet-picker-title")}>산책할 반려동물</Text>
+            <Text style={classStyle("walk-screen__pet-picker-count")}>{selectedPets.length}마리 선택</Text>
+          </View>
+          {petsLoading ? (
+            <Text style={classStyle("walk-screen__pet-picker-message")}>반려동물 목록을 불러오는 중...</Text>
+          ) : petsError ? (
+            <View style={classStyle("walk-screen__pet-picker-error")}>
+              <Text style={classStyle("walk-screen__pet-picker-message")}>반려동물 목록을 불러오지 못했어요.</Text>
+              <TouchableOpacity onPress={() => void loadPets()}>
+                <Text style={classStyle("walk-screen__pet-picker-retry")}>다시 시도</Text>
               </TouchableOpacity>
+            </View>
+          ) : pets.length === 0 ? (
+            <Text style={classStyle("walk-screen__pet-picker-message")}>등록된 반려동물이 없어요.</Text>
+          ) : (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={classStyle("walk-screen__pet-card-list")}
+            >
+              {pets.map((pet, index) => {
+                const selectedEntry = selectedPets.find((entry) => entry.petIndex === index);
+                const isSelected = Boolean(selectedEntry);
+                const imageUrl = petImageUrls[pet.id];
+                const selectionDisabled = isCheckingLocation || isSavingWalk;
 
-            )}
-
-          </>
-
-        )}
-
-        {!petsConfirmed && !petsLoading && (
-
-          <Text style={classStyle("walk-screen__selected-pet-text")}>
-
-            산책할 펫: {selectedPetLabel || "미선택"}
-
-          </Text>
-
-        )}
-
-      </View>
-
-      <View style={classStyle("walk-screen__stats-container")}>
-
-        <StatCard label="시간" value={formatTime(duration)} />
-
-        <StatCard label="거리" value={`${distance.toFixed(2)} km`} />
-
-        <StatCard
-
-          label="현재 속도"
-
-          value={currentSpeedDisplay}
-
-        />
-
-      </View>
+                return (
+                  <View key={pet.id} style={classStyle("walk-screen__pet-card")}>
+                    <TouchableOpacity
+                      style={classStyle("walk-screen__pet-card-button")}
+                      onPress={() => handleTogglePet(pet, index)}
+                      disabled={selectionDisabled}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${pet.petName} ${isSelected ? "선택됨" : "선택"}`}
+                      accessibilityState={{ selected: isSelected, disabled: selectionDisabled }}
+                      activeOpacity={0.8}
+                    >
+                      <View
+                        style={classStyle(
+                          "walk-screen__pet-card-image-wrap",
+                          isSelected && "walk-screen__pet-card-image-wrap-selected",
+                        )}
+                      >
+                        {imageUrl ? (
+                          <CroppedImage
+                            src={imageUrl}
+                            alt={pet.petName}
+                            className="walk-screen__pet-card-image"
+                            crop={pet.petImageCrop}
+                          />
+                        ) : (
+                          <View style={classStyle("walk-screen__pet-card-image-placeholder")}>
+                            <Text style={classStyle("walk-screen__pet-card-placeholder-text")}>🐾</Text>
+                          </View>
+                        )}
+                        {isSelected && (
+                          <View style={classStyle("walk-screen__pet-card-selected-indicator")}>
+                            <Check size={14} color={colors.white} />
+                          </View>
+                        )}
+                      </View>
+                      <Text style={classStyle("walk-screen__pet-card-name")} numberOfLines={1}>
+                        {pet.petName}
+                      </Text>
+                    </TouchableOpacity>
+                    {selectedEntry && (
+                      <TouchableOpacity
+                        style={classStyle("walk-screen__pet-card-remove")}
+                        onPress={() => handleRemoveSelected(selectedEntry.entryId)}
+                        disabled={selectionDisabled}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${pet.petName} 산책 선택 해제`}
+                      >
+                        <X size={14} color={colors.textSecondary} />
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                );
+              })}
+            </ScrollView>
+          )}
+        </View>
+      )}
 
       <View style={classStyle("walk-screen__map-container")}>
 

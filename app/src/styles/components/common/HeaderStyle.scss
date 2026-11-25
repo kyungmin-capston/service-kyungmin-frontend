@@ -30,9 +30,14 @@
 // 어두운 헤더 (게시판, 모임, 커뮤니티 관리, 산책 기록)
 .board-screen-header,
 .groups-screen-header,
-.community-manage-header,
+.community-manage-header {
+  @include screen-header-dark;
+}
+
 .walk-history-header {
   @include screen-header-dark;
+  @include flex-row-between;
+  min-height: calc($header-safe-area-top + 52px);
 }
 
 .groups-screen-header {
@@ -98,9 +103,15 @@
   @include header-avatar(40px);
 }
 
-// 흰 헤더 (산책, 산책 결과, 게시글 상세, 공용 Header)
+// 어두운 헤더 (산책, 산책 결과)
 .walk-screen-header,
-.walk-result-screen-header,
+.walk-result-screen-header {
+  @include screen-header-dark;
+  @include flex-row-between;
+  min-height: calc($header-safe-area-top + 52px);
+}
+
+// 흰 헤더 (게시글 상세, 공용 Header)
 .post-detail-screen-header,
 .shared-screen-header,
 .shared-screen-header-dark {
@@ -115,20 +126,23 @@
   border-bottom: 0;
 }
 
-.walk-screen-header-title,
+.walk-screen-header-title {
+  @include header-title($color-white, $font-size-3xl, $font-weight-bold);
+}
+
 .settings-screen-header-title {
   @include header-title($color-text-primary, $font-size-3xl, $font-weight-bold);
 }
 
 .walk-screen-header-badge {
-  margin-top: $spacing-xs;
+  margin-top: 0;
   color: $color-warning;
   font-size: $font-size-sm;
   font-weight: $font-weight-semibold;
 }
 
 .walk-result-header-title {
-  @include header-title($color-text-primary);
+  @include header-title($color-white);
 }
 
 .walk-result-header-spacer,

@@ -3,11 +3,14 @@
 .walk-screen {
   &__container {
     @include screen-container($color-background);
+    min-height: 0;
+    overflow: hidden;
   }
 
   &__map-container {
-    margin: $spacing-lg;
-    height: clamp(150px, 42vw, 210px);
+    flex: 1;
+    min-height: 0;
+    margin: clamp(8px, 1.5vh, 16px) $spacing-lg;
     width: auto;
     border-radius: $border-radius-xl;
     border-width: 1px;
@@ -15,6 +18,11 @@
     overflow: hidden;
     background-color: $color-background-green;
     box-shadow: $shadow-card;
+
+    .map-view__container-kakao,
+    .map-view__kakao-map {
+      min-height: 0;
+    }
   }
 
   &__map-text {
@@ -69,7 +77,138 @@
 
   &__controls-container {
     padding: $spacing-lg;
-    padding-bottom: $spacing-xl;
+    padding-bottom: clamp(8px, 2vh, 24px);
+    flex-shrink: 0;
+  }
+
+  &__pet-picker {
+    margin: clamp(8px, 1.5vh, 16px) $spacing-lg;
+    border-radius: $border-radius-xl;
+    padding: clamp(8px, 1.5vh, 12px);
+    background-color: $color-white;
+    box-shadow: $shadow-card;
+    flex-shrink: 0;
+  }
+
+  &__pet-picker-heading {
+    @include flex-row-between;
+    margin-bottom: $spacing-md;
+  }
+
+  &__pet-picker-title {
+    font-size: $font-size-lg;
+    font-weight: $font-weight-bold;
+    color: $color-text-primary;
+  }
+
+  &__pet-picker-count {
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+  }
+
+  &__pet-picker-message {
+    padding-block: $spacing-lg;
+    font-size: $font-size-sm;
+    color: $color-text-secondary;
+    text-align: center;
+  }
+
+  &__pet-picker-error {
+    @include flex-row-between;
+    gap: $spacing-sm;
+  }
+
+  &__pet-picker-retry {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-semibold;
+    color: $color-primary;
+  }
+
+  &__pet-card-list {
+    @include flex-row($spacing-md);
+    padding: 2px;
+  }
+
+  &__pet-card {
+    position: relative;
+    width: 84px;
+    align-items: center;
+  }
+
+  &__pet-card-button {
+    align-items: center;
+    width: 84px;
+  }
+
+  &__pet-card-image-wrap {
+    position: relative;
+    width: clamp(56px, 10vh, 76px);
+    height: clamp(56px, 10vh, 76px);
+    border-width: 2px;
+    border-color: transparent;
+    border-radius: $border-radius-lg;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background-color: $color-background-green;
+  }
+
+  &__pet-card-image-wrap-selected {
+    border-color: $color-primary;
+  }
+
+  &__pet-card-image {
+    width: 100%;
+    height: 100%;
+    border-radius: $border-radius-md;
+  }
+
+  &__pet-card-image-placeholder {
+    width: 100%;
+    height: 100%;
+    border-radius: $border-radius-md;
+    align-items: center;
+    justify-content: center;
+    background-color: $color-background-green;
+  }
+
+  &__pet-card-placeholder-text {
+    font-size: $font-size-2xl;
+  }
+
+  &__pet-card-selected-indicator {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+    align-items: center;
+    justify-content: center;
+    background-color: $color-primary;
+  }
+
+  &__pet-card-remove {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 24px;
+    height: 24px;
+    border-width: 1px;
+    border-color: $color-gray-200;
+    border-radius: 12px;
+    align-items: center;
+    justify-content: center;
+    background-color: $color-white;
+  }
+
+  &__pet-card-name {
+    max-width: 84px;
+    margin-top: $spacing-xs;
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text-primary;
+    text-align: center;
   }
 
   &__start-button {
@@ -128,46 +267,15 @@
   &__history-button {
     @include flex-center;
     border-radius: $border-radius-xxxl;
-    padding-block: $spacing-md;
+    padding-block: clamp(6px, 1.5vh, 12px);
     background-color: $color-primary;
-    margin-top: $spacing-lg;
+    margin-top: clamp(4px, 1vh, 16px);
   }
 
   &__history-button-text {
     color: $color-white;
     font-size: $font-size-xl;
     font-weight: $font-weight-bold;
-  }
-
-  &__selected-pets-row {
-    @include flex-row($spacing-xs);
-    flex-wrap: wrap;
-    margin-top: $spacing-xs;
-  }
-
-  &__selected-pet-chip {
-    border-radius: $border-radius-md;
-    padding-inline: $spacing-sm;
-    padding-block: $spacing-xs;
-    background-color: $color-background-green;
-  }
-
-  &__selected-pet-chip-text {
-    font-size: $font-size-sm;
-    font-weight: $font-weight-semibold;
-    color: $color-primary;
-  }
-
-  &__change-pet-button {
-    margin-top: $spacing-xs;
-    align-self: flex-start;
-  }
-
-  &__change-pet-button-text {
-    font-size: $font-size-md;
-    font-weight: $font-weight-semibold;
-    color: $color-primary;
-    text-decoration-line: underline;
   }
 
   &__pet-modal-overlay {
