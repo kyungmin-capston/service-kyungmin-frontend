@@ -132,6 +132,10 @@
     background-color: $color-gray-100;
   }
 
+  &__tab-content {
+    @include flex-row-center($spacing-xs);
+  }
+
   &__tab-active {
     background-color: $color-accent;
   }

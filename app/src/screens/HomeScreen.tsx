@@ -18,6 +18,7 @@ import type { PetDTO } from "@/services/petServices";
 import { getCurrentUserId, getStoredUser } from "@/utils/authStorage";
 import { getCommunityImageUrl, getPostImageUrls, toImageDisplayUrl } from "@/utils/imageUrl";
 import type { Community, PopularPost } from "@/types/home";
+import type { CommunityDTO } from "@/types/community";
 import type { UploadedImage } from "@/types/storage";
 import {
   ImageUploader,
@@ -62,6 +63,56 @@ function formatPostDate(dateStr: string): string {
   return `${year}-${month}-${day}`;
 }
 
+async function toHomeCommunities(communityRows: CommunityDTO[]): Promise<Community[]> {
+  if (communityRows.length === 0) return [];
+
+  const regionNames = new Map<number, string>();
+  const regionDetailNames = new Map<number, string>();
+
+  try {
+    const regionsRes = await getRegions();
+    (regionsRes.data ?? []).forEach((region) => {
+      if (region.id != null && region.regionName) {
+        regionNames.set(region.id, region.regionName);
+      }
+    });
+
+    const regionIds = [...new Set(communityRows.map((community) => community.regionId))];
+    await Promise.all(regionIds.map(async (regionId) => {
+      try {
+        const detailsRes = await getRegionDetails(regionId);
+        (detailsRes.data ?? []).forEach((detail) => {
+          if (detail.id != null && detail.regionDetailName) {
+            regionDetailNames.set(detail.id, detail.regionDetailName);
+          }
+        });
+      } catch (error) {
+        console.error(`Failed to load region details for region ${regionId}`, error);
+      }
+    }));
+  } catch (error) {
+    console.error("Failed to load regions for community cards", error);
+  }
+
+  return communityRows.map((community) => ({
+    id: community.id,
+    title: community.communityName ?? "모임",
+    simpleIntroduce: community.simpleIntroduce?.trim() ?? "",
+    location: [
+      regionNames.get(community.regionId),
+      community.regionDetailId == null
+        ? undefined
+        : regionDetailNames.get(community.regionDetailId),
+    ].filter(Boolean).join(" "),
+    image: getCommunityImageUrl(community) ?? "",
+    imageCrop: community.imageCrop ?? undefined,
+    likes: Number(community.likeCount ?? 0),
+    members: Number(community.memberCount ?? 0),
+    liked: community.liked ?? false,
+    isHot: false,
+  }));
+}
+
 export function HomeScreen() {
   const navigate = useNavigate();
   const userId = getCurrentUserId();
@@ -90,6 +141,9 @@ export function HomeScreen() {
   // 커뮤니티
   const [selectedTab, setSelectedTab] = useState("hot");
   const [communities, setCommunities] = useState<Community[]>([]);
+  const [favoriteCommunities, setFavoriteCommunities] = useState<Community[]>([]);
+  const [favoriteCommunitiesLoading, setFavoriteCommunitiesLoading] = useState(false);
+  const [favoriteCommunitiesLoaded, setFavoriteCommunitiesLoaded] = useState(false);
   const [popularPosts, setPopularPosts] = useState<PopularPost[]>([]);
 
   useEffect(() => { loadPets(); }, []);
@@ -127,53 +181,49 @@ export function HomeScreen() {
     try {
       const res = await searchCommunities({ page: 0, size: 10, sortType: "LATEST", userId });
       const communityRows = res.data.content ?? [];
-      const regionNames = new Map<number, string>();
-      const regionDetailNames = new Map<number, string>();
-
-      try {
-        const regionsRes = await getRegions();
-        (regionsRes.data ?? []).forEach((region) => {
-          if (region.id != null && region.regionName) {
-            regionNames.set(region.id, region.regionName);
-          }
-        });
-
-        const regionIds = [...new Set(communityRows.map((community) => community.regionId))];
-        await Promise.all(regionIds.map(async (regionId) => {
-          try {
-            const detailsRes = await getRegionDetails(regionId);
-            (detailsRes.data ?? []).forEach((detail) => {
-              if (detail.id != null && detail.regionDetailName) {
-                regionDetailNames.set(detail.id, detail.regionDetailName);
-              }
-            });
-          } catch (error) {
-            console.error(`Failed to load region details for region ${regionId}`, error);
-          }
-        }));
-      } catch (error) {
-        console.error("Failed to load regions for community cards", error);
-      }
-
-      const sortedCommunities = communityRows.map((c) => ({
-          id: c.id,
-          title: c.communityName ?? "모임",
-          simpleIntroduce: c.simpleIntroduce?.trim() ?? "",
-          location: [
-            regionNames.get(c.regionId),
-            c.regionDetailId == null ? undefined : regionDetailNames.get(c.regionDetailId),
-          ].filter(Boolean).join(" "),
-          image: getCommunityImageUrl(c) ?? "",
-          imageCrop: c.imageCrop ?? undefined,
-          likes: Number(c.likeCount ?? 0),
-          members: Number(c.memberCount ?? 0),
-          liked: c.liked ?? false,
-          isHot: false,
-        }))
+      const sortedCommunities = (await toHomeCommunities(communityRows))
         .sort((a, b) => (b.likes + b.members) - (a.likes + a.members))
         .map((community, index) => ({ ...community, isHot: index === 0 }));
       setCommunities(sortedCommunities);
     } catch {}
+  };
+
+  const loadFavoriteCommunities = async () => {
+    if (favoriteCommunitiesLoaded || favoriteCommunitiesLoading) return;
+
+    setFavoriteCommunitiesLoading(true);
+    try {
+      const pageSize = 10;
+      const firstPage = await searchCommunities({
+        page: 0,
+        size: pageSize,
+        sortType: "LATEST",
+        userId,
+      });
+      const rows = [...(firstPage.data.content ?? [])];
+
+      for (let page = 1; page < firstPage.data.totalPages; page += 1) {
+        const res = await searchCommunities({
+          page,
+          size: pageSize,
+          sortType: "LATEST",
+          userId,
+        });
+        rows.push(...(res.data.content ?? []));
+      }
+
+      const uniqueLikedRows = [...new Map<number, CommunityDTO>(
+        rows
+          .filter((community) => community.liked)
+          .map((community): [number, CommunityDTO] => [community.id, community]),
+      ).values()];
+      setFavoriteCommunities(await toHomeCommunities(uniqueLikedRows));
+      setFavoriteCommunitiesLoaded(true);
+    } catch (error) {
+      console.error("Failed to load favorite communities:", error);
+    } finally {
+      setFavoriteCommunitiesLoading(false);
+    }
   };
 
   const loadPopularPosts = async () => {
@@ -197,17 +247,81 @@ export function HomeScreen() {
   };
 
   const handleLike = async (communityId: number) => {
+    const community =
+      communities.find((item) => item.id === communityId) ??
+      favoriteCommunities.find((item) => item.id === communityId);
+    if (!community) return;
+
+    const nextLiked = !community.liked;
     try {
       await toggleCommunityLike(communityId, userId);
       setCommunities((prev) =>
         prev.map((c) =>
           c.id === communityId
-            ? { ...c, liked: !c.liked, likes: c.liked ? c.likes - 1 : c.likes + 1 }
+            ? { ...c, liked: nextLiked, likes: Math.max(0, c.likes + (nextLiked ? 1 : -1)) }
             : c
         )
       );
+      setFavoriteCommunities((prev) => {
+        if (!nextLiked) return prev.filter((item) => item.id !== communityId);
+
+        const source = prev.find((item) => item.id === communityId) ?? community;
+        const likedCommunity = {
+          ...source,
+          liked: true,
+          likes: source.liked ? source.likes : source.likes + 1,
+        };
+        return [likedCommunity, ...prev.filter((item) => item.id !== communityId)];
+      });
     } catch {}
   };
+
+  const loadCommunityCard = (community: Community) => (
+    <TouchableOpacity
+      key={community.id}
+      style={classStyle("home-screen__board-card")}
+      onPress={() => navigate(`/board/${community.id}`)}
+    >
+      <View style={classStyle("home-screen__board-image-container")}>
+        <CroppedImage
+          src={community.image}
+          alt={community.title}
+          className="home-screen__board-image"
+          crop={community.imageCrop}
+        />
+        <View style={classStyle("home-screen__members-badge")}>
+          <Users size={12} color={colors.white} />
+          <Text style={classStyle("home-screen__members-text")}>{community.members}</Text>
+        </View>
+        <TouchableOpacity
+          style={classStyle("home-screen__like-badge")}
+          onPress={(event) => { event.stopPropagation(); void handleLike(community.id); }}
+          accessibilityRole="button"
+          accessibilityLabel={community.liked ? "관심 모임 해제" : "관심 모임 등록"}
+        >
+          <Heart
+            size={12}
+            color={colors.white}
+            fill={community.liked ? colors.white : "none"}
+          />
+          <Text style={classStyle("home-screen__like-text")}>{community.likes}</Text>
+        </TouchableOpacity>
+      </View>
+      <View style={classStyle("home-screen__board-title-row")}>
+        <Text style={classStyle("home-screen__board-title")} numberOfLines={1}>{community.title}</Text>
+        {community.location ? (
+          <Text style={classStyle("home-screen__board-location")} numberOfLines={1}>
+            {community.location}
+          </Text>
+        ) : null}
+      </View>
+      {community.simpleIntroduce ? (
+        <Text style={classStyle("home-screen__board-description")} numberOfLines={2}>
+          {community.simpleIntroduce}
+        </Text>
+      ) : null}
+    </TouchableOpacity>
+  );
 
   const handleAddAllergy = () => {
     const trimmed = allergyInput.trim();
@@ -436,72 +550,57 @@ const breedOptions = ["선택 안 함", ...breedNames, "믹스견", OTHER_BREED_
           {[
             { key: "hot", label: "🔥 HOT" },
             { key: "posts", label: "인기글" },
+            { key: "favorites", label: "내 관심모임" },
           ].map((tab) => (
             <TouchableOpacity
               key={tab.key}
               style={classStyle("home-screen__tab", selectedTab === tab.key && "home-screen__tab-active")}
-              onPress={() => setSelectedTab(tab.key)}
+              onPress={() => {
+                setSelectedTab(tab.key);
+                if (tab.key === "favorites") void loadFavoriteCommunities();
+              }}
             >
-              <Text style={classStyle(
-                "home-screen__tab-text",
-                selectedTab === tab.key && "home-screen__tab-text-active",
-              )}>
-                {tab.label}
-              </Text>
+              <View style={classStyle("home-screen__tab-content")}>
+                {tab.key === "favorites" ? (
+                  <Heart
+                    size={14}
+                    color={selectedTab === tab.key ? colors.white : colors.textSecondary}
+                    fill={selectedTab === tab.key ? colors.white : "none"}
+                  />
+                ) : null}
+                <Text style={classStyle(
+                  "home-screen__tab-text",
+                  selectedTab === tab.key && "home-screen__tab-text-active",
+                )}>
+                  {tab.label}
+                </Text>
+              </View>
             </TouchableOpacity>
           ))}
         </View>
 
         {/* hot 모임 */}
         {selectedTab === "hot" && (
-          <>
-            <View style={classStyle("home-screen__boards-grid")}>
-              {communities.map((community) => (
-                <TouchableOpacity
-                  key={community.id}
-                  style={classStyle("home-screen__board-card")}
-                  onPress={() => navigate(`/board/${community.id}`)}
-                >
-                  <View style={classStyle("home-screen__board-image-container")}>
-                    <CroppedImage
-                      src={community.image}
-                      alt={community.title}
-                      className="home-screen__board-image"
-                      crop={community.imageCrop}
-                    />
-                    <View style={classStyle("home-screen__members-badge")}>
-                      <Users size={12} color={colors.white} />
-                      <Text style={classStyle("home-screen__members-text")}>{community.members}</Text>
-                    </View>
-                    <TouchableOpacity
-                      style={classStyle("home-screen__like-badge")}
-                      onPress={(e) => { e.stopPropagation(); handleLike(community.id); }}
-                    >
-                      <Heart
-                        size={12}
-                        color={colors.white}
-                        fill={community.liked ? colors.white : "none"}
-                      />
-                      <Text style={classStyle("home-screen__like-text")}>{community.likes}</Text>
-                    </TouchableOpacity>
-                  </View>
-                  <View style={classStyle("home-screen__board-title-row")}>
-                    <Text style={classStyle("home-screen__board-title")} numberOfLines={1}>{community.title}</Text>
-                    {community.location ? (
-                      <Text style={classStyle("home-screen__board-location")} numberOfLines={1}>
-                        {community.location}
-                      </Text>
-                    ) : null}
-                  </View>
-                  {community.simpleIntroduce ? (
-                    <Text style={classStyle("home-screen__board-description")} numberOfLines={2}>
-                      {community.simpleIntroduce}
-                    </Text>
-                  ) : null}
-                </TouchableOpacity>
-              ))}
+          <View style={classStyle("home-screen__boards-grid")}>
+            {communities.map(loadCommunityCard)}
+          </View>
+        )}
+
+        {selectedTab === "favorites" && (
+          favoriteCommunitiesLoading ? (
+            <View style={classStyle("home-screen__empty-state")}>
+              <Text style={classStyle("home-screen__empty-state-text")}>관심 모임을 불러오는 중...</Text>
             </View>
-          </>
+          ) : favoriteCommunities.length === 0 ? (
+            <View style={classStyle("home-screen__empty-state")}>
+              <Heart size={30} color={colors.primary} />
+              <Text style={classStyle("home-screen__empty-state-text")}>좋아요한 모임이 없어요.</Text>
+            </View>
+          ) : (
+            <View style={classStyle("home-screen__boards-grid")}>
+              {favoriteCommunities.map(loadCommunityCard)}
+            </View>
+          )
         )}
 
         {/* 인기 게시물 */}
