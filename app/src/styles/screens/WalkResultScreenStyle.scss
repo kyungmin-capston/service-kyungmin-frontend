@@ -30,7 +30,7 @@
   }
 
   &__completion-section {
-    padding-block: 40px;
+    padding-block: clamp(24px, 5vh, 40px);
     background-color: $color-white;
     align-items: center;
     margin-bottom: $spacing-lg;
@@ -39,8 +39,8 @@
   &__badge {
     @include flex-center;
     border-radius: 60px;
-    width: 120px;
-    height: 120px;
+    width: clamp(88px, 25vw, 120px);
+    height: clamp(88px, 25vw, 120px);
     background-color: $color-primary-light;
     margin-bottom: 20px;
   }
@@ -184,7 +184,7 @@
   }
 
   &__map-container {
-    height: 260px;
+    height: clamp(180px, 55vw, 260px);
     width: 100%;
     margin-top: $spacing-md;
   }

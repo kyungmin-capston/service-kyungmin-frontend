@@ -88,7 +88,7 @@ $shadow-primary: 0 4px 8px rgba($color-primary, 0.3);
 $color-overlay: rgba(0, 0, 0, 0.5);
 
 // 헤더
-$header-safe-area-top: 44px;
+$header-safe-area-top: clamp(24px, 5vh, 44px);
 
 // AI 채팅 화면 전용 팔레트 (앱 전역 테마와 분리, colors.ts 의 chatPalette 와 동일)
 $chat-green: #228b65;

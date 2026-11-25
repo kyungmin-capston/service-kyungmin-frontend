@@ -10,7 +10,7 @@
     border-radius: $border-radius-xl;
     overflow: hidden;
     flex: 1;
-    min-height: 240px;
+    min-height: clamp(180px, 30vh, 240px);
     background-color: $color-background-green;
   }
 

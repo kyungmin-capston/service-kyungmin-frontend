@@ -4,15 +4,24 @@
 
 html {
   scrollbar-gutter: stable;
+  width: 100%;
+  min-height: 100%;
 }
 
 // React Native Web 기본 스타일
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  min-height: 100%;
   font-family: $font-family-base;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  width: 100%;
+  min-height: 100%;
 }
 
 * {
