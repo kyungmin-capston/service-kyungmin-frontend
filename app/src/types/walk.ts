@@ -28,6 +28,9 @@ export interface WalkPathPoint {
   lng: number;
   timestamp: number;
   accuracy?: number;
+  /** 진행 중 구간 경계. 저장 시 segmentIndex로 변환한다. */
+  startsNewSegment?: boolean;
+  segmentIndex?: number | null;
 }
 
 /** 기록 화면에서 산책별 경로를 구분해 표시할 때 사용 */
@@ -35,7 +38,7 @@ export interface WalkMapPath {
   walkId: number;
   order: number;
   color: string;
-  points: Pick<WalkPathPoint, "lat" | "lng">[];
+  points: Pick<WalkPathPoint, "lat" | "lng" | "accuracy" | "segmentIndex" | "startsNewSegment">[];
 }
 
 /** 산책 펫 선택 모달 — 카드 index 기준 (동일 petId 중복 방지) */
@@ -47,6 +50,7 @@ export interface SelectedWalkPet {
 
 /** 포인트 저장 요청 — PetWalkSavePointRequestDTO */
 export interface PetWalkSavePointRequest {
+  segmentIndex?: number;
   latitude: number;
   longitude: number;
   accuracy?: number;
@@ -54,6 +58,7 @@ export interface PetWalkSavePointRequest {
 
 /** 포인트 조회 응답 — PetWalkPointDTO */
 export interface PetWalkPointDTO {
+  segmentIndex?: number | null;
   id: number;
   latitude: number;
   longitude: number;

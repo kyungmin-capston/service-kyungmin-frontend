@@ -344,7 +344,7 @@
 // 기능 브랜치의 다중 경로 지도와 범례 스타일을 SCSS 테마로 통합.
 .walk-history-screen {
   &__route-section { padding-inline: $spacing-lg; padding-top: $spacing-lg; }
-  &__route-map { height: clamp(180px, 55vw, 260px); width: 100%; overflow: hidden; border-radius: $border-radius-lg; }
+  &__route-map { height: 260px; width: 100%; overflow: hidden; border-radius: $border-radius-lg; }
   &__route-legend { margin-top: $spacing-sm; gap: $spacing-xs; }
   &__route-legend-item { @include flex-row-center($spacing-sm); }
   &__route-swatch { width: 12px; height: 12px; border-radius: 6px; }

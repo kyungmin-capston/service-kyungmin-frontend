@@ -1,287 +1,86 @@
-import { Fragment, useEffect, useState, useCallback, useRef } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text } from "react-native";
 import { GoogleMap, useJsApiLoader, Polyline, Marker } from "@react-google-maps/api";
 import { colors } from "@/styles";
 import { classStyle } from "@/styles/classNames";
 import type { WalkMapPath, WalkPathPoint } from "@/types/walk";
-import {
-  haversineKm,
-  isGpsAccuracyAcceptable,
-  isSegmentDistanceAcceptable,
-  shouldAccumulateDistance,
-} from "@/utils/geo";
-import { useWalkGpsTracking } from "@/hooks/useWalkGpsTracking";
+import { haversineKm, isSegmentDistanceAcceptable } from "@/utils/geo";
+import { splitWalkPath } from "@/utils/walkTracking";
+import { useWalkMapTracking } from "@/hooks/useWalkMapTracking";
 import { isWalkMockEnabled } from "@/utils/mockWalk";
-
-interface MapCoord {
-  lat: number;
-  lng: number;
-}
 
 interface MapViewProps {
   isTracking: boolean;
   isWalkActive?: boolean;
   onDistanceUpdate?: (distance: number, path?: WalkPathPoint[]) => void;
+  onCurrentSpeedUpdate?: (speed: number | null) => void;
   initialPath?: WalkPathPoint[];
   walkPaths?: WalkMapPath[];
   initialPosition?: GeolocationPosition;
 }
+const defaultCenter = { lat: 37.5665, lng: 126.9780 };
 
-const defaultCenter = {
-  lat: 37.5665,
-  lng: 126.9780,
-};
-
-function toWalkPathPoint(position: GeolocationPosition): WalkPathPoint {
-  return {
-    lat: position.coords.latitude,
-    lng: position.coords.longitude,
-    timestamp: position.timestamp || Date.now(),
-    accuracy: position.coords.accuracy ?? undefined,
-  };
-}
-
-export function MapView({
-  isTracking,
-  isWalkActive = false,
-  onDistanceUpdate,
-  initialPath,
-  walkPaths,
-  initialPosition,
-}: MapViewProps) {
-  const [currentLocation, setCurrentLocation] = useState<MapCoord>(defaultCenter);
-  const [path, setPath] = useState<MapCoord[]>([]);
-  const [pathPoints, setPathPoints] = useState<WalkPathPoint[]>([]);
-  const [totalDistance, setTotalDistance] = useState(0);
+export function MapView({ isTracking, isWalkActive = false, onDistanceUpdate, onCurrentSpeedUpdate,
+  initialPath, walkPaths, initialPosition }: MapViewProps) {
+  const tracking = useWalkMapTracking(isTracking, isWalkActive, initialPosition, onDistanceUpdate, onCurrentSpeedUpdate);
   const [map, setMap] = useState<google.maps.Map | null>(null);
-  const wasWalkingRef = useRef(false);
-  const resumePendingRef = useRef(false);
-  const firstPathPoint = initialPath?.[0];
-  const lastPathPoint = initialPath?.[initialPath.length - 1];
-  const showEndMarker = Boolean(
-    firstPathPoint &&
-      lastPathPoint &&
-      initialPath &&
-      initialPath.length > 1 &&
-      isSegmentDistanceAcceptable(
-        haversineKm(
-          firstPathPoint.lat,
-          firstPathPoint.lng,
-          lastPathPoint.lat,
-          lastPathPoint.lng
-        )
-      )
-  );
-
+  const segments = useMemo(() => splitWalkPath(initialPath ?? tracking.points), [initialPath, tracking.points]);
+  const points = useMemo(() => segments.flat(), [segments]);
+  const first = points[0];
+  const last = points[points.length - 1];
+  const completed = initialPath !== undefined;
+  const separateEnd = Boolean(first && last && points.length > 1 &&
+    isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, last.lat, last.lng)));
+  const startLabel = completed && !separateEnd ? "출발·도착" : "출발";
   const { isLoaded, loadError } = useJsApiLoader({
-    id: "google-map-script",
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
+    id: "google-map-script", googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
   });
-
-  const resetTrackingState = () => {
-    setTotalDistance(0);
-    setPath([]);
-    setPathPoints([]);
-  };
-
-  const handleGpsPosition = useCallback(
-    (position: GeolocationPosition) => {
-      const newPoint = toWalkPathPoint(position);
-      const isResuming = resumePendingRef.current;
-      if (isResuming && !isGpsAccuracyAcceptable(newPoint.accuracy)) return;
-      resumePendingRef.current = false;
-      setCurrentLocation({ lat: newPoint.lat, lng: newPoint.lng });
-
-      setPathPoints((prev) => {
-        if (prev.length === 0) {
-          setPath([{ lat: newPoint.lat, lng: newPoint.lng }]);
-          return [newPoint];
-        }
-
-        if (isResuming) {
-          // 재개 첫 좌표는 새 기준점으로 저장하되, 일시정지 중 이동 거리는 더하지 않는다.
-          const updated = [...prev, newPoint];
-          setPath(updated.map((p) => ({ lat: p.lat, lng: p.lng })));
-          return updated;
-        }
-
-        const last = prev[prev.length - 1];
-        const segmentKm = haversineKm(last.lat, last.lng, newPoint.lat, newPoint.lng);
-        const elapsedMs = Math.max(newPoint.timestamp - last.timestamp, 1);
-
-        if (!shouldAccumulateDistance(segmentKm, elapsedMs, newPoint.accuracy)) {
-          return prev;
-        }
-
-        setTotalDistance((d) => d + segmentKm);
-        const updated = [...prev, newPoint];
-        setPath(updated.map((p) => ({ lat: p.lat, lng: p.lng })));
-        return updated;
-      });
-
-      if (map) {
-        map.panTo({ lat: newPoint.lat, lng: newPoint.lng });
-      }
-    },
-    [map]
-  );
-
-  // 일시정지는 산책을 끝내지 않으므로 새 산책을 시작할 때만 경로를 초기화한다.
-  useEffect(() => {
-    if (isWalkActive && !wasWalkingRef.current) {
-      resetTrackingState();
-      resumePendingRef.current = false;
-    } else if (isWalkActive && !isTracking) {
-      resumePendingRef.current = true;
-    }
-    wasWalkingRef.current = isWalkActive;
-  }, [isWalkActive, isTracking]);
-
-  useWalkGpsTracking(isTracking, handleGpsPosition, initialPosition, isWalkActive);
-
-  // initialPath로 저장된 경로 표시
-  useEffect(() => {
-    if (!initialPath || initialPath.length === 0) return;
-
-    const mapped = initialPath.map((p) => ({ lat: p.lat, lng: p.lng }));
-    setPath(mapped);
-    setPathPoints(initialPath);
-    const first = initialPath[0];
-    const last = initialPath[initialPath.length - 1];
-    const hasDistinctPathLocation = initialPath.some((point) =>
-      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, point.lat, point.lng))
-    );
-    if (isTracking) {
-      setCurrentLocation({ lat: last.lat, lng: last.lng });
-    }
-    if (map) {
-      if (!hasDistinctPathLocation) {
-        map.setZoom(16);
-        map.panTo({ lat: last.lat, lng: last.lng });
-      } else {
-        const bounds = new google.maps.LatLngBounds();
-        mapped.forEach((point) => bounds.extend(point));
-        map.fitBounds(bounds, 40);
-      }
-    }
-  }, [initialPath, isTracking, map]);
+  const onLoad = useCallback((loaded: google.maps.Map) => setMap(loaded), []);
+  const onUnmount = useCallback(() => setMap(null), []);
 
   useEffect(() => {
-    if (!map || walkPaths === undefined) return;
-    const points = walkPaths.flatMap((walk) => walk.points);
-    if (points.length === 0) return;
-    const first = points[0];
-    const hasDistinctLocation = points.some((point) =>
-      isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, point.lat, point.lng))
-    );
-    if (hasDistinctLocation) {
+    if (!map || (initialPath === undefined && walkPaths === undefined)) return;
+    const savedPoints = walkPaths ? walkPaths.flatMap(walk => splitWalkPath(walk.points).flat()) : points;
+    if (savedPoints.length === 0) return;
+    const start = savedPoints[0];
+    if (savedPoints.some(point => isSegmentDistanceAcceptable(haversineKm(start.lat, start.lng, point.lat, point.lng)))) {
       const bounds = new google.maps.LatLngBounds();
-      points.forEach((point) => bounds.extend(point));
+      savedPoints.forEach(point => bounds.extend(point));
       map.fitBounds(bounds, 40);
     } else {
       map.setZoom(16);
-      map.panTo(first);
+      map.panTo(start);
     }
-  }, [map, walkPaths]);
+  }, [map, initialPath, walkPaths, points]);
 
   useEffect(() => {
-    onDistanceUpdate?.(totalDistance, pathPoints);
-  }, [totalDistance, pathPoints, onDistanceUpdate]);
+    if (map && isTracking && tracking.position) map.panTo(tracking.position);
+  }, [map, isTracking, tracking.position]);
 
-  const onLoad = useCallback((loadedMap: google.maps.Map) => {
-    setMap(loadedMap);
-  }, []);
-
-  const onUnmount = useCallback(() => {
-    setMap(null);
-  }, []);
-
-  if (loadError) {
-    return (
-      <View style={classStyle("map-view__error-container")}>
-        <Text style={classStyle("map-view__error-text")}>지도를 불러올 수 없습니다</Text>
-      </View>
-    );
-  }
-
-  if (!isLoaded) {
-    return (
-      <View style={classStyle("map-view__loading-container")}>
-        <Text style={classStyle("map-view__loading-text")}>지도 로딩 중...</Text>
-      </View>
-    );
-  }
-
+  if (loadError) return <View style={classStyle("map-view__error-container")}><Text style={classStyle("map-view__error-text")}>지도를 불러올 수 없습니다</Text></View>;
+  if (!isLoaded) return <View style={classStyle("map-view__loading-container")}><Text style={classStyle("map-view__loading-text")}>지도 로딩 중...</Text></View>;
   return (
     <View style={classStyle("map-view__container")}>
-      {isWalkMockEnabled() && isTracking && (
-        <View style={classStyle("map-view__mock-badge")}>
-          <Text style={classStyle("map-view__mock-badge-text")}>
-            시뮬레이션 GPS
-          </Text>
-        </View>
-      )}
-    <GoogleMap
-      mapContainerClassName="map-view__google-map"
-      center={(initialPath && initialPath.length > 0) || walkPaths?.some((walk) => walk.points.length > 0) ? undefined : currentLocation}
-      zoom={16}
-      onLoad={onLoad}
-      onUnmount={onUnmount}
-      options={{
-        zoomControl: true,
-        streetViewControl: false,
-        mapTypeControl: false,
-        fullscreenControl: false,
-      }}
-    >
-      {initialPath === undefined && walkPaths === undefined && <Marker position={currentLocation} />}
-
-      {initialPath && initialPath.length > 0 && (
-        <>
-          <Marker
-            position={{ lat: initialPath[0].lat, lng: initialPath[0].lng }}
-            title="출발"
-            label={{ text: "S", color: colors.white }}
-            options={{ zIndex: 2 }}
-          />
-          {showEndMarker && lastPathPoint ? (
-            <Marker
-              position={{ lat: lastPathPoint.lat, lng: lastPathPoint.lng }}
-              title="도착"
-              label={{ text: "E", color: colors.white }}
-              options={{ zIndex: 2 }}
-            />
-          ) : null}
-        </>
-      )}
-
-      {walkPaths?.map((walk) => (
-        <Fragment key={walk.walkId}>
-          {walk.points.length > 0 ? (
-            <Marker
-              position={walk.points[0]}
-              title={`${walk.order}번째 산책 출발`}
+      {isWalkMockEnabled() && isTracking ? <View style={classStyle("map-view__mock-badge")}><Text style={classStyle("map-view__mock-badge-text")}>시뮬레이션 GPS</Text></View> : null}
+      <GoogleMap mapContainerClassName="map-view__google-map" center={points.length || walkPaths?.some(walk => walk.points.length) ? undefined : tracking.position ?? defaultCenter}
+        zoom={16} onLoad={onLoad} onUnmount={onUnmount}
+        options={{ zoomControl: true, streetViewControl: false, mapTypeControl: false, fullscreenControl: false }}>
+        {walkPaths === undefined ? <>
+          {first ? <Marker position={first} title={startLabel} label={{ text: startLabel, color: colors.white, fontSize: "12px" }} options={{ zIndex: 2 }} /> : null}
+          {completed && separateEnd && last ? <Marker position={last} title="도착" label={{ text: "도착", color: colors.white, fontSize: "12px" }} options={{ zIndex: 2 }} /> : null}
+          {!completed && tracking.position && (!first || isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, tracking.position.lat, tracking.position.lng))) ? <Marker position={tracking.position} /> : null}
+          {segments.map((segment, index) => segment.length > 1 ? <Polyline key={index} path={segment} options={{ strokeColor: colors.primary, strokeOpacity: 0.8, strokeWeight: 4 }} /> : null)}
+        </> : walkPaths.map(walk => {
+          const walkSegments = splitWalkPath(walk.points);
+          const start = walkSegments[0]?.[0];
+          return <Fragment key={walk.walkId}>
+            {start ? <Marker position={start} title={`${walk.order}번째 산책 출발`}
               label={{ text: String(walk.order), color: colors.white }}
-              icon={{ path: google.maps.SymbolPath.CIRCLE, fillColor: walk.color, fillOpacity: 1, strokeColor: colors.white, strokeWeight: 2, scale: 14 }}
-            />
-          ) : null}
-          {walk.points.length > 1 ? (
-            <Polyline path={walk.points} options={{ strokeColor: walk.color, strokeOpacity: 0.9, strokeWeight: 4 }} />
-          ) : null}
-        </Fragment>
-      ))}
-
-      {walkPaths === undefined && path.length > 1 && (
-        <Polyline
-          path={path}
-          options={{
-            strokeColor: colors.primary,
-            strokeOpacity: 0.8,
-            strokeWeight: 4,
-          }}
-        />
-      )}
-    </GoogleMap>
+              icon={{ path: google.maps.SymbolPath.CIRCLE, fillColor: walk.color, fillOpacity: 1, strokeColor: colors.white, strokeWeight: 2, scale: 14 }} /> : null}
+            {walkSegments.map((segment, index) => segment.length > 1 ? <Polyline key={index} path={segment} options={{ strokeColor: walk.color, strokeOpacity: 0.9, strokeWeight: 4 }} /> : null)}
+          </Fragment>;
+        })}
+      </GoogleMap>
     </View>
   );
 }

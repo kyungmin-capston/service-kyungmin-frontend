@@ -97,3 +97,16 @@
   border: 2px solid $color-white;
   @include walk.route-colors;
 }
+
+// 출발/도착 UI는 SDK title(툴팁)에 의존하지 않고 항상 보이는 SCSS 라벨로 표시한다.
+.map-view__endpoint-label {
+  padding: $spacing-xs $spacing-sm;
+  border: 1px solid $color-white;
+  border-radius: $border-radius-md;
+  background-color: $color-dark;
+  color: $color-white;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+  white-space: nowrap;
+  &--end { background-color: $color-primary; }
+}
