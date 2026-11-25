@@ -325,6 +325,13 @@ export function AIScreen() {
               onChangeText={setDraft}
               editable={!loading}
               accessibilityLabel="챗봇 메시지 입력"
+              onKeyPress={(e) => {
+                const ne = e.nativeEvent as any;
+                if (ne.key === "Enter" && !ne.shiftKey && !ne.isComposing) {
+                  e.preventDefault();
+                  void sendMessage(draft);  
+                }
+              }}  
             />
           </View>
           <TouchableOpacity
