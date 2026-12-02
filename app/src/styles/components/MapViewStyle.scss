@@ -66,6 +66,24 @@
     height: 100%;
   }
 
+  // 현재 위치로 이동 버튼
+  &__locate-button {
+    @include flex-center;
+    position: absolute;
+    right: $spacing-sm;
+    bottom: $spacing-lg;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    background-color: $color-white;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  }
+
+  &__locate-button-disabled {
+    opacity: 0.5;
+  }
+
   // 시뮬레이션 GPS 표시
   &__mock-badge {
     position: absolute;

@@ -8,6 +8,7 @@ import { haversineKm, isSegmentDistanceAcceptable } from "@/utils/geo";
 import { splitWalkPath } from "@/utils/walkTracking";
 import { useWalkMapTracking } from "@/hooks/useWalkMapTracking";
 import { isWalkMockEnabled } from "@/utils/mockWalk";
+import { MapLocateButton } from "./MapLocateButton";
 
 interface KakaoMapViewProps {
   isTracking: boolean;
@@ -55,6 +56,7 @@ export function KakaoMapView({
   const segments = useMemo(() => splitWalkPath(initialPath ?? tracking.points), [initialPath, tracking.points]);
   const points = useMemo(() => segments.flat(), [segments]);
   const [mapReady, setMapReady] = useState(false);
+  const hasCenteredOnUserRef = useRef(false);
 
   // 지도 초기화
   useEffect(() => {
@@ -104,6 +106,7 @@ export function KakaoMapView({
       polylinesRef.current = [];
       endpointLabelsRef.current = [];
       mapRef.current = null;
+      hasCenteredOnUserRef.current = false;
       setMapReady(false);
     };
   }, [isLoaded]);
@@ -158,9 +161,11 @@ export function KakaoMapView({
     }
   }, [segments, points, initialPath, walkPaths, mapReady]);
 
+  const isLiveMap = initialPath === undefined && walkPaths === undefined;
+
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || initialPath !== undefined || walkPaths !== undefined || !currentLocation) return;
+    if (!map || !isLiveMap || !currentLocation) return;
     const position = new window.kakao.maps.LatLng(currentLocation.lat, currentLocation.lng);
     const first = points[0];
     if (!first || isSegmentDistanceAcceptable(haversineKm(first.lat, first.lng, currentLocation.lat, currentLocation.lng))) {
@@ -168,8 +173,17 @@ export function KakaoMapView({
       markerRef.current.setPosition(position);
       markerRef.current.setMap(map);
     } else markerRef.current?.setMap(null);
-    if (isTracking || initialPosition) map.panTo(position);
-  }, [currentLocation, points, mapReady, initialPath, walkPaths, isTracking, initialPosition]);
+    // 처음 위치를 받았을 때만 지도를 옮긴다. 이후에는 사용자가 지도를 자유롭게 움직이고 현위치 버튼으로 돌아온다.
+    if (!hasCenteredOnUserRef.current) {
+      map.setCenter(position);
+      hasCenteredOnUserRef.current = true;
+    }
+  }, [currentLocation, points, mapReady, isLiveMap]);
+
+  const handleMoveToCurrentLocation = () => {
+    if (!mapRef.current || !currentLocation) return;
+    mapRef.current.panTo(new window.kakao.maps.LatLng(currentLocation.lat, currentLocation.lng));
+  };
 
   useEffect(() => {
     const clearWalkPaths = () => {
@@ -253,6 +267,9 @@ export function KakaoMapView({
         ref={mapContainerRef}
         className={classNames("map-view__kakao-map", !isLoaded && "map-view__kakao-map-hidden")}
       />
+      {isLoaded && isLiveMap && (
+        <MapLocateButton onPress={handleMoveToCurrentLocation} disabled={!currentLocation} />
+      )}
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text } from "react-native";
 import { GoogleMap, useJsApiLoader, Polyline, Marker } from "@react-google-maps/api";
 import { colors } from "@/styles";
@@ -8,6 +8,7 @@ import { haversineKm, isSegmentDistanceAcceptable } from "@/utils/geo";
 import { splitWalkPath } from "@/utils/walkTracking";
 import { useWalkMapTracking } from "@/hooks/useWalkMapTracking";
 import { isWalkMockEnabled } from "@/utils/mockWalk";
+import { MapLocateButton } from "./MapLocateButton";
 
 interface MapViewProps {
   isTracking: boolean;
@@ -41,8 +42,13 @@ export function MapView({ isTracking, isWalkActive = false, onDistanceUpdate, on
   const { isLoaded, loadError } = useJsApiLoader({
     id: "google-map-script", googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
   });
+  const hasCenteredOnUserRef = useRef(false);
+  const isLiveMap = initialPath === undefined && walkPaths === undefined;
   const onLoad = useCallback((loaded: google.maps.Map) => setMap(loaded), []);
-  const onUnmount = useCallback(() => setMap(null), []);
+  const onUnmount = useCallback(() => {
+    hasCenteredOnUserRef.current = false;
+    setMap(null);
+  }, []);
 
   useEffect(() => {
     if (!map || (initialPath === undefined && walkPaths === undefined)) return;
@@ -59,16 +65,23 @@ export function MapView({ isTracking, isWalkActive = false, onDistanceUpdate, on
     }
   }, [map, initialPath, walkPaths, points]);
 
+  // 처음 위치를 받았을 때만 지도를 옮긴다. 이후에는 사용자가 지도를 자유롭게 움직이고 현위치 버튼으로 돌아온다.
   useEffect(() => {
-    if (map && isTracking && tracking.position) map.panTo(tracking.position);
-  }, [map, isTracking, tracking.position]);
+    if (!map || !isLiveMap || !currentPosition || hasCenteredOnUserRef.current) return;
+    map.setCenter(currentPosition);
+    hasCenteredOnUserRef.current = true;
+  }, [map, isLiveMap, currentPosition]);
+
+  const handleMoveToCurrentLocation = () => {
+    if (map && currentPosition) map.panTo(currentPosition);
+  };
 
   if (loadError) return <View style={classStyle("map-view__error-container")}><Text style={classStyle("map-view__error-text")}>지도를 불러올 수 없습니다</Text></View>;
   if (!isLoaded) return <View style={classStyle("map-view__loading-container")}><Text style={classStyle("map-view__loading-text")}>지도 로딩 중...</Text></View>;
   return (
     <View style={classStyle("map-view__container")}>
       {isWalkMockEnabled() && isTracking ? <View style={classStyle("map-view__mock-badge")}><Text style={classStyle("map-view__mock-badge-text")}>시뮬레이션 GPS</Text></View> : null}
-      <GoogleMap mapContainerClassName="map-view__google-map" center={points.length || walkPaths?.some(walk => walk.points.length) ? undefined : currentPosition ?? defaultCenter}
+      <GoogleMap mapContainerClassName="map-view__google-map" center={points.length || walkPaths?.some(walk => walk.points.length) ? undefined : defaultCenter}
         zoom={16} onLoad={onLoad} onUnmount={onUnmount}
         options={{ zoomControl: true, streetViewControl: false, mapTypeControl: false, fullscreenControl: false }}>
         {walkPaths === undefined ? <>
@@ -87,6 +100,7 @@ export function MapView({ isTracking, isWalkActive = false, onDistanceUpdate, on
           </Fragment>;
         })}
       </GoogleMap>
+      {isLiveMap ? <MapLocateButton onPress={handleMoveToCurrentLocation} disabled={!currentPosition} /> : null}
     </View>
   );
 }
