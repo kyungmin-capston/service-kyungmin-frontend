@@ -17,12 +17,24 @@
   }
 
   &__preview-list {
+    flex-direction: row;
+    flex-wrap: wrap;
     padding-block: $spacing-xs;
     gap: $spacing-sm;
   }
 
   &__preview-item {
+    border-radius: $border-radius-lg;
+    overflow: hidden;
     position: relative;
+    width: 88px;
+    height: 88px;
+    background-color: $color-gray-200;
+
+    .image-uploader__remove-icon-button {
+      top: 4px;
+      right: 4px;
+    }
   }
 
   &__crop-area {

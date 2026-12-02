@@ -242,15 +242,24 @@ export function ImageUploader({
     value,
   ]);
 
-  const uploadOriginal = useCallback(async (file: File) => {
+  const uploadOriginals = useCallback(async (files: File[]) => {
     setUploading(true);
     setError(null);
-    try {
-      const { data } = await uploadImage(file, file.name);
-      const uploaded: UploadedImage = {
-        objectKey: data.objectKey,
-        previewUrl: toImageDisplayUrl(data.objectKey) ?? data.presignedUrl,
-      };
+    const uploadedList: UploadedImage[] = [];
+    let failed = false;
+    // 순서를 유지하고 서버 부하를 줄이기 위해 한 장씩 올린다. 실패한 장은 건너뛰고 성공한 장만 반영한다.
+    for (const file of files) {
+      try {
+        const { data } = await uploadImage(file, file.name);
+        uploadedList.push({
+          objectKey: data.objectKey,
+          previewUrl: toImageDisplayUrl(data.objectKey) ?? data.presignedUrl,
+        });
+      } catch {
+        failed = true;
+      }
+    }
+    if (uploadedList.length > 0) {
       if (canReplaceSingle) {
         Object.values(thumbnailPreviewUrls).forEach((url) => {
           URL.revokeObjectURL(url);
@@ -258,12 +267,12 @@ export function ImageUploader({
         });
         setThumbnailPreviewUrls({});
       }
-      onChange(canReplaceSingle ? [uploaded] : [...value, uploaded]);
-    } catch {
-      setError("이미지 업로드에 실패했습니다. MinIO와 API 서버를 확인해주세요.");
-    } finally {
-      setUploading(false);
+      onChange(canReplaceSingle ? uploadedList.slice(0, 1) : [...value, ...uploadedList]);
     }
+    if (failed) {
+      setError("일부 이미지 업로드에 실패했습니다. 잠시 후 다시 시도해주세요.");
+    }
+    setUploading(false);
   }, [canReplaceSingle, onChange, thumbnailPreviewUrls, value]);
 
   const handlePick = useCallback(async () => {
@@ -289,7 +298,7 @@ export function ImageUploader({
     if (!selectedFile) return;
 
     if (!cropAspectRatio) {
-      void uploadOriginal(selectedFile);
+      void uploadOriginals(toUpload);
       return;
     }
 
@@ -306,7 +315,7 @@ export function ImageUploader({
       URL.revokeObjectURL(previewUrl);
       setError("이미지를 불러오지 못했습니다.");
     }
-  }, [canPick, canReplaceSingle, cropAspectRatio, remaining, uploadOriginal]);
+  }, [canPick, canReplaceSingle, cropAspectRatio, remaining, uploadOriginals]);
 
   const handleRemove = useCallback(
     async (objectKey: string) => {
@@ -411,51 +420,84 @@ export function ImageUploader({
     if (event.touches.length < 2) pinchStartRef.current = null;
   }, []);
 
+  const renderPreviewImage = (item: UploadedImage) =>
+    thumbnailPreviewUrls[item.objectKey] ? (
+      <Image
+        source={{ uri: thumbnailPreviewUrls[item.objectKey] }}
+        style={classStyle("image-uploader__crop-image")}
+        resizeMode="cover"
+      />
+    ) : (
+      <CroppedImage
+        src={item.previewUrl}
+        alt="업로드한 이미지"
+        className="image-uploader__crop-image"
+        crop={item.cropRect}
+      />
+    );
+
+  const renderRemoveButton = (item: UploadedImage) =>
+    allowRemove && !deletingKeys.has(item.objectKey) ? (
+      <TouchableOpacity
+        style={classStyle("image-uploader__remove-icon-button")}
+        onPress={(event) => {
+          event.stopPropagation();
+          void handleRemove(item.objectKey);
+        }}
+        disabled={isBusy}
+      >
+        <X size={14} color={colors.white} />
+      </TouchableOpacity>
+    ) : null;
+
+  const isMultiple = maxCount > 1;
+
   return (
     <View style={classStyle("image-uploader__container")}>
-      <TouchableOpacity
-        style={[
-          classStyle("image-uploader__crop-area"),
-          cropAspectRatio ? { height: 140 / cropAspectRatio } : undefined,
-        ]}
-        onPress={handlePick}
-        disabled={!canPick || isBusy}
-        activeOpacity={0.9}
-      >
-        {value.length > 0 ? (
-          thumbnailPreviewUrls[value[0].objectKey] ? (
-            <Image
-              source={{ uri: thumbnailPreviewUrls[value[0].objectKey] }}
-              style={classStyle("image-uploader__crop-image")}
-              resizeMode="cover"
-            />
+      {isMultiple ? (
+        // 여러 장: 올린 사진을 모두 썸네일로 보여주고, 남은 자리가 있으면 추가 칸을 둔다
+        <View style={classStyle("image-uploader__preview-list")}>
+          {value.map((item) => (
+            <View key={item.objectKey} style={classStyle("image-uploader__preview-item")}>
+              {renderPreviewImage(item)}
+              {renderRemoveButton(item)}
+            </View>
+          ))}
+          {remaining > 0 && (
+            <TouchableOpacity
+              style={classStyle("image-uploader__preview-item", !canPick && "image-uploader__disabled")}
+              onPress={handlePick}
+              disabled={!canPick}
+              activeOpacity={0.9}
+              accessibilityRole="button"
+              accessibilityLabel="사진 추가"
+            >
+              <View style={classStyle("image-uploader__preview-placeholder")}>
+                <ImagePlus size={24} color={colors.textTertiary} />
+              </View>
+            </TouchableOpacity>
+          )}
+        </View>
+      ) : (
+        <TouchableOpacity
+          style={[
+            classStyle("image-uploader__crop-area"),
+            cropAspectRatio ? { height: 140 / cropAspectRatio } : undefined,
+          ]}
+          onPress={handlePick}
+          disabled={!canPick || isBusy}
+          activeOpacity={0.9}
+        >
+          {value.length > 0 ? (
+            renderPreviewImage(value[0])
           ) : (
-            <CroppedImage
-              src={value[0].previewUrl}
-              alt="업로드한 이미지"
-              className="image-uploader__crop-image"
-              crop={value[0].cropRect}
-            />
-          )
-        ) : (
-          <View style={classStyle("image-uploader__preview-placeholder")}>
-            <ImagePlus size={28} color={colors.textTertiary} />
-          </View>
-        )}
-
-        {allowRemove && value.length > 0 && !deletingKeys.has(value[0].objectKey) ? (
-          <TouchableOpacity
-            style={classStyle("image-uploader__remove-icon-button")}
-            onPress={(event) => {
-              event.stopPropagation();
-              void handleRemove(value[0].objectKey);
-            }}
-            disabled={isBusy}
-          >
-            <X size={14} color={colors.white} />
-          </TouchableOpacity>
-        ) : null}
-      </TouchableOpacity>
+            <View style={classStyle("image-uploader__preview-placeholder")}>
+              <ImagePlus size={28} color={colors.textTertiary} />
+            </View>
+          )}
+          {value.length > 0 ? renderRemoveButton(value[0]) : null}
+        </TouchableOpacity>
+      )}
 
       <View style={classStyle("image-uploader__meta")}>
         <Text style={classStyle("image-uploader__status-text")}>
