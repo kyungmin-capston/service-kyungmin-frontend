@@ -187,20 +187,21 @@
     font-weight: $font-weight-semibold;
   }
 
+  // 옆의 모임 관심 버튼과 높이·모서리·글자 크기를 맞춘다
   &__manage-button {
-    @include flex-row($spacing-sm);
+    @include flex-row($spacing-xs);
     @include flex-center;
-    align-self: flex-start;
-    border-radius: $border-radius-md;
+    flex-shrink: 0;
+    border-radius: $border-radius-lg;
     border-width: 1px;
     border-color: $color-accent-yellow;
-    height: 30px;
+    height: 32px;
     padding-inline: $spacing-md;
     background-color: $color-accent-yellow-light;
   }
 
   &__manage-button-text {
-    font-size: $font-size-base;
+    font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
     color: $color-text-primary;
   }

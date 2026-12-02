@@ -24,7 +24,9 @@
 }
 
 // 헤더 뒤로가기 버튼
+// 터치 영역(padding)은 유지하고 음수 margin으로 아이콘을 본문 시작선(헤더 padding)에 맞춘다
 @mixin header-back-button {
+  margin-left: -$spacing-sm;
   margin-right: $spacing-sm;
   padding: $spacing-sm;
 }
