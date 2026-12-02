@@ -4,7 +4,7 @@ import {
   TextInput, Modal,
 } from "react-native";
 import {
-  MapPin, Heart, Image as ImageIcon, Eye, ChevronLeft,
+  Heart, Image as ImageIcon, Eye, ChevronLeft,
   ChevronRight, ChevronDown, Users, Plus, X,
 } from "lucide-react";
 import { useNavigate } from "react-router";
@@ -486,7 +486,6 @@ const breedOptions = ["선택 안 함", ...breedNames, "믹스견", OTHER_BREED_
           <Text style={classStyle("home-screen-header-label")}>Location</Text>
           <View style={classStyle("home-screen-location-row")}>
             <Text style={classStyle("home-screen-location-text")}>{profileLocationText}</Text>
-            <MapPin size={16} color={colors.white} />
           </View>
         </View>
       </View>
