@@ -76,6 +76,7 @@ export interface CommunityMemberDTO {
   id: number;
   communityId: number;
   userId: number;
+  userNickname: string | null;
   rank: MemberRank;
   status: MemberStatus;
   approvedAt: ISODateTimeString | null;
