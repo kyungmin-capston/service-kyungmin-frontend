@@ -1,4 +1,9 @@
-import type { MemberRank } from "@/types/community";
+import type { CommunityMemberDTO, MemberRank } from "@/types/community";
+
+/** 멤버 표시 이름: 닉네임, 없으면 회원 번호 */
+export function memberDisplayName(member: Pick<CommunityMemberDTO, "userId" | "userNickname">): string {
+  return member.userNickname?.trim() || `회원 #${member.userId}`;
+}
 
 export function isCommunityManager(rank: MemberRank | null | undefined): boolean {
   return rank === "OWNER" || rank === "ADMIN";

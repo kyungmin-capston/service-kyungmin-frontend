@@ -10,7 +10,7 @@ import {
   rejectMember,
 } from "@/services";
 import type { CommunityMemberDTO } from "@/types/community";
-import { memberRankLabel, memberStatusLabel } from "@/utils/community";
+import { memberDisplayName, memberRankLabel, memberStatusLabel } from "@/utils/community";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
@@ -75,12 +75,12 @@ export function AdminCommunityMembersScreen() {
   const handleRemove = (member: CommunityMemberDTO) => {
     const { userId, status } = member;
     if (status === "PENDING") {
-      if (!confirm(`회원 #${userId}의 가입을 거절하시겠습니까?`)) return;
+      if (!confirm(`${memberDisplayName(member)}님의 가입을 거절하시겠습니까?`)) return;
       void runMemberAction(() => rejectMember(communityId, userId));
       return;
     }
     if (status === "APPROVED") {
-      if (!confirm(`회원 #${userId}을(를) 강퇴하시겠습니까?`)) return;
+      if (!confirm(`${memberDisplayName(member)}님을 강퇴하시겠습니까?`)) return;
       void runMemberAction(() => kickMember(communityId, userId));
     }
   };

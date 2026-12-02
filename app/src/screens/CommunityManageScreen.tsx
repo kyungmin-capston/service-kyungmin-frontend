@@ -22,7 +22,7 @@ import {
 import type { CommunityDetailDTO, CommunityMemberDTO } from "@/types/community";
 import type { CategoryDTO } from "@/types/category";
 import { getCurrentUserId } from "@/utils/authStorage";
-import { isCommunityManager, memberRankLabel, memberStatusLabel } from "@/utils/community";
+import { isCommunityManager, memberDisplayName, memberRankLabel, memberStatusLabel } from "@/utils/community";
 import { classStyle } from "@/styles/classNames";
 import { colors } from "@/styles";
 
@@ -238,7 +238,7 @@ export function CommunityManageScreen() {
             pendingMembers.map((member) => (
               <View key={member.id} style={classStyle("community-manage-screen__member-card")}>
                 <View style={classStyle("community-manage-screen__member-info")}>
-                  <Text style={classStyle("community-manage-screen__member-name")}>회원 #{member.userId}</Text>
+                  <Text style={classStyle("community-manage-screen__member-name")}>{memberDisplayName(member)}</Text>
                   <Text style={classStyle("community-manage-screen__member-meta")}>
                     {memberStatusLabel(member.status)}
                   </Text>
@@ -297,7 +297,7 @@ export function CommunityManageScreen() {
                 <View key={member.id} style={classStyle("community-manage-screen__member-card")}>
                   <View style={classStyle("community-manage-screen__member-info")}>
                     <Text style={classStyle("community-manage-screen__member-name")}>
-                      회원 #{member.userId}
+                      {memberDisplayName(member)}
                       {isSelf ? " (나)" : ""}
                     </Text>
                     <Text style={classStyle("community-manage-screen__member-meta")}>
@@ -315,7 +315,7 @@ export function CommunityManageScreen() {
                       onPress={() => {
                         if (
                           !confirm(
-                            `회원 #${member.userId}을(를) 강퇴하시겠습니까?`,
+                            `${memberDisplayName(member)}님을 강퇴하시겠습니까?`,
                           )
                         ) {
                           return;
