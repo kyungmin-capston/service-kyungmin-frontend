@@ -32,6 +32,8 @@ const PET_FIELDS = [
   { label: "몸무게 (kg)", key: "petWeight", placeholder: "예) 5" },
 ] as const;
 const OTHER_BREED_OPTION = "기타 (직접 입력)";
+/** 백엔드 UserPetCreateDTO.petName @Size(max = 10)과 맞춘다 */
+const PET_NAME_MAX_LENGTH = 10;
 
 function formatProfileLocation(region?: string | null, regionDetail?: string | null): string {
   const parts = [regionDetail, region].filter((v): v is string => Boolean(v?.trim()));
@@ -383,7 +385,20 @@ export function HomeScreen() {
   };
 
   const handleSubmitPet = async () => {
-  if (!petForm.petName.trim()) return;
+  const trimmedPetName = petForm.petName.trim();
+  if (!trimmedPetName) {
+    alert("이름을 입력해 주세요.");
+    return;
+  }
+  if (trimmedPetName.length > PET_NAME_MAX_LENGTH) {
+    alert(`이름은 ${PET_NAME_MAX_LENGTH}자 이하로 입력해 주세요.`);
+    return;
+  }
+  const trimmedPetWeight = petForm.petWeight.trim();
+  if (trimmedPetWeight && !(Number(trimmedPetWeight) > 0)) {
+    alert("몸무게는 0보다 큰 숫자로 입력해 주세요.");
+    return;
+  }
   try {
     setPetSubmitting(true);
 
@@ -396,9 +411,9 @@ export function HomeScreen() {
       return;
     }
     const payload = {
-      petName: petForm.petName.trim(),
+      petName: trimmedPetName,
       petBirth,
-      petWeight: petForm.petWeight ? Number(petForm.petWeight) : null,
+      petWeight: trimmedPetWeight ? Number(trimmedPetWeight) : null,
       petBreed:
         petForm.petBreed === OTHER_BREED_OPTION
           ? petForm.customBreed.trim()
